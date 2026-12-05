@@ -67,10 +67,13 @@ async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
 pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
     bring_accounts_up_to_date(connection, now).await?;
     connection.execute_batch(&later_tables()).await?;
-    if !sessions_have_devices(connection).await? {
-        connection.execute(SESSION_DEVICE_COLUMN, ()).await?;
+    if sessions_have_devices(connection).await? {
+        return Ok(());
     }
-    Ok(())
+    match connection.execute(SESSION_DEVICE_COLUMN, ()).await {
+        Err(_) if sessions_have_devices(connection).await? => Ok(()),
+        outcome => outcome.map(|_| ()).map_err(Into::into),
+    }
 }
 
 fn column_name_from_row(row: &Row) -> HouseholdResult<String> {
