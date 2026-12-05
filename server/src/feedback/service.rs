@@ -82,7 +82,6 @@ impl Household {
                 .as_deref()
                 .unwrap_or(&self.team_delivery.address);
             self.team_delivery
-                .transport
                 .withdraw(address, receipt)
                 .await
                 .map_err(|_| HouseholdError::Unavailable(TEAM_COPY_KEPT.into()))?;

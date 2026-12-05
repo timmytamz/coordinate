@@ -68,12 +68,10 @@ impl Household {
             message: message.to_string(),
             reply_email,
             app_version: APP_VERSION.to_string(),
+            show_on_board: false,
         };
         let delivery = &self.team_delivery;
-        let delivered = delivery
-            .transport
-            .deliver(&delivery.address, &submission)
-            .await;
+        let delivered = delivery.deliver(&submission).await;
         let connection = self.database.lock().await;
         match delivered {
             Ok(receipt) => {

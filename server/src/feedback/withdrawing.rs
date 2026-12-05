@@ -18,9 +18,11 @@ impl Coordinate {
     }
 
     pub(crate) async fn withdraw_team_copies(&self, copies: Vec<TeamCopy>) {
-        let transport = &self.team_delivery.transport;
         for copy in &copies {
-            let _best_effort = transport.withdraw(&copy.team_address, &copy.receipt).await;
+            let _best_effort = self
+                .team_delivery
+                .withdraw(&copy.team_address, &copy.receipt)
+                .await;
         }
     }
 }
