@@ -2,11 +2,13 @@ import { useRef } from "react";
 import { Button } from "../ui/Button";
 import { charactersLeftNote, LONGEST_FEEDBACK_CHARACTERS } from "./feedbackWording";
 import { KindChoices } from "./KindChoices";
+import { ShareWithTeam } from "./ShareWithTeam";
 import { useFeedbackSending } from "./useFeedbackSending";
 
 export function FeedbackForm({ onSent }: { onSent: () => void }) {
   const messageBox = useRef<HTMLTextAreaElement>(null);
-  const { kind, setKind, message, setMessage, status, problem, isSending, send } = useFeedbackSending(onSent, messageBox);
+  const { kind, setKind, message, setMessage, status, problem, isSending, send, sharing } = useFeedbackSending(onSent, messageBox);
+  const sendLabel = sharing.isSharing ? "Send and share" : "Send feedback";
   const countdown = charactersLeftNote(message.length);
   return (
     <form className="panel panel-pink feedback-form" aria-label="Send feedback" onSubmit={send} noValidate>
@@ -29,9 +31,10 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
         {countdown ?? `${message.length.toLocaleString("en-AU")} / 2,000`}
       </span>
       {problem && <p id="feedback-problem" role="alert" className="note note-problem">{problem}</p>}
+      <ShareWithTeam {...sharing} />
       <div className="toolbar">
-        <Button type="submit" isStrong disabled={isSending}>{isSending ? "Sending…" : "Send feedback"}</Button>
-        <span className="muted">Saved in this home only. Only you can see it here.</span>
+        <Button type="submit" isStrong disabled={isSending} aria-busy={isSending}>{isSending ? "Sending…" : sendLabel}</Button>
+        <span className="muted">Saved in this home. Only you can see it here.</span>
       </div>
       <p role="status" className="feedback-status">{status}</p>
     </form>

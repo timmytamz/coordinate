@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { teamFeedbackSettings } from "../team-feedback-settings";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -63,10 +64,15 @@ function standInFor(settings: VercelSettings, functionPort: number): http.Server
 export async function startVercelCopy(): Promise<RunningCopy> {
   const [functionPort, sitePort] = [await freePort(), await freePort()];
   const databaseFolder = temporaryFolder("vercel");
-  const environment = { PATH: process.env.PATH, VERCEL_DEV_PORT: String(functionPort), TURSO_DATABASE_URL: `file:${path.join(databaseFolder, "household.db")}` };
+  const address = `http://localhost:${sitePort}`;
+  const environment = {
+    PATH: process.env.PATH,
+    VERCEL_DEV_PORT: String(functionPort),
+    TURSO_DATABASE_URL: `file:${path.join(databaseFolder, "household.db")}`,
+    ...teamFeedbackSettings(address),
+  };
   const coordinateFunction = spawn(FUNCTION_BINARY, [], { env: environment, stdio: "ignore" });
   const site = standInFor(vercelSettings(), functionPort).listen(sitePort, VISITOR_ADDRESS);
-  const address = `http://localhost:${sitePort}`;
   await waitUntilAnswering(address);
   return {
     address,

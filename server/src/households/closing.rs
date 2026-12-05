@@ -11,7 +11,9 @@ impl Coordinate {
         typed_name: &str,
     ) -> HouseholdResult<()> {
         self.add_ons.household_closing(self, household.id()).await?;
+        let team_copies = self.team_copies_of_household(household.id()).await?;
         household.delete(actor, typed_name).await?;
+        self.withdraw_team_copies(team_copies).await;
         self.add_ons.household_deleted(self, household.id()).await
     }
 }

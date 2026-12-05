@@ -1,8 +1,11 @@
 import type { FeedbackDraft, SentFeedback } from "../feedback/feedback.types";
 import { request } from "./client";
 
+const feedbackPath = (feedbackId: string) => `/api/feedback/${encodeURIComponent(feedbackId)}`;
+
 export const feedbackApi = {
   mine: () => request<SentFeedback[]>("GET", "/api/feedback"),
-  send: (draft: FeedbackDraft) => request<void>("POST", "/api/feedback", draft),
-  remove: (feedbackId: string) => request<void>("DELETE", `/api/feedback/${encodeURIComponent(feedbackId)}`),
+  send: (draft: FeedbackDraft) => request<SentFeedback>("POST", "/api/feedback", draft),
+  shareWithTeam: (feedbackId: string) => request<SentFeedback>("POST", `${feedbackPath(feedbackId)}/share`, {}),
+  remove: (feedbackId: string) => request<void>("DELETE", feedbackPath(feedbackId)),
 };

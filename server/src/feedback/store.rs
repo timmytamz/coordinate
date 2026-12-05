@@ -2,9 +2,10 @@ use chrono::NaiveDateTime;
 use libsql::{Connection, Row, params};
 
 use super::model::{FeedbackKind, SentFeedback};
+use super::sharing_store::stored_sharing;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::ids::new_id;
-use crate::platform::rows::{count_of, fetch_all, stored_time, time_column};
+use crate::platform::rows::{count_of, fetch_all, fetch_optional, stored_time, time_column};
 
 pub struct StoredFeedback<'feedback> {
     pub member_id: &'feedback str,
@@ -13,7 +14,7 @@ pub struct StoredFeedback<'feedback> {
     pub sent_at: NaiveDateTime,
 }
 
-fn stored_kind(kind: FeedbackKind) -> &'static str {
+pub fn stored_kind(kind: FeedbackKind) -> &'static str {
     match kind {
         FeedbackKind::Idea => "idea",
         FeedbackKind::Broken => "broken",
@@ -21,7 +22,7 @@ fn stored_kind(kind: FeedbackKind) -> &'static str {
     }
 }
 
-fn kind_from_stored(stored: &str) -> FeedbackKind {
+pub fn kind_from_stored(stored: &str) -> FeedbackKind {
     match stored {
         "broken" => FeedbackKind::Broken,
         "praise" => FeedbackKind::Praise,
@@ -35,6 +36,7 @@ fn feedback_from_row(row: &Row) -> HouseholdResult<SentFeedback> {
         kind: kind_from_stored(&row.get::<String>(1)?),
         message: row.get(2)?,
         sent_at: time_column(row, 3)?,
+        team_sharing: stored_sharing(row.get::<Option<String>>(4)?.as_deref()),
     })
 }
 
@@ -54,12 +56,27 @@ pub async fn sent_since(
 pub async fn insert_feedback(
     connection: &Connection,
     feedback: StoredFeedback<'_>,
-) -> HouseholdResult<()> {
+) -> HouseholdResult<String> {
+    let id = new_id();
     connection.execute(
         "INSERT INTO feedback (id, member_id, kind, message, sent_at) VALUES (?1, ?2, ?3, ?4, ?5)",
-        params![new_id(), feedback.member_id, stored_kind(feedback.kind), feedback.message, stored_time(feedback.sent_at)],
+        params![id.as_str(), feedback.member_id, stored_kind(feedback.kind), feedback.message, stored_time(feedback.sent_at)],
     ).await?;
-    Ok(())
+    Ok(id)
+}
+
+pub async fn one_feedback(
+    connection: &Connection,
+    member_id: &str,
+    feedback_id: &str,
+) -> HouseholdResult<Option<SentFeedback>> {
+    fetch_optional(
+        connection,
+        "SELECT feedback.id, feedback.kind, feedback.message, feedback.sent_at, sharing.state FROM feedback LEFT JOIN feedback_sharing AS sharing ON sharing.feedback_id = feedback.id WHERE feedback.member_id = ?1 AND feedback.id = ?2",
+        params![member_id, feedback_id],
+        feedback_from_row,
+    )
+    .await
 }
 
 pub async fn feedback_from(
@@ -68,7 +85,7 @@ pub async fn feedback_from(
 ) -> HouseholdResult<Vec<SentFeedback>> {
     fetch_all(
         connection,
-        "SELECT id, kind, message, sent_at FROM feedback WHERE member_id = ?1 ORDER BY rowid DESC",
+        "SELECT feedback.id, feedback.kind, feedback.message, feedback.sent_at, sharing.state FROM feedback LEFT JOIN feedback_sharing AS sharing ON sharing.feedback_id = feedback.id WHERE feedback.member_id = ?1 ORDER BY feedback.rowid DESC",
         params![member_id],
         feedback_from_row,
     )
