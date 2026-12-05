@@ -128,7 +128,7 @@ pub async fn call(
     let answer = match tool_name {
         "check_what_we_have" => as_text(
             &household
-                .check_what_we_have(&parse::<NeedsList>(arguments)?.needs)
+                .check_what_we_have(actor, &parse::<NeedsList>(arguments)?.needs)
                 .await?,
         ),
         "add_missing_to_shopping" => {
@@ -202,7 +202,7 @@ async fn call_sending_tool(
                 .await?;
             format!("Marked {count} things as sent.")
         }
-        _ => return super::backup_tools::call(household, actor, tool_name, arguments).await,
+        _ => return super::reservation_tools::call(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }

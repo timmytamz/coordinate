@@ -8,6 +8,5 @@ pub mod names;
 pub mod planning;
 pub mod reading;
 pub mod requests;
-pub mod stock;
 pub mod view_building;
 pub mod views;

@@ -6,7 +6,6 @@ use super::model::{BoughtFor, Ingredient, Meal, MealPlan, SavedFromHome};
 use super::money::checked_price;
 use super::names::is_same_food;
 use super::requests::{MealDraft, MealPlanDraft, NeedDraft};
-use super::stock::stock_lines;
 use super::views::MealPlanView;
 use crate::household::Household;
 use crate::inventory::model::Place;
@@ -129,7 +128,7 @@ pub fn ingredient_from(
         Cover::AtHome { item_id, taken } => {
             ingredient.saved.push(SavedFromHome::new(item_id, taken))
         }
-        Cover::AmountUnclear { item_id } => {
+        Cover::AmountUnclear { item_id } | Cover::AskFirst { item_id } => {
             ingredient.is_amount_unclear = true;
             ingredient.saved.push(SavedFromHome::new(item_id, None));
         }
@@ -165,8 +164,7 @@ impl Household {
     ) -> HouseholdResult<MealPlanView> {
         let meals = checked_meals(&draft)?;
         let budget = checked_price(draft.budget)?;
-        let plans = self.every_meal_plan().await?;
-        let mut stock = stock_lines(&self.every_item().await?, &plans);
+        let mut stock = self.held_stock().await?.lines();
         let mut planner = ShoppingPlanner {
             list: self.shopping_list().await?,
             new_entries: Vec::new(),

@@ -3,27 +3,22 @@ use super::model::{Freshness, Item, ItemView};
 use super::requests::{AmountChange, ItemDraft, PlaceFilter};
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
+use crate::meal_plans::coverage::StockLine;
 use crate::members::model::Actor;
 use crate::members::service::required_text;
 use crate::platform::errors::{HouseholdError, HouseholdResult, invalid};
 use crate::platform::ids::new_id;
 use crate::platform::records::{RecordKind, load, load_all};
+use crate::reservations::holding::HeldStock;
 
 impl Household {
     pub async fn items(&self, filter: PlaceFilter) -> HouseholdResult<Vec<ItemView>> {
-        let mut saved_for = self.saved_for_each_item().await?;
-        Ok(self
-            .every_item()
-            .await?
-            .into_iter()
+        let held = self.held_stock().await?;
+        Ok(held
+            .items
+            .iter()
             .filter(|item| filter.place.is_none_or(|place| item.place == place))
-            .map(|item| {
-                let saved = saved_for.remove(&item.id).unwrap_or_default();
-                ItemView {
-                    saved_for: saved,
-                    ..self.view_of(item)
-                }
-            })
+            .map(|item| self.view_held(item.clone(), &held))
             .collect())
     }
 
@@ -89,7 +84,8 @@ impl Household {
                 .to_string(),
         )
         .await?;
-        Ok(self.view_of(item))
+        let held = self.held_stock().await?;
+        Ok(self.view_held(item, &held))
     }
 
     pub async fn remove_item(&self, actor: &Actor, item_id: &str) -> HouseholdResult<()> {
@@ -115,7 +111,7 @@ impl Household {
             .ok_or_else(|| HouseholdError::NotFound(format!("{name} in the inventory")))
     }
 
-    async fn item(&self, item_id: &str) -> HouseholdResult<Item> {
+    pub(crate) async fn item(&self, item_id: &str) -> HouseholdResult<Item> {
         load(
             &*self.database.lock().await,
             &self.id,
@@ -126,7 +122,12 @@ impl Household {
         .ok_or_else(|| HouseholdError::NotFound("That item".into()))
     }
 
-    async fn store_item(&self, actor: &Actor, item: &Item, summary: String) -> HouseholdResult<()> {
+    pub(crate) async fn store_item(
+        &self,
+        actor: &Actor,
+        item: &Item,
+        summary: String,
+    ) -> HouseholdResult<()> {
         self.save_tracked(
             actor,
             TrackedRecord {
@@ -139,10 +140,22 @@ impl Household {
         .await
     }
 
+    pub(crate) fn view_held(&self, item: Item, held: &HeldStock) -> ItemView {
+        let line = StockLine::new(&item, held.claims_on(&item.id).to_vec());
+        ItemView {
+            saved_for: held.saved_for(&item),
+            free: line.free(),
+            is_over_saved: line.saved > item.quantity,
+            ..self.view_of(item)
+        }
+    }
+
     fn view_of(&self, item: Item) -> ItemView {
         let freshness = freshness_on(item.use_by, self.clock.now().date());
         let is_running_low = is_running_low(item.quantity, item.low_at);
         ItemView {
+            free: item.quantity,
+            is_over_saved: false,
             item,
             freshness,
             is_running_low,
@@ -165,5 +178,6 @@ fn new_item(actor: &Actor, draft: ItemDraft) -> HouseholdResult<Item> {
         use_by: draft.use_by,
         low_at: draft.low_at,
         added_by: actor.member.id.clone(),
+        reservations: Vec::new(),
     })
 }
