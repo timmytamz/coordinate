@@ -15,6 +15,11 @@ mod tests {
     }
 
     #[test]
+    fn quiches_and_a_quiche_are_the_same_food() {
+        assert!(is_same_food("Quiches", "quiche"));
+    }
+
+    #[test]
     fn a_typo_never_makes_two_foods_the_same() {
         assert!(!is_same_food("peas", "pear"));
     }

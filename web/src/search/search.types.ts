@@ -14,5 +14,5 @@ export interface SearchControls {
 export type SearchState =
   | { phase: "waiting" }
   | { phase: "loading" }
-  | { phase: "found"; results: import("../api/search.types").SearchResult[] }
+  | { phase: "found"; forQuery: string; results: import("../api/search.types").SearchResult[] }
   | { phase: "failed" };

@@ -86,3 +86,21 @@ test("before typing, search says what it can find", async ({ page, household }) 
 
   await expect(searchSheet(page)).toContainText("Search food, shopping, chores, meals, notes and people. Typos are fine.");
 });
+
+test("Enter waits for the results of the new words instead of opening an old result", async ({ page, household }) => {
+  await setUpHomeWithLemons(page, household.address);
+  await page.setViewportSize(LAPTOP);
+  await openSearchWithKeys(page, "Control+k");
+  await searchBox(page).fill("lemon");
+  await expect(searchSheet(page).getByRole("option")).toHaveCount(2);
+  await page.route("**/api/search**", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+
+  await searchBox(page).fill("bread");
+  await searchBox(page).press("Enter");
+
+  await expect(searchSheet(page)).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+});

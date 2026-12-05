@@ -14,7 +14,7 @@ export function useSearchResults(query: string): { state: SearchState; retry: ()
       setState((current) => (current.phase === "found" ? current : { phase: "loading" }));
       searchApi
         .find(query)
-        .then((results) => isCurrent && setState({ phase: "found", results }))
+        .then((results) => isCurrent && setState({ phase: "found", forQuery: query, results }))
         .catch(() => isCurrent && setState({ phase: "failed" }));
     }, PAUSE_AFTER_TYPING_MILLISECONDS);
     return () => {

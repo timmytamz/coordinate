@@ -20,7 +20,7 @@ export function SearchSheet() {
   const quickAdd = useQuickAdd();
   const [query, setQuery] = useState("");
   const { state, retry } = useSearchResults(query);
-  const results = state.phase === "found" ? state.results : NO_RESULTS;
+  const results = state.phase === "found" && state.forQuery === query ? state.results : NO_RESULTS;
   const open = (result: SearchResult) => {
     search.close();
     goTo(destinationFor(result));

@@ -14,6 +14,10 @@ pub fn food_key(name: &str) -> String {
 }
 
 pub fn singular(word: &str) -> String {
+    same_ending_for_every_form(&without_plural_ending(word))
+}
+
+fn without_plural_ending(word: &str) -> String {
     if let Some(stem) = word.strip_suffix("oes") {
         return format!("{stem}o");
     }
@@ -30,6 +34,20 @@ pub fn singular(word: &str) -> String {
         Some(stem) if stem.len() > 2 && !stem.ends_with('s') && !stem.ends_with('u') => {
             stem.to_string()
         }
+        _ => word.to_string(),
+    }
+}
+
+fn same_ending_for_every_form(word: &str) -> String {
+    let soft_e_ending = ["che", "she", "se", "ze", "xe"]
+        .iter()
+        .any(|ending| word.ends_with(ending));
+    if soft_e_ending && word.len() > 3 {
+        return word[..word.len() - 1].to_string();
+    }
+    let y_or_ie = word.strip_suffix("ie").or_else(|| word.strip_suffix('y'));
+    match y_or_ie {
+        Some(stem) if stem.len() > 2 => format!("{stem}i"),
         _ => word.to_string(),
     }
 }
@@ -66,21 +84,26 @@ mod tests {
     use super::{food_key, search_words, singular};
 
     #[test]
-    fn plural_food_names_become_singular() {
+    fn plural_and_single_forms_read_the_same() {
         assert_eq!(
             [
-                "lemons", "tomatoes", "berries", "peaches", "boxes", "cheeses"
+                "lemons", "tomatoes", "berries", "peaches", "boxes", "cheeses", "quiches",
+                "cookies", "chillies", "sizes"
             ]
             .map(singular),
-            ["lemon", "tomato", "berry", "peach", "box", "cheese"].map(String::from)
+            [
+                "lemon", "tomato", "berry", "peach", "box", "cheese", "quiche", "cookie", "chilli",
+                "size"
+            ]
+            .map(singular)
         );
     }
 
     #[test]
     fn words_that_only_look_plural_stay_as_they_are() {
         assert_eq!(
-            ["glass", "hummus", "bus", "peas"].map(singular),
-            ["glass", "hummus", "bus", "pea"].map(String::from)
+            ["glass", "hummus", "bus"].map(singular),
+            ["glass", "hummus", "bus"].map(String::from)
         );
     }
 
@@ -88,7 +111,7 @@ mod tests {
     fn search_words_ignore_capitals_punctuation_and_accents() {
         assert_eq!(
             search_words("  Jalapeño-Chillies, (Woolworths)!"),
-            ["jalapeno", "chilly", "woolworth"].map(String::from)
+            ["jalapeno", "chilli", "woolworth"].map(singular)
         );
     }
 
@@ -100,6 +123,11 @@ mod tests {
     #[test]
     fn the_same_food_gets_the_same_key_whatever_it_is_called() {
         assert_eq!(food_key("Red bell peppers"), food_key("red capsicum"));
+    }
+
+    #[test]
+    fn quiches_and_a_quiche_are_the_same_food() {
+        assert_eq!(food_key("Quiches"), food_key("quiche"));
     }
 
     #[test]

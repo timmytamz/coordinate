@@ -63,7 +63,11 @@ fn with_other_names(name_words: &[String]) -> Vec<String> {
     name_words
         .iter()
         .cloned()
-        .chain(other_names.iter().flat_map(|other| search_words(other)))
+        .chain(
+            other_names
+                .iter()
+                .flat_map(|other| other.split_whitespace().map(String::from)),
+        )
         .collect()
 }
 
@@ -161,6 +165,17 @@ mod tests {
     #[test]
     fn a_word_inside_a_longer_word_is_found() {
         assert_eq!(closeness("berry", "Strawberries"), Some(Closeness::Close));
+    }
+
+    #[test]
+    fn cookies_are_found_by_cookie_and_by_their_other_name() {
+        assert_eq!(
+            (
+                closeness("cookie", "Cookies"),
+                closeness("cookies", "Biscuits")
+            ),
+            (Some(Closeness::Exact), Some(Closeness::Exact))
+        );
     }
 
     #[test]
