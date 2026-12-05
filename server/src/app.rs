@@ -9,7 +9,7 @@ use crate::http::{
     account_routes, activity_routes, agent_routes, avatar_routes, backup_routes, calendar_routes,
     chores_routes, event_log_routes, feedback_routes, games_routes, hosting_routes,
     household_routes, inventory_routes, meal_plan_routes, members_routes, notification_routes,
-    oauth_routes, today_routes, web_assets,
+    oauth_routes, privacy_routes, today_routes, two_step_routes, web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;
@@ -37,6 +37,8 @@ pub async fn build_app_with_push(
 pub fn router_for(coordinate: Coordinate) -> Router {
     Router::new()
         .merge(account_routes::routes())
+        .merge(two_step_routes::routes())
+        .merge(privacy_routes::routes())
         .merge(household_routes::routes())
         .merge(members_routes::routes())
         .merge(avatar_routes::routes())

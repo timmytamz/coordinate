@@ -1,4 +1,4 @@
-import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, PeopleIcon, SparkIcon } from "../ui/Icons";
+import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, PeopleIcon, SparkIcon } from "../ui/Icons";
 import type { MainPlace } from "./places.types";
 
 export const MAIN_PLACES: MainPlace[] = [
@@ -15,8 +15,10 @@ export const NOTIFICATIONS_PLACE: MainPlace = { path: "/notifications", label: "
 
 export const INBOX_PLACE: MainPlace = { path: "/inbox", label: "Inbox", shortLabel: "Inbox", icon: BellIcon };
 
+export const PRIVACY_PLACE: MainPlace = { path: "/privacy", label: "Privacy & security", shortLabel: "Privacy", icon: LockIcon };
+
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string, extraPlaces: MainPlace[] = []): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

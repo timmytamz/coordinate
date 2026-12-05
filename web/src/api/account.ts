@@ -1,17 +1,18 @@
 import { request } from "./client";
+import type { SignInReply } from "./privacy.types";
 import type { AccountOverview, InviteLink, InvitePreview, JoinedHousehold, NewJoinCode, RecoveryCode, StartedHousehold } from "./account.types";
 
 export const account = {
   overview: () => request<AccountOverview>("GET", "/api/account"),
   signUp: (name: string, email: string, password: string) => request<RecoveryCode>("POST", "/api/account/sign-up", { name, email, password }),
-  signIn: (email: string, password: string) => request<void>("POST", "/api/account/sign-in", { email, password }),
+  signIn: (email: string, password: string) => request<SignInReply>("POST", "/api/account/sign-in", { email, password }),
   signOut: () => request<void>("POST", "/api/account/sign-out"),
   signOutEverywhere: () => request<void>("POST", "/api/account/sign-out-everywhere"),
-  resetPassword: (email: string, recoveryCode: string, newPassword: string) =>
-    request<RecoveryCode>("POST", "/api/account/reset-password", { email, recovery_code: recoveryCode, new_password: newPassword }),
+  resetPassword: (email: string, recoveryCode: string, newPassword: string, code: string) =>
+    request<RecoveryCode>("POST", "/api/account/reset-password", { email, recovery_code: recoveryCode, new_password: newPassword, code: code || null }),
   changePassword: (currentPassword: string, newPassword: string) =>
     request<void>("POST", "/api/account/password", { current_password: currentPassword, new_password: newPassword }),
-  deleteAccount: (password: string) => request<void>("DELETE", "/api/account", { password }),
+  deleteAccount: (password: string, code: string) => request<void>("DELETE", "/api/account", { password, code: code || null }),
 };
 
 export const households = {

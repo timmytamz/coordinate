@@ -121,3 +121,23 @@ fn a_tunnel_for_grok_can_be_asked_for() {
         }))
     ));
 }
+
+#[test]
+fn whoever_runs_coordinate_can_turn_off_two_step_sign_in_for_someone_who_lost_their_phone() {
+    let command = parse_command(&words("turn-off-two-step alex@example.com"), home());
+
+    assert_eq!(
+        command,
+        Ok(Command::TurnOffTwoStep {
+            email: "alex@example.com".into(),
+            data_folder: home().join(".coordinate")
+        })
+    );
+}
+
+#[test]
+fn turning_off_two_step_from_the_command_line_needs_an_email() {
+    let command = parse_command(&words("turn-off-two-step"), home());
+
+    assert!(command.is_err_and(|message| message.contains("turn-off-two-step <email>")));
+}

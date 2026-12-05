@@ -1,4 +1,4 @@
-mod connection_store;
+pub(crate) mod connection_store;
 mod connections;
 pub mod known_apps;
 pub mod model;

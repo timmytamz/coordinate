@@ -46,3 +46,9 @@ pub const APP_REGISTRATIONS_BY_NETWORK: AttemptLimit = AttemptLimit {
     most: 20,
     within: Duration::hours(1),
 };
+
+pub const TWO_STEP_CODES_BY_ACCOUNT: AttemptLimit = AttemptLimit {
+    purpose: "two-step",
+    most: 5,
+    within: Duration::minutes(15),
+};

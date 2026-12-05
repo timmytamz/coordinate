@@ -193,3 +193,38 @@ async fn changing_your_password_disconnects_your_apps() {
 
     assert_eq!(with_token.status, StatusCode::UNAUTHORIZED);
 }
+
+#[tokio::test]
+async fn signing_out_everywhere_disconnects_your_apps_too() {
+    let home = TestHome::set_up().await;
+    let grok = grok_connects(&home).await;
+
+    home.alex
+        .send("POST", "/api/account/sign-out-everywhere", None)
+        .await;
+    let with_token = home
+        .with_key(&grok.access_token, "GET", "/api/items", None)
+        .await;
+
+    assert_eq!(with_token.status, StatusCode::UNAUTHORIZED);
+}
+
+#[tokio::test]
+async fn resetting_a_forgotten_password_disconnects_your_apps() {
+    let home = TestHome::set_up().await;
+    let grok = grok_connects(&home).await;
+    let recovery_code = home.alex_recovery_code.clone();
+
+    Visit::new(&home.app)
+        .send(
+            "POST",
+            "/api/account/reset-password",
+            Some(json!({"email": email_for("Alex"), "recovery_code": recovery_code, "new_password": NEW_PASSWORD})),
+        )
+        .await;
+    let with_token = home
+        .with_key(&grok.access_token, "GET", "/api/items", None)
+        .await;
+
+    assert_eq!(with_token.status, StatusCode::UNAUTHORIZED);
+}

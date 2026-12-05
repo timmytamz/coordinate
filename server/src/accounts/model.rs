@@ -1,6 +1,12 @@
+use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 
+use crate::feedback::model::SentFeedback;
 use crate::households::model::HouseholdSummary;
+use crate::members::model::Role;
+use crate::oauth::model::ConnectedApp;
+use crate::security_activity::model::SecurityActivity;
+use crate::two_step::model::TwoStepStatus;
 
 #[derive(Debug, Clone)]
 pub struct Account {
@@ -34,6 +40,8 @@ pub struct PasswordReset {
     pub email: String,
     pub recovery_code: String,
     pub new_password: String,
+    #[serde(default)]
+    pub code: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -45,6 +53,8 @@ pub struct PasswordChange {
 #[derive(Debug, Clone, Deserialize)]
 pub struct AccountDeletion {
     pub password: String,
+    #[serde(default)]
+    pub code: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -55,6 +65,17 @@ pub struct RecoveryCode {
 pub struct SignedInSession {
     pub token: String,
     pub recovery_code: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy)]
+pub struct ComingFrom<'from> {
+    pub network: &'from str,
+    pub device: &'from str,
+}
+
+pub enum SignInOutcome {
+    SignedIn(SignedInSession),
+    CodeNeeded { sign_in_token: String },
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -72,4 +93,35 @@ pub struct NewAccountRow<'row> {
     pub password_hash: &'row str,
     pub recovery_hash: &'row str,
     pub created_at: &'row str,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SignedInDevice {
+    pub id: String,
+    pub name: String,
+    pub last_used_at: NaiveDateTime,
+    pub is_this_device: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MyAccount {
+    pub name: String,
+    pub email: String,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MyHouseholdData {
+    pub name: String,
+    pub role: Role,
+    pub connected_apps: Vec<ConnectedApp>,
+    pub feedback: Vec<SentFeedback>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MyData {
+    pub account: MyAccount,
+    pub two_step: TwoStepStatus,
+    pub households: Vec<MyHouseholdData>,
+    pub devices: Vec<SignedInDevice>,
+    pub security_activity: Vec<SecurityActivity>,
 }

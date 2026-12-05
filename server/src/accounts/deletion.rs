@@ -6,6 +6,8 @@ use crate::members::model::Role;
 use crate::members::store::{forget_account, memberships_of, owner_count, people_count};
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::rows::stored_time;
+use crate::security_activity::store::forget_activity_of;
+use crate::two_step::store::forget_two_step_of;
 
 impl Coordinate {
     async fn households_only_this_account_is_in(
@@ -28,6 +30,8 @@ impl Coordinate {
         deletion: AccountDeletion,
     ) -> HouseholdResult<()> {
         self.confirm_password(account, &deletion.password).await?;
+        self.confirm_code_if_two_step_is_on(account, deletion.code.as_deref())
+            .await?;
         let households_going = self.households_only_this_account_is_in(account).await?;
         for household_id in &households_going {
             self.add_ons.household_closing(self, household_id).await?;
@@ -53,6 +57,8 @@ impl Coordinate {
             }
         }
         forget_account(&transaction, &account.id, &stored_time(self.clock.now())).await?;
+        forget_two_step_of(&transaction, &account.id).await?;
+        forget_activity_of(&transaction, &account.id).await?;
         delete_account(&transaction, &account.id).await?;
         transaction.commit().await?;
         drop(connection);

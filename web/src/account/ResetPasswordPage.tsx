@@ -14,7 +14,7 @@ interface ResetPasswordPageProps {
 
 export function ResetPasswordPage({ onRecoveryCode, onOpen }: ResetPasswordPageProps) {
   const { submit, problem, isBusy } = useSubmit(async (form) => {
-    const reset = await account.resetPassword(String(form.get("email")), String(form.get("recovery")), String(form.get("password")));
+    const reset = await account.resetPassword(String(form.get("email")), String(form.get("recovery")), String(form.get("password")), String(form.get("code") ?? ""));
     onRecoveryCode(reset.recovery_code);
   });
   return (
@@ -23,6 +23,7 @@ export function ResetPasswordPage({ onRecoveryCode, onOpen }: ResetPasswordPageP
         <Field label="Email" name="email" type="email" autoComplete="email" required />
         <Field label="Recovery code" name="recovery" autoComplete="off" required />
         <Field label="New password" name="password" type="password" autoComplete="new-password" required />
+        <Field label="Two-step code or backup code, if it's on" name="code" autoComplete="one-time-code" />
         <p className="muted">At least 12 characters. Every other device gets signed out.</p>
         <Button type="submit" isStrong disabled={isBusy}>Reset password</Button>
         {problem && <ProblemNote>{problem}</ProblemNote>}

@@ -14,6 +14,7 @@ export const BagIcon = () => <Icon><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 
 export const SparkIcon = () => <Icon><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></Icon>;
 export const BellIcon = () => <Icon><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /><path d="M10 20a2 2 0 004 0" /></Icon>;
 export const HouseIcon = () => <Icon><path d="M3 11l9-7 9 7v9H3z" /></Icon>;
+export const LockIcon = () => <Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></Icon>;
 
 export function HouseDoodle() {
   return (
