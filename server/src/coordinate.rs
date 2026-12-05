@@ -81,6 +81,11 @@ impl Coordinate {
         self
     }
 
+    pub fn with_team_feedback_address(mut self, address: &str) -> Coordinate {
+        self.team_delivery.address = address.to_string();
+        self
+    }
+
     pub fn with_team_inbox_admins(mut self, admins: &str) -> Coordinate {
         self.team_inbox_admins = TeamInboxAdmins::from_list(admins);
         self

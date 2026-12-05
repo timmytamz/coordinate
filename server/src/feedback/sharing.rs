@@ -1,5 +1,5 @@
 use super::model::{FeedbackKind, SentFeedback, SharingRequest, TeamSharing};
-use super::sharing_store::{mark_sent, mark_unreached, sharing_of};
+use super::sharing_store::{TeamCopy, mark_sent, mark_unreached, sharing_of};
 use super::team_delivery::TeamSubmission;
 use crate::accounts::rules::tidy_email;
 use crate::household::Household;
@@ -76,7 +76,13 @@ impl Household {
             .await;
         let connection = self.database.lock().await;
         match delivered {
-            Ok(receipt) => mark_sent(&connection, feedback_id, &receipt).await,
+            Ok(receipt) => {
+                let copy = TeamCopy {
+                    receipt,
+                    team_address: delivery.address.clone(),
+                };
+                mark_sent(&connection, feedback_id, &copy).await
+            }
             Err(_) => {
                 mark_unreached(&connection, feedback_id, submission.reply_email.as_deref()).await
             }

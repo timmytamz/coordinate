@@ -77,10 +77,13 @@ impl Household {
             .await?
             .ok_or_else(|| HouseholdError::NotFound("That feedback".into()))?;
         if let Some(receipt) = &sharing.receipt {
-            let delivery = &self.team_delivery;
-            delivery
+            let address = sharing
+                .team_address
+                .as_deref()
+                .unwrap_or(&self.team_delivery.address);
+            self.team_delivery
                 .transport
-                .withdraw(&delivery.address, receipt)
+                .withdraw(address, receipt)
                 .await
                 .map_err(|_| HouseholdError::Unavailable(TEAM_COPY_KEPT.into()))?;
         }

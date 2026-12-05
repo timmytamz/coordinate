@@ -3,7 +3,8 @@ CREATE TABLE IF NOT EXISTS feedback_sharing (
     state TEXT NOT NULL CHECK (state IN ('sent_to_team', 'could_not_reach_team')),
     reply_email TEXT,
     team_feedback_id TEXT,
-    removal_key TEXT
+    removal_key TEXT,
+    team_address TEXT
 );
 
 CREATE TABLE IF NOT EXISTS team_feedback (

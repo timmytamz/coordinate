@@ -12,12 +12,15 @@ use super::*;
 pub const TEAM_ADMIN: &str = "Tim";
 pub const TEAM_INBOX: &str = "/api/team-feedback";
 pub const SENDER_NETWORK: &str = "203.0.113.7";
+pub const FIRST_TEAM_ADDRESS: &str = "https://first.example/api/team-feedback";
+pub const NEW_TEAM_ADDRESS: &str = "https://new.example/api/team-feedback";
 
 #[derive(Clone)]
 pub struct RoutedTeamTransport {
     team_site: Router,
     is_down: Arc<Mutex<bool>>,
     submissions: Arc<Mutex<Vec<Value>>>,
+    withdrawal_addresses: Arc<Mutex<Vec<String>>>,
 }
 
 impl RoutedTeamTransport {
@@ -26,6 +29,7 @@ impl RoutedTeamTransport {
             team_site,
             is_down: Arc::default(),
             submissions: Arc::default(),
+            withdrawal_addresses: Arc::default(),
         }
     }
 
@@ -61,11 +65,15 @@ impl TeamFeedbackTransport for RoutedTeamTransport {
 
     fn withdraw<'call>(
         &'call self,
-        _address: &'call str,
+        address: &'call str,
         receipt: &'call TeamReceipt,
     ) -> TeamFuture<'call, ()> {
         Box::pin(async move {
             self.reachable()?;
+            self.withdrawal_addresses
+                .lock()
+                .expect("addresses")
+                .push(address.to_string());
             Visit::new(&self.team_site)
                 .from(SENDER_NETWORK)
                 .with_header(REMOVAL_KEY_HEADER, &receipt.removal_key)
@@ -143,6 +151,7 @@ pub struct SharingHome {
     pub home: TestHome,
     pub team: TeamSite,
     transport: RoutedTeamTransport,
+    database: Database,
 }
 
 impl SharingHome {
@@ -150,15 +159,13 @@ impl SharingHome {
         let team = TeamSite::open().await;
         let transport = RoutedTeamTransport::new(team.app.clone());
         let database = Database::in_memory().await.expect("in-memory database");
-        let coordinate = Coordinate::start(database, MovableClock::at(SATURDAY_MORNING))
-            .await
-            .expect("Coordinate starts")
-            .with_team_feedback_transport(Arc::new(transport.clone()));
-        let home = TestHome::set_up_on(router_for(coordinate)).await;
+        let app = sharing_app(&database, &transport, FIRST_TEAM_ADDRESS).await;
+        let home = TestHome::set_up_on(app).await;
         SharingHome {
             home,
             team,
             transport,
+            database,
         }
     }
 
@@ -168,6 +175,18 @@ impl SharingHome {
 
     pub fn team_comes_back(&self) {
         *self.transport.is_down.lock().expect("team status") = false;
+    }
+
+    pub async fn restarts_with_a_new_team_address(&mut self) {
+        self.home.app = sharing_app(&self.database, &self.transport, NEW_TEAM_ADDRESS).await;
+    }
+
+    pub fn addresses_asked_to_withdraw(&self) -> Vec<String> {
+        self.transport
+            .withdrawal_addresses
+            .lock()
+            .expect("addresses")
+            .clone()
     }
 
     pub fn what_the_team_was_sent(&self) -> Vec<Value> {
@@ -191,6 +210,19 @@ impl SharingHome {
     pub async fn alex_list(&self) -> Value {
         self.home.as_alex("GET", "/api/feedback", None).await.body
     }
+}
+
+async fn sharing_app(
+    database: &Database,
+    transport: &RoutedTeamTransport,
+    address: &str,
+) -> Router {
+    let coordinate = Coordinate::start(database.clone(), MovableClock::at(SATURDAY_MORNING))
+        .await
+        .expect("Coordinate starts")
+        .with_team_feedback_transport(Arc::new(transport.clone()))
+        .with_team_feedback_address(address);
+    router_for(coordinate)
 }
 
 pub fn shared_idea(message: &str) -> Value {
