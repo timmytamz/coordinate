@@ -16,6 +16,7 @@ const AGENTS_SCHEMA: &str = include_str!("schema_agents.sql");
 const GAMES_SCHEMA: &str = include_str!("schema_games.sql");
 const BACKUPS_SCHEMA: &str = include_str!("schema_backups.sql");
 const MEAL_PLANS_SCHEMA: &str = include_str!("schema_meal_plans.sql");
+const FEEDBACK_SHARING_SCHEMA: &str = include_str!("schema_feedback_sharing.sql");
 const TWO_STEP_SCHEMA: &str = include_str!("schema_two_step.sql");
 const SESSION_DEVICE_COLUMN: &str =
     "ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unknown device'";
@@ -100,6 +101,7 @@ fn later_tables() -> String {
         BACKUPS_SCHEMA,
         MEAL_PLANS_SCHEMA,
         TWO_STEP_SCHEMA,
+        FEEDBACK_SHARING_SCHEMA,
     ]
     .join("\n")
 }
