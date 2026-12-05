@@ -1,0 +1,49 @@
+.meal-prep { display: flex; flex-direction: column; gap: 14px; }
+.meal-prep-title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; }
+.kicker { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.budget-panel { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--plain-panel); }
+.budget-head { display: flex; justify-content: space-between; align-items: baseline; }
+.budget-label { font-weight: 600; }
+.budget-limit, .dish-amount { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.budget-spend { font-family: var(--serif); font-size: 44px; line-height: 1; }
+.budget-standing { align-self: flex-start; background: var(--stone); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.budget-over { background: var(--salmon); }
+.budget-hint { margin: 0; font-size: 14px; }
+.dish-cards { display: flex; flex-direction: column; gap: 8px; }
+.dish-card { display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--page); }
+.dish-card-date { flex: none; width: 52px; height: 56px; border-radius: 12px; background: var(--stone); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.dish-card-next .dish-card-date { background: var(--butter); }
+.dish-card-weekday { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.dish-card-number { font-family: var(--serif); font-size: 24px; line-height: 1; }
+.dish-card-dish { flex: 1; min-width: 0; min-height: var(--touch); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; border: 0; background: none; padding: 0; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
+.dish-card-dish .muted { font-size: 12px; }
+.dish-card-title { font-family: var(--serif); font-size: 21px; line-height: 1.15; }
+.dish-card-cooked { min-height: var(--touch); display: grid; place-items: center; padding: 0 12px; border-radius: 999px; background: var(--butter); font-size: 13px; font-weight: 600; white-space: nowrap; }
+.dish-sheet { gap: 10px; }
+.dish-facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.dish-fact { background: var(--stone); border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 600; }
+.dish-group { margin: 8px 0 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.dish-ingredients, .dish-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.dish-ingredient { display: flex; justify-content: space-between; align-items: center; min-height: 40px; border-bottom: 1px solid var(--line); font-size: 14px; }
+.dish-step { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.dish-more { align-self: flex-start; border: 0; background: none; padding: 0; min-height: var(--touch); font-weight: 600; text-decoration: underline; }
+.dish-actions { display: flex; gap: 8px; }
+.dish-actions .button-strong { flex: 1; }
+.meal-prep-first-run { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 20px; background: var(--butter); }
+.meal-prep-first-run p { margin: 0; }
+.meal-prep-example { background: var(--page); border-radius: 14px; padding: 12px 14px; font-style: italic; }
+.cook-mode { position: fixed; inset: 0; z-index: 30; background: var(--page); padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
+.cook-head { display: flex; justify-content: space-between; align-items: center; }
+.cook-progress { display: flex; gap: 4px; }
+.cook-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+.cook-progress .cook-progress-done { background: var(--ink); }
+.cook-step { margin: 0; font-family: var(--serif); font-size: 34px; line-height: 1.15; }
+.cook-timer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 18px; border-radius: 20px; background: var(--butter); }
+.cook-timer-time { font-family: var(--mono); font-size: 44px; line-height: 1; }
+.cook-actions { display: flex; gap: 8px; }
+.cook-actions .button { flex: 1; min-height: 52px; }
+.cook-actions .button-strong { flex: 2; }
+@media (min-width: 721px) {
+  .cook-mode { box-shadow: 0 0 0 100vmax rgba(29, 29, 29, .32); }
+  .dish-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+}

@@ -1,0 +1,39 @@
+import { ExtraPanels } from "../extensions/ExtraPanels";
+import { MealPrepSection } from "../mealPrep/MealPrepSection";
+import { Button } from "../ui/Button";
+import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
+import { PageHeader } from "../ui/PageHeader";
+import { entriesIn, NOTHING_IN_SECTION, SECTION_NAMES, SHOPPING_SECTIONS } from "./sections";
+import { ShoppingList } from "./ShoppingList";
+import { useShopping } from "./useShopping";
+
+export function ShoppingPage() {
+  const shown = useShopping();
+  const { shopping, entries, section } = shown;
+  const listOf = (shownEntries: typeof entries) => (
+    <ShoppingList label={SECTION_NAMES[section]} emptyText={NOTHING_IN_SECTION[section]} entries={shownEntries} members={shown.members} onBought={shown.bought} />
+  );
+  const looseMealPrep = entriesIn(entries, "meal_prep").filter((entry) => !entry.meal_plan_id);
+  const buyFromPlan = async (entryId: string) => {
+    const entry = entries.find((candidate) => candidate.id === entryId);
+    if (entry) await shown.bought(entry);
+  };
+  return (
+    <>
+      <PageHeader kicker="What to buy" title="Shopping" />
+      <div role="tablist" aria-label="Which list" className="toolbar place-tabs">
+        {SHOPPING_SECTIONS.map((option) => (
+          <Button key={option} role="tab" isPill isStrong={option === section} aria-selected={option === section} onClick={() => shown.showSection(option)}>
+            {SECTION_NAMES[option]} · {entriesIn(entries, option).length}
+          </Button>
+        ))}
+      </div>
+      {shopping.isLoading && <LoadingPlaceholder label="Loading the shopping list" rows={4} />}
+      {shopping.value && section === "everyday" && listOf(entriesIn(entries, "everyday"))}
+      {shopping.value && section === "meal_prep" && (
+        <MealPrepSection otherMealPrepShopping={looseMealPrep.length > 0 ? listOf(looseMealPrep) : null} onBought={buyFromPlan} />
+      )}
+      <ExtraPanels path="/shopping" />
+    </>
+  );
+}

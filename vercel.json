@@ -1,0 +1,83 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/mcp/:key",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/calendar/:feed",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/.well-known/:path*",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/oauth/register",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/oauth/token",
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/i/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept",
+          "value": "(.*)text/event-stream(.*)"
+        }
+      ],
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/i/:token",
+      "has": [
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "(.*)application/json(.*)"
+        }
+      ],
+      "destination": "/api/coordinate"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/manifest.webmanifest",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/manifest+json"
+        }
+      ]
+    }
+  ]
+}
