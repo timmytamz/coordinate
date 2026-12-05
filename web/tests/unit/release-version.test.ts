@@ -51,6 +51,10 @@ describe("the release job", () => {
     expect(workflow()).not.toContain("actions/checkout");
   });
 
+  it("starts from nothing when there is no release yet, instead of reading GitHub's error as a number", () => {
+    expect(workflow()).toContain('--jq .tag_name 2>/dev/null) || latest=""');
+  });
+
   it("can release an exact number by hand, such as the first 1.0", () => {
     expect(workflow()).toContain('tag="${{ inputs.version }}"');
   });
