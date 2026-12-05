@@ -149,15 +149,12 @@ async fn food_says_where_it_is_and_how_much_is_left() {
 }
 
 #[tokio::test]
-async fn shopping_says_which_list_it_is_on() {
+async fn shopping_says_which_list_it_is_on_without_repeating_shopping() {
     let home = TestHome::set_up().await;
     home.as_alex("POST", "/api/shopping", Some(json!({"name": "Dish soap"})))
         .await;
 
-    assert_eq!(
-        first_detail_for(&home, "dish%20soap").await,
-        "Shopping · Everyday"
-    );
+    assert_eq!(first_detail_for(&home, "dish%20soap").await, "Everyday");
 }
 
 #[tokio::test]
@@ -165,10 +162,7 @@ async fn a_chore_says_when_it_is_and_who_does_it() {
     let home = TestHome::set_up().await;
     home.as_alex("POST", "/api/chores", Some(json!({"title": "Mow the lawn", "starts_at": "2026-12-06T09:00:00", "assignee_id": home.alex_id}))).await;
 
-    assert_eq!(
-        first_detail_for(&home, "mow").await,
-        "Chore · Sun 6 Dec · Alex"
-    );
+    assert_eq!(first_detail_for(&home, "mow").await, "Sun 6 Dec · Alex");
 }
 
 #[tokio::test]
@@ -181,10 +175,7 @@ async fn a_chore_with_no_time_says_so() {
     )
     .await;
 
-    assert_eq!(
-        first_detail_for(&home, "gate").await,
-        "Chore · Not planned yet"
-    );
+    assert_eq!(first_detail_for(&home, "gate").await, "Not planned yet");
 }
 
 #[tokio::test]
@@ -194,7 +185,7 @@ async fn a_meal_says_its_day_and_which_plan_it_is_in() {
 
     assert_eq!(
         first_detail_for(&home, "pumpkin").await,
-        "Meal · Sun 6 Dec · Dinners for two"
+        "Sun 6 Dec · Dinners for two"
     );
 }
 
@@ -208,5 +199,5 @@ async fn a_note_says_who_it_came_from() {
     )
     .await;
 
-    assert_eq!(first_detail_for(&home, "swap").await, "Note · from Alex");
+    assert_eq!(first_detail_for(&home, "swap").await, "From Alex");
 }

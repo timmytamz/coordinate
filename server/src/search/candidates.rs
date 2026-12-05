@@ -26,7 +26,7 @@ pub fn shopping_candidate(entry: &ShoppingEntry) -> Candidate {
         SearchKind::Shopping,
         &entry.id,
         &entry.name,
-        details(&["Shopping", section]),
+        section.to_string(),
     )
 }
 
@@ -40,39 +40,29 @@ pub fn chore_candidate(chore: &Chore, people: &[Member]) -> Candidate {
         .iter()
         .find(|person| chore.assignee_id.as_deref() == Some(person.id.as_str()))
         .map(|person| person.name.as_str());
-    let mut parts = vec!["Chore", when.as_str()];
+    let mut parts = vec![when.as_str()];
     parts.extend(who);
     candidate(SearchKind::Chore, &chore.id, &chore.title, details(&parts))
 }
 
 pub fn meal_plan_candidates(plan: &MealPlan) -> Vec<Candidate> {
     let dishes = format!("{} dishes", plan.meals.len());
-    let whole_plan = candidate(
-        SearchKind::MealPlan,
-        &plan.id,
-        &plan.title,
-        details(&["Meal plan", &dishes]),
-    );
+    let whole_plan = candidate(SearchKind::MealPlan, &plan.id, &plan.title, dishes);
     let meals = plan.meals.iter().map(|meal| Candidate {
         parent_id: Some(plan.id.clone()),
         ..candidate(
             SearchKind::Meal,
             &meal.id,
             &meal.dish,
-            details(&["Meal", &short_day(meal.day), &plan.title]),
+            details(&[&short_day(meal.day), &plan.title]),
         )
     });
     std::iter::once(whole_plan).chain(meals).collect()
 }
 
 pub fn note_candidate(note: &ConversationNote) -> Candidate {
-    let from = format!("from {}", note.member_name);
-    candidate(
-        SearchKind::Note,
-        &note.id,
-        &note.summary,
-        details(&["Note", &from]),
-    )
+    let from = format!("From {}", note.member_name);
+    candidate(SearchKind::Note, &note.id, &note.summary, from)
 }
 
 pub fn person_candidate(person: &Member) -> Candidate {
@@ -84,7 +74,7 @@ pub fn person_candidate(person: &Member) -> Candidate {
         SearchKind::Person,
         &person.id,
         &person.name,
-        details(&["Person", role]),
+        role.to_string(),
     )
 }
 

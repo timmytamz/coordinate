@@ -6,7 +6,7 @@ import type { ItemRowsProps } from "./itemRows.types";
 
 function ItemRow({ item, addedBy, today, onChangeAmount }: { item: ItemView; addedBy: string; today: string; onChangeAmount: ItemRowsProps["onChangeAmount"] }) {
   return (
-    <li className="item-row" data-used-up={item.quantity <= 0 ? "" : undefined}>
+    <li className="item-row" data-found-id={item.id} data-found-name={item.name} data-used-up={item.quantity <= 0 ? "" : undefined}>
       <div className="item-row-text">
         <strong>{item.name}</strong>
         <span className="muted">
