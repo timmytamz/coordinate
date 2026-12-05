@@ -53,6 +53,12 @@ pub fn catalogue() -> Vec<Value> {
             &[],
         ),
         tool(
+            "read_privacy_and_security",
+            "The person's own privacy and security: whether two-step sign-in is on, backup codes left, the devices they're signed in on, and the last 30 days of security activity. Read only: changes happen in the browser.",
+            json!({}),
+            &[],
+        ),
+        tool(
             "delete_feedback",
             "Delete one piece of the person's own feedback, for good.",
             json!({ "feedback_id": { "type": "string" } }),
@@ -83,6 +89,7 @@ pub async fn call(
             "Saved. Only the person you act for can see it.".to_string()
         }
         "list_my_feedback" => as_text(&household.my_feedback(actor).await?),
+        "read_privacy_and_security" => as_text(&household.privacy_for_agents(actor).await?),
         "delete_feedback" => {
             household
                 .delete_my_feedback(actor, &parse::<FeedbackArguments>(arguments)?.feedback_id)

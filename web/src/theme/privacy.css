@@ -1,0 +1,5 @@
+.qr-picture { width: 184px; height: 184px; align-self: center; color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); }
+.backup-codes { columns: 2; margin: 0; padding: 12px 16px 12px 36px; background: var(--page); border: 1px solid var(--line); border-radius: var(--radius-large); font-size: 15px; line-height: 2; }
+.code-input { font-family: var(--mono); font-size: 22px; letter-spacing: .3em; }
+.check { display: flex; align-items: center; gap: 10px; min-height: var(--touch); font-weight: 600; }
+.check input { width: 22px; height: 22px; }

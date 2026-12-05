@@ -16,6 +16,9 @@ const AGENTS_SCHEMA: &str = include_str!("schema_agents.sql");
 const GAMES_SCHEMA: &str = include_str!("schema_games.sql");
 const BACKUPS_SCHEMA: &str = include_str!("schema_backups.sql");
 const MEAL_PLANS_SCHEMA: &str = include_str!("schema_meal_plans.sql");
+const TWO_STEP_SCHEMA: &str = include_str!("schema_two_step.sql");
+const SESSION_DEVICE_COLUMN: &str =
+    "ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unknown device'";
 const VERSION_WITH_ACCOUNTS: i64 = 2;
 const BEGIN_WITHOUT_CHECKING_LINKS: &str = "PRAGMA foreign_keys = OFF; BEGIN;";
 const COMMIT_AND_CHECK_LINKS: &str = "COMMIT; PRAGMA foreign_keys = ON;";
@@ -64,7 +67,25 @@ async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
 pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
     bring_accounts_up_to_date(connection, now).await?;
     connection.execute_batch(&later_tables()).await?;
+    if !sessions_have_devices(connection).await? {
+        connection.execute(SESSION_DEVICE_COLUMN, ()).await?;
+    }
     Ok(())
+}
+
+fn column_name_from_row(row: &Row) -> HouseholdResult<String> {
+    Ok(row.get(1)?)
+}
+
+async fn sessions_have_devices(connection: &Connection) -> HouseholdResult<bool> {
+    let columns = fetch_all(
+        connection,
+        "PRAGMA table_info(sessions)",
+        (),
+        column_name_from_row,
+    )
+    .await?;
+    Ok(columns.iter().any(|column| column == "device"))
 }
 
 fn later_tables() -> String {
@@ -78,6 +99,7 @@ fn later_tables() -> String {
         GAMES_SCHEMA,
         BACKUPS_SCHEMA,
         MEAL_PLANS_SCHEMA,
+        TWO_STEP_SCHEMA,
     ]
     .join("\n")
 }

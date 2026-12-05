@@ -13,6 +13,16 @@ impl Person {
     }
 
     pub async fn signs_up_from(app: &Router, name: &str, address: &str) -> Person {
+        Person::signs_up_keeping_recovery_code(app, name, address)
+            .await
+            .0
+    }
+
+    pub async fn signs_up_keeping_recovery_code(
+        app: &Router,
+        name: &str,
+        address: &str,
+    ) -> (Person, String) {
         let reply = Visit::new(app)
             .from(address)
             .send(
@@ -27,11 +37,13 @@ impl Person {
             "sign up {name}: {}",
             reply.text
         );
-        Person {
+        let recovery_code = text_at(&reply.body, &["recovery_code"]);
+        let person = Person {
             app: app.clone(),
             session: reply.session.expect("session cookie"),
             address: address.to_string(),
-        }
+        };
+        (person, recovery_code)
     }
 
     pub async fn signs_in(app: &Router, name: &str) -> Person {
@@ -120,6 +132,7 @@ pub struct TestHome {
     pub join_code: String,
     pub alex_key: String,
     pub alex_id: String,
+    pub alex_recovery_code: String,
 }
 
 impl TestHome {
@@ -128,7 +141,8 @@ impl TestHome {
     }
 
     pub async fn set_up_on(app: Router) -> TestHome {
-        let alex = Person::signs_up(&app, "Alex").await;
+        let (alex, alex_recovery_code) =
+            Person::signs_up_keeping_recovery_code(&app, "Alex", HOME_ADDRESS).await;
         let household = alex.starts_household("Our place").await;
         let alex_key = alex.new_agent_key(&household.id).await;
         let alex_id = alex.member_id_in(&household.id).await;
@@ -139,6 +153,7 @@ impl TestHome {
             join_code: household.join_code,
             alex_key,
             alex_id,
+            alex_recovery_code,
         }
     }
 
@@ -183,5 +198,19 @@ impl TestHome {
             sam.member_id_in(&self.household_id).await,
             sam.new_agent_key(&self.household_id).await,
         )
+    }
+}
+
+impl TestHome {
+    pub async fn alex_tool_names(&self) -> Vec<String> {
+        let listed = self
+            .as_alex("POST", "/mcp", Some(rpc("tools/list", json!({}))))
+            .await;
+        listed.body["result"]["tools"]
+            .as_array()
+            .expect("tools")
+            .iter()
+            .map(|tool| text_at(tool, &["name"]))
+            .collect()
     }
 }

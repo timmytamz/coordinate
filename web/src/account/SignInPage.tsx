@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { account } from "../api/account";
 import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
@@ -6,6 +7,7 @@ import { TextLink } from "../ui/TextLink";
 import { useSubmit } from "../ui/useSubmit";
 import { InvitedNote } from "../households/invite/InvitedNote";
 import { AuthLayout } from "./AuthLayout";
+import { TwoStepSignInPage } from "./TwoStepSignInPage";
 import type { AuthScreen } from "./authScreens.types";
 
 interface SignInPageProps {
@@ -14,10 +16,13 @@ interface SignInPageProps {
 }
 
 export function SignInPage({ onSignedIn, onOpen }: SignInPageProps) {
+  const [signInToken, setSignInToken] = useState<string | null>(null);
   const { submit, problem, isBusy } = useSubmit(async (form) => {
-    await account.signIn(String(form.get("email")), String(form.get("password")));
-    onSignedIn();
+    const reply = await account.signIn(String(form.get("email")), String(form.get("password")));
+    if (reply?.sign_in_token) setSignInToken(reply.sign_in_token);
+    else onSignedIn();
   });
+  if (signInToken) return <TwoStepSignInPage signInToken={signInToken} onSignedIn={onSignedIn} onStartAgain={() => setSignInToken(null)} />;
   return (
     <AuthLayout title="Welcome back">
       <InvitedNote preview={null} />

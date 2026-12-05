@@ -7,5 +7,6 @@ pub mod migrations;
 pub mod passwords;
 pub mod records;
 pub mod rows;
+pub mod sealing;
 pub mod secrets;
 pub mod text;

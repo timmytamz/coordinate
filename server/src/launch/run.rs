@@ -31,6 +31,20 @@ pub async fn run(command: Command) -> Result<(), String> {
                 .map_err(|problem| problem.to_string())
         }
         Command::Start(options) => start(options).await,
+        Command::TurnOffTwoStep { email, data_folder } => {
+            let coordinate = start_coordinate(open_database(&data_folder).await?).await?;
+            let found = coordinate
+                .turn_off_two_step_for_email(&email)
+                .await
+                .map_err(|problem| problem.to_string())?;
+            if !found {
+                return Err(format!("No account uses {email}."));
+            }
+            println!(
+                "Two-step sign-in is off for {email}. They can sign in with their password, then turn it on again."
+            );
+            Ok(())
+        }
     }
 }
 

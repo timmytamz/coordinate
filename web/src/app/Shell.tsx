@@ -11,6 +11,7 @@ import { InboxBell } from "../notifications/InboxBell";
 import { InboxPage } from "../notifications/InboxPage";
 import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
+import { PrivacyPage } from "../privacy/PrivacyPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
@@ -31,6 +32,7 @@ const PAGES: Record<string, ComponentType> = {
   "/feedback": FeedbackPage,
   "/notifications": NotificationsPage,
   "/inbox": InboxPage,
+  "/privacy": PrivacyPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {

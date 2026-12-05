@@ -9,7 +9,8 @@ pub const HELP: &str = "Usage:
   coordinate --tunnel        give web agents like Grok a public address (needs cloudflared)
   coordinate --share         let phones and laptops on your home network open it too
   coordinate --data <folder> keep the household data somewhere else
-  coordinate mcp --key <key> talk MCP over standard input (for desktop AI apps)";
+  coordinate mcp --key <key> talk MCP over standard input (for desktop AI apps)
+  coordinate turn-off-two-step <email>  let someone who lost their phone and backup codes sign in with their password";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StartOptions {
@@ -24,6 +25,7 @@ pub struct StartOptions {
 pub enum Command {
     Start(StartOptions),
     Mcp { key: String, data_folder: PathBuf },
+    TurnOffTwoStep { email: String, data_folder: PathBuf },
     Version,
 }
 
@@ -37,11 +39,20 @@ pub fn parse_command(words: &[String], home: PathBuf) -> Result<Command, String>
     };
     let mut key: Option<String> = None;
     let mut wants_mcp = false;
+    let mut two_step_off_for: Option<Option<String>> = None;
     let mut remaining = words.iter();
     while let Some(word) = remaining.next() {
         match word.as_str() {
             "start" => {}
             "mcp" => wants_mcp = true,
+            "turn-off-two-step" => {
+                two_step_off_for = Some(
+                    remaining
+                        .next()
+                        .filter(|email| email.contains('@'))
+                        .cloned(),
+                );
+            }
             "--version" => return Ok(Command::Version),
             "--no-open" => options.opens_browser = false,
             "--share" => options.is_shared_on_network = true,
@@ -55,6 +66,15 @@ pub fn parse_command(words: &[String], home: PathBuf) -> Result<Command, String>
             "--key" => key = Some(value_after(word, remaining.next())?.to_string()),
             unknown => return Err(format!("coordinate doesn't know \"{unknown}\".\n\n{HELP}")),
         }
+    }
+    if let Some(email) = two_step_off_for {
+        let email = email.ok_or_else(|| {
+            format!("Say whose two-step sign-in to turn off: coordinate turn-off-two-step <email>\n\n{HELP}")
+        })?;
+        return Ok(Command::TurnOffTwoStep {
+            email,
+            data_folder: options.data_folder,
+        });
     }
     if !wants_mcp {
         return Ok(Command::Start(options));

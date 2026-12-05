@@ -10,16 +10,18 @@ use super::caller::Caller;
 use super::errors::{ApiError, ApiResult};
 use super::session_cookie::{SignedInAccount, ended_session_cookie, session_cookie};
 use crate::accounts::model::{
-    AccountDeletion, AccountOverview, PasswordChange, PasswordReset, SignIn, SignUp,
+    AccountDeletion, AccountOverview, PasswordChange, PasswordReset, SignIn, SignInOutcome, SignUp,
     SignedInSession,
 };
 use crate::coordinate::Coordinate;
+use crate::two_step::model::SecondStep;
 
 pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/api/account", get(overview).delete(delete_account))
         .route("/api/account/sign-up", post(sign_up))
         .route("/api/account/sign-in", post(sign_in))
+        .route("/api/account/sign-in/two-step", post(finish_sign_in))
         .route("/api/account/sign-out", post(sign_out))
         .route(
             "/api/account/sign-out-everywhere",
@@ -29,7 +31,11 @@ pub fn routes() -> Router<Coordinate> {
         .route("/api/account/password", post(change_password))
 }
 
-fn signed_in(coordinate: &Coordinate, status: StatusCode, session: SignedInSession) -> Response {
+pub(super) fn signed_in(
+    coordinate: &Coordinate,
+    status: StatusCode,
+    session: SignedInSession,
+) -> Response {
     let body = match session.recovery_code {
         Some(recovery_code) => json!({ "recovery_code": recovery_code }),
         None => json!({}),
@@ -42,7 +48,7 @@ fn signed_in(coordinate: &Coordinate, status: StatusCode, session: SignedInSessi
         .into_response()
 }
 
-fn signed_out(coordinate: &Coordinate) -> Response {
+pub(super) fn signed_out(coordinate: &Coordinate) -> Response {
     (
         StatusCode::NO_CONTENT,
         [(SET_COOKIE, ended_session_cookie(coordinate))],
@@ -55,7 +61,7 @@ async fn sign_up(
     caller: Caller,
     Json(sign_up): Json<SignUp>,
 ) -> Result<Response, ApiError> {
-    let session = coordinate.sign_up(sign_up, &caller.network).await?;
+    let session = coordinate.sign_up(sign_up, caller.coming_from()).await?;
     Ok(signed_in(&coordinate, StatusCode::CREATED, session))
 }
 
@@ -64,7 +70,20 @@ async fn sign_in(
     caller: Caller,
     Json(sign_in): Json<SignIn>,
 ) -> Result<Response, ApiError> {
-    let session = coordinate.sign_in(sign_in, &caller.network).await?;
+    match coordinate.sign_in(sign_in, caller.coming_from()).await? {
+        SignInOutcome::SignedIn(session) => Ok(signed_in(&coordinate, StatusCode::OK, session)),
+        SignInOutcome::CodeNeeded { sign_in_token } => Ok(Json(
+            json!({ "two_step_needed": true, "sign_in_token": sign_in_token }),
+        )
+        .into_response()),
+    }
+}
+
+async fn finish_sign_in(
+    State(coordinate): State<Coordinate>,
+    Json(second_step): Json<SecondStep>,
+) -> Result<Response, ApiError> {
+    let session = coordinate.finish_sign_in(second_step).await?;
     Ok(signed_in(&coordinate, StatusCode::OK, session))
 }
 
@@ -73,7 +92,9 @@ async fn reset_password(
     caller: Caller,
     Json(reset): Json<PasswordReset>,
 ) -> Result<Response, ApiError> {
-    let session = coordinate.reset_password(reset, &caller.network).await?;
+    let session = coordinate
+        .reset_password(reset, caller.coming_from())
+        .await?;
     Ok(signed_in(&coordinate, StatusCode::OK, session))
 }
 
@@ -87,9 +108,12 @@ async fn sign_out(
 
 async fn sign_out_everywhere(
     State(coordinate): State<Coordinate>,
+    caller: Caller,
     signed_in: SignedInAccount,
 ) -> Result<Response, ApiError> {
-    coordinate.sign_out_everywhere(&signed_in.account).await?;
+    coordinate
+        .sign_out_everywhere(&signed_in.account, &caller.device)
+        .await?;
     Ok(signed_out(&coordinate))
 }
 
@@ -102,11 +126,12 @@ async fn overview(
 
 async fn change_password(
     State(coordinate): State<Coordinate>,
+    caller: Caller,
     signed_in: SignedInAccount,
     Json(change): Json<PasswordChange>,
 ) -> Result<StatusCode, ApiError> {
     coordinate
-        .change_password(&signed_in.account, &signed_in.token, change)
+        .change_password(&signed_in.account, &signed_in.token, change, &caller.device)
         .await?;
     Ok(StatusCode::NO_CONTENT)
 }

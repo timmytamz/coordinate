@@ -3,7 +3,7 @@ use libsql::{Connection, Row, params};
 
 use super::model::Account;
 use crate::platform::errors::HouseholdResult;
-use crate::platform::rows::{fetch_optional, stored_time, time_column};
+use crate::platform::rows::{fetch_all, fetch_optional, stored_time, time_column};
 
 pub struct SessionRow {
     pub account: Account,
@@ -25,20 +25,53 @@ fn count_from_row(row: &Row) -> HouseholdResult<i64> {
     Ok(row.get(0)?)
 }
 
+pub struct NewSession<'session> {
+    pub token_hash: &'session str,
+    pub account_id: &'session str,
+    pub device: &'session str,
+}
+
+pub struct StoredSession {
+    pub token_hash: String,
+    pub device: String,
+    pub last_seen_at: NaiveDateTime,
+}
+
+fn stored_session_from_row(row: &Row) -> HouseholdResult<StoredSession> {
+    Ok(StoredSession {
+        token_hash: row.get(0)?,
+        device: row.get(1)?,
+        last_seen_at: time_column(row, 2)?,
+    })
+}
+
 pub async fn insert_session(
     connection: &Connection,
-    token_hash: &str,
-    account_id: &str,
+    session: NewSession<'_>,
     now: NaiveDateTime,
 ) -> HouseholdResult<()> {
     let now = stored_time(now);
     connection
         .execute(
-            "INSERT INTO sessions (token_hash, account_id, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?3)",
-            params![token_hash, account_id, now],
+            "INSERT INTO sessions (token_hash, account_id, device, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4, ?4)",
+            params![session.token_hash, session.account_id, session.device, now],
         )
         .await?;
     Ok(())
+}
+
+pub async fn sessions_seen_since(
+    connection: &Connection,
+    account_id: &str,
+    cut_off: NaiveDateTime,
+) -> HouseholdResult<Vec<StoredSession>> {
+    fetch_all(
+        connection,
+        "SELECT token_hash, device, last_seen_at FROM sessions WHERE account_id = ?1 AND last_seen_at > ?2 ORDER BY last_seen_at DESC, rowid DESC",
+        params![account_id, stored_time(cut_off)],
+        stored_session_from_row,
+    )
+    .await
 }
 
 pub async fn session_with(
