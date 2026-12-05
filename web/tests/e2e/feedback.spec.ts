@@ -30,7 +30,7 @@ test("feedback is written, saved, listed with its kind, and can be deleted", asy
       await expect(sentList(page)).toContainText("The fridge tile still said 3 after I used the last egg.");
     },
     async () => {
-      await page.getByRole("button", { name: "Delete this feedback" }).click();
+      await page.getByRole("button", { name: /^Delete “The fridge tile/ }).click();
       await expect(sentList(page)).toContainText("Nothing sent yet");
     },
   ]);

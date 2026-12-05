@@ -37,3 +37,20 @@ export interface TriageChanges {
 export interface InboxAccess {
   can_read_team_feedback: boolean;
 }
+
+export interface SharedFeedbackCardProps {
+  feedback: SharedFeedback;
+  onChanged: () => void;
+}
+
+export interface InboxFiltersProps {
+  filter: InboxFilter;
+  onChange: (filter: InboxFilter) => void;
+}
+
+export interface InboxListProps {
+  inbox: TeamInbox;
+  filter: InboxFilter;
+  onClear: () => void;
+  onChanged: () => void;
+}

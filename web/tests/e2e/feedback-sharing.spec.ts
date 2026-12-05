@@ -86,12 +86,13 @@ test("the team admin sorts shared feedback, and nobody else sees the inbox", asy
     },
     async () => {
       await item.getByRole("button", { name: "Planned" }).click();
+      await expect(item.getByRole("button", { name: "Planned" })).toHaveAttribute("aria-pressed", "true");
       await item.getByLabel("Tags (separate with commas)").fill("fridge, sorting");
       await item.getByRole("button", { name: "Save tags" }).click();
       await expect(item.getByText("sorting")).toBeVisible();
     },
     async () => {
-      await tim.getByRole("group", { name: "Status" }).getByRole("button", { name: "Done" }).click();
+      await tim.getByRole("group", { name: "Status", exact: true }).getByRole("button", { name: "Done" }).click();
       await expect(tim.getByText("Nothing matches")).toBeVisible();
     },
   ]);
