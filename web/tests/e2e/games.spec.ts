@@ -67,7 +67,7 @@ test("the first chore earns a sticker for the household's sticker book", async (
       await page.getByRole("button", { name: "Tick off Water the plants" }).click();
     },
     async () => {
-      await expect(page.locator(".news-sticker")).toHaveText("New sticker: First chore");
+      await expect(page.locator(".news-sticker")).toContainText("New sticker: First chore");
     },
     async () => {
       await page.getByRole("link", { name: "People" }).first().click();

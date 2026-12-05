@@ -1,12 +1,13 @@
 use super::rules::returns_to;
 
-const KNOWN_APPS: [(&str, &str); 6] = [
+const KNOWN_APPS: [(&str, &str); 7] = [
     ("grok.com", "Grok"),
     ("x.ai", "Grok"),
     ("claude.ai", "Claude"),
     ("claude.com", "Claude"),
     ("chatgpt.com", "ChatGPT"),
     ("gemini.google.com", "Gemini"),
+    ("muse.ai", "Muse"),
 ];
 
 fn is_at_or_under(host: &str, known_host: &str) -> bool {
@@ -46,6 +47,11 @@ mod tests {
     #[test]
     fn an_app_returning_to_a_subdomain_of_a_known_app_takes_its_name() {
         assert_eq!(named("connector", "https://api.x.ai/callback"), "Grok");
+    }
+
+    #[test]
+    fn an_app_returning_to_meta_s_muse_is_called_muse() {
+        assert_eq!(named("mcp", "https://muse.ai/connectors/callback"), "Muse");
     }
 
     #[test]
