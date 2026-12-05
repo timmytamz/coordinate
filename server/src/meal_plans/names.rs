@@ -1,23 +1,21 @@
-pub fn food_key(name: &str) -> String {
-    name.split_whitespace()
-        .map(|word| singular(&word.to_lowercase()))
-        .collect::<Vec<_>>()
-        .join(" ")
-}
+use crate::search::words::food_key;
+pub use crate::search::words::singular;
 
 pub fn is_same_food(first: &str, second: &str) -> bool {
     food_key(first) == food_key(second)
 }
 
-pub fn singular(word: &str) -> String {
-    if let Some(stem) = word.strip_suffix("oes") {
-        return format!("{stem}o");
+#[cfg(test)]
+mod tests {
+    use super::is_same_food;
+
+    #[test]
+    fn another_name_for_a_food_is_the_same_food() {
+        assert!(is_same_food("Bell peppers", "capsicum"));
     }
-    if let Some(stem) = word.strip_suffix("ies").filter(|stem| stem.len() > 1) {
-        return format!("{stem}y");
-    }
-    match word.strip_suffix('s') {
-        Some(stem) if stem.len() > 2 && !stem.ends_with('s') => stem.to_string(),
-        _ => word.to_string(),
+
+    #[test]
+    fn a_typo_never_makes_two_foods_the_same() {
+        assert!(!is_same_food("peas", "pear"));
     }
 }

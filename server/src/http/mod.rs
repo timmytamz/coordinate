@@ -23,6 +23,7 @@ pub mod public_address;
 pub mod reminders_on_each_visit;
 pub mod request_log;
 pub mod same_site;
+pub mod search_routes;
 pub mod session_cookie;
 pub mod today_routes;
 pub mod two_step_routes;
