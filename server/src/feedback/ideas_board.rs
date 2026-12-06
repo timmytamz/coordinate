@@ -77,7 +77,18 @@ impl Household {
     ) -> HouseholdResult<IdeasBoard> {
         let voter = self.voter_for(actor).unwrap_or_default();
         let sort = format!("?sort={}", sort_word(query.sort));
-        board_answer(self.team_delivery.board(&sort, &voter).await)
+        let answer = self.team_delivery.board(&sort, &voter).await;
+        let board_was_missing = matches!(
+            &answer,
+            Ok(TeamAnswer {
+                status: NOT_FOUND,
+                ..
+            })
+        );
+        if board_was_missing {
+            return Err(board_unreachable());
+        }
+        board_answer(answer)
     }
 
     pub async fn vote_on_idea(

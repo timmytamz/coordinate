@@ -231,3 +231,12 @@ async fn deleting_your_account_takes_back_your_votes() {
         .body;
     assert_eq!(board["ideas"][0]["votes"], json!(0));
 }
+
+#[tokio::test]
+async fn the_board_explains_when_the_team_site_has_no_board_switched_on() {
+    let sharing = SharingHome::set_up_with(TeamSite::open_for("").await).await;
+
+    let reply = sharing.home.as_alex("GET", IDEAS_BOARD, None).await;
+
+    assert_eq!(reply.status, StatusCode::SERVICE_UNAVAILABLE);
+}

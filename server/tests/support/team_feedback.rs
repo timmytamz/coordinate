@@ -189,7 +189,10 @@ pub struct SharingHome {
 
 impl SharingHome {
     pub async fn set_up() -> SharingHome {
-        let team = TeamSite::open().await;
+        SharingHome::set_up_with(TeamSite::open().await).await
+    }
+
+    pub async fn set_up_with(team: TeamSite) -> SharingHome {
         let transport = RoutedTeamTransport::new(team.app.clone());
         let database = Database::in_memory().await.expect("in-memory database");
         let app = sharing_app(&database, &transport, FIRST_TEAM_ADDRESS).await;
