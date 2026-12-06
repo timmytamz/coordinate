@@ -35,6 +35,8 @@ export function item(name: string, overrides: Partial<ItemView> = {}): ItemView 
     added_by: "alex",
     freshness: "no_date",
     is_running_low: false,
+    free: overrides.quantity ?? 1,
+    is_over_saved: false,
     ...overrides,
   };
 }

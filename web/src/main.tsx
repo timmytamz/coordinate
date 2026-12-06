@@ -19,8 +19,10 @@ import "./theme/motion.css";
 import "./theme/games.css";
 import "./theme/quickAdd.css";
 import "./theme/mealPrep.css";
+import "./theme/saving.css";
 import "./theme/privacy.css";
 import "./theme/ideasBoard.css";
+import "./theme/search.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

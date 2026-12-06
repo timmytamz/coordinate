@@ -1,9 +1,6 @@
-use std::collections::HashMap;
-
-use super::amounts::describe;
 use super::model::MealPlan;
 use super::view_building::{Pantry, build_view};
-use super::views::{MealPlanView, SavedFor};
+use super::views::MealPlanView;
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
 use crate::members::model::Actor;
@@ -104,34 +101,5 @@ impl Household {
             },
         )
         .await
-    }
-
-    pub async fn saved_for_each_item(&self) -> HouseholdResult<HashMap<String, Vec<SavedFor>>> {
-        let items: HashMap<String, String> = self
-            .every_item()
-            .await?
-            .into_iter()
-            .map(|item| (item.id, item.unit))
-            .collect();
-        let mut saved: HashMap<String, Vec<SavedFor>> = HashMap::new();
-        for plan in self.every_meal_plan().await? {
-            for (meal, ingredient) in plan.ingredients() {
-                if meal.cooked_at.is_some() {
-                    continue;
-                }
-                for share in &ingredient.saved {
-                    let unit = items.get(&share.item_id).cloned().unwrap_or_default();
-                    saved
-                        .entry(share.item_id.clone())
-                        .or_default()
-                        .push(SavedFor {
-                            day: meal.day,
-                            dish: meal.dish.clone(),
-                            amount: share.quantity.map(|quantity| describe(quantity, &unit)),
-                        });
-                }
-            }
-        }
-        Ok(saved)
     }
 }

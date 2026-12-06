@@ -18,6 +18,10 @@ import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
 import { QuickAddSheetWhenOpen } from "../quickAdd/QuickAddSheetWhenOpen";
+import { FoundAnnouncer } from "../search/FoundAnnouncer";
+import { SearchButton, SearchSheetWhenOpen } from "../search/SearchButtons";
+import { SearchProvider } from "../search/SearchProvider";
+import { SearchSheet } from "../search/SearchSheet";
 import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
@@ -50,11 +54,13 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
     <HouseholdContext.Provider value={{ overview, current, onChanged, onSignOut }}>
       <AvatarBookProvider reloadWhen={place.path}>
       <QuickAddProvider>
+      <SearchProvider>
       <div className="shell">
         <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
         </Sidebar>
         <main className="page">
+          <SearchButton />
           <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
@@ -62,7 +68,10 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
         </main>
         <TabBar currentPath={place.path} />
         <QuickAddSheetWhenOpen currentPath={place.path} />
+        <SearchSheetWhenOpen><SearchSheet /></SearchSheetWhenOpen>
+        <FoundAnnouncer />
       </div>
+      </SearchProvider>
       </QuickAddProvider>
       </AvatarBookProvider>
     </HouseholdContext.Provider>
