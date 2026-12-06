@@ -29,6 +29,8 @@ export function problemWording(code: string | null, text: string): ProblemWordin
   return { text, action: ACTIONS[code ?? ""] ?? "Try again" };
 }
 
+export const YOUR_AI_ADDRESS = "/talk#your-ai";
+
 export const SUGGESTIONS = [
   "Who’s doing the bins this week?",
   "We’re out of milk and eggs",

@@ -32,7 +32,7 @@ export function YourAiView({ linked, onBack, onUnlinked }: YourAiViewProps) {
     <section className="talk" aria-label="Your AI">
       <header className="talk-header">
         <h1 className="page-title">Your AI</h1>
-        <Button isPill onClick={onBack}>Back to talk</Button>
+        <Button isPill onClick={onBack}>Back to your chats</Button>
       </header>
       <div className="talk-card">
         <strong>{linked.name}</strong>

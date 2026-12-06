@@ -13,7 +13,7 @@ function withAnsweredChange(lines: ChatLine[], waitingId: string, done: ChangeLi
   );
 }
 
-export function useTalking(speak: (text: string) => Promise<void>): Talking {
+export function useTalking(speak: (text: string) => Promise<void>, onHouseholdChanged: () => void): Talking {
   const [lines, setLines] = useState<ChatLine[]>([]);
   const [chatId, setChatId] = useState<string | null>(null);
   const [isWorking, setIsWorking] = useState(false);
@@ -24,6 +24,7 @@ export function useTalking(speak: (text: string) => Promise<void>): Talking {
     setProblem(null);
     try {
       await work();
+      onHouseholdChanged();
     } catch (failure) {
       setProblem(failure instanceof ApiProblem ? failure : SOMETHING_WENT_WRONG);
     } finally {

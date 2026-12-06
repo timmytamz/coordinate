@@ -4,11 +4,9 @@ import { Button } from "../ui/Button";
 import { MicIcon } from "../ui/Icons";
 import { SPEECH_PRIVACY } from "./talkWording";
 import type { ComposerProps } from "./talkViews.types";
-import { useListening } from "./useListening";
 
-export function Composer({ isWorking, onSay }: ComposerProps) {
+export function Composer({ isWorking, listening, onSay }: ComposerProps) {
   const [text, setText] = useState("");
-  const listening = useListening((heard) => heard && onSay(heard, true));
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!text.trim() || isWorking) return;

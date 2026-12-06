@@ -15,7 +15,8 @@ import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { TalkPage } from "../talk/TalkPage";
-import { TellCoordinateBar } from "../talk/TellCoordinateBar";
+import { TalkDock } from "../talk/TalkDock";
+import { TalkProvider } from "../talk/TalkProvider";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
 import { QuickAddSheetWhenOpen } from "../quickAdd/QuickAddSheetWhenOpen";
@@ -56,6 +57,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
       <AvatarBookProvider reloadWhen={place.path}>
       <QuickAddProvider>
       <SearchProvider>
+      <TalkProvider>
       <div className="shell">
         <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
@@ -67,12 +69,13 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <ProblemBanner />
           <CurrentPage />
         </main>
-        <TellCoordinateBar currentPath={place.path} />
+        <TalkDock currentPath={place.path} />
         <TabBar currentPath={place.path} />
         <QuickAddSheetWhenOpen currentPath={place.path} />
         <SearchSheetWhenOpen><SearchSheet /></SearchSheetWhenOpen>
         <FoundAnnouncer />
       </div>
+      </TalkProvider>
       </SearchProvider>
       </QuickAddProvider>
       </AvatarBookProvider>

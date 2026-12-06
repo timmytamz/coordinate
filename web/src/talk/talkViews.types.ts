@@ -1,6 +1,5 @@
 import type { AiLinkStatus, ChangeLine, ChatLine, LinkedAi } from "../api/talk.types";
 import type { ApiProblem } from "../api/problems";
-import type { TalkView } from "./talk.types";
 
 export interface LinkedProps {
   onLinked: (status: AiLinkStatus) => void;
@@ -10,10 +9,21 @@ export interface LinkYourAiProps extends LinkedProps {
   status: AiLinkStatus;
 }
 
+export type DockState = "closed" | "open" | "small";
+
+export interface TalkControls {
+  status: AiLinkStatus | null;
+  talking: Talking;
+  listening: Listening;
+  dock: DockState;
+  showDock: (dock: DockState) => void;
+  onLinked: (status: AiLinkStatus) => void;
+  onUnlinked: () => void;
+}
+
 export interface ConversationProps {
   linked: LinkedAi;
-  talking: Talking;
-  onShow: (view: TalkView) => void;
+  controls: TalkControls;
 }
 
 export interface Talking {
@@ -34,12 +44,15 @@ export interface ChatLinesProps {
 
 export interface ComposerProps {
   isWorking: boolean;
+  listening: Listening;
   onSay: (text: string, wasSpoken: boolean) => void;
 }
 
 export interface ChatsViewProps {
+  aiName: string;
   onOpen: (chatId: string) => void;
   onNewChat: () => void;
+  onShowYourAi: () => void;
 }
 
 export interface YourAiViewProps {

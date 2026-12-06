@@ -10,7 +10,7 @@ export function aiSays(text: string, extras: Partial<ChatLine> = {}): ChatLine {
 
 export class TalkFake {
   linked: LinkedAi | null = null;
-  readonly replies: ChatLine[] = [];
+  readonly replies: { line: ChatLine; alsoDo?: () => Promise<unknown> }[] = [];
   readonly chats: ChatSummary[] = [];
   readonly answeredYes: string[] = [];
   readonly undone: string[] = [];
@@ -24,8 +24,8 @@ export class TalkFake {
     return fake;
   }
 
-  willReply(line: ChatLine): void {
-    this.replies.push(line);
+  willReply(line: ChatLine, alsoDo?: () => Promise<unknown>): void {
+    this.replies.push({ line, alsoDo });
   }
 
   private status() {
@@ -56,7 +56,9 @@ export class TalkFake {
   }
 
   private async say(route: Route, text: string): Promise<void> {
-    const reply = this.replies.shift() ?? aiSays("Done.");
+    const next = this.replies.shift();
+    await next?.alsoDo?.();
+    const reply = next?.line ?? aiSays("Done.");
     if (this.chats.length === 0) this.chats.push({ id: "chat-1", title: text, last_said_at: SAID_AT });
     const answer: TalkReply = { chat_id: "chat-1", reply };
     return route.fulfill({ json: answer });

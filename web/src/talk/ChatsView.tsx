@@ -8,7 +8,7 @@ import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { EmptyNote } from "../ui/Note";
 import type { ChatsViewProps } from "./talkViews.types";
 
-export function ChatsView({ onOpen, onNewChat }: ChatsViewProps) {
+export function ChatsView({ aiName, onOpen, onNewChat, onShowYourAi }: ChatsViewProps) {
   const chats = useResource(talkApi.chats);
   const confirm = useConfirm<true>();
   const openChat = (event: MouseEvent, chatId: string) => {
@@ -24,7 +24,10 @@ export function ChatsView({ onOpen, onNewChat }: ChatsViewProps) {
     <section className="talk" aria-label="Your chats">
       <header className="talk-header">
         <h1 className="page-title">Your chats</h1>
-        <Button isStrong isPill onClick={onNewChat}>New chat</Button>
+        <div className="talk-header-actions">
+          <Button isPill className="talk-ai-pill" onClick={onShowYourAi}>{aiName}</Button>
+          <Button isStrong isPill onClick={onNewChat}>New chat</Button>
+        </div>
       </header>
       <p className="muted">Only you can see these. Kept 30 days.</p>
       {chats.isLoading && <LoadingPlaceholder label="Loading your chats" rows={3} />}
