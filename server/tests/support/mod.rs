@@ -39,6 +39,7 @@ pub use oauth::*;
 pub use people::*;
 #[allow(unused_imports)]
 pub use push::*;
+#[allow(unused_imports)]
 pub use reservations::*;
 #[allow(unused_imports)]
 pub use talk::*;
