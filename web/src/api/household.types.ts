@@ -70,6 +70,34 @@ export interface ItemView {
   added_by: string;
   freshness: Freshness;
   is_running_low: boolean;
+  free: number;
+  is_over_saved: boolean;
+  saved_for?: SavedFor[];
+}
+
+export interface SavedFor {
+  by: string;
+  by_member_id: string;
+  purpose: string;
+  day: string | null;
+  amount: string | null;
+  reservation_id?: string;
+  meal_plan_id?: string;
+}
+
+export interface SavingDraft {
+  name: string;
+  quantity: number | null;
+  unit: string;
+  purpose: string;
+  needed_by: string | null;
+  for_person: string | null;
+}
+
+export interface SavingOutcome {
+  saving: { id: string; name: string; by: string; purpose: string; amount: string | null };
+  short_by: string | null;
+  is_amount_unclear: boolean;
 }
 
 export interface ItemDraft {

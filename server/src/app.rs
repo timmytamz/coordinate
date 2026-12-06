@@ -9,7 +9,8 @@ use crate::http::{
     account_routes, activity_routes, agent_routes, avatar_routes, backup_routes, calendar_routes,
     chores_routes, event_log_routes, feedback_routes, games_routes, hosting_routes,
     household_routes, inventory_routes, meal_plan_routes, members_routes, notification_routes,
-    oauth_routes, privacy_routes, team_feedback_routes, today_routes, two_step_routes, web_assets,
+    oauth_routes, privacy_routes, reservation_routes, team_feedback_routes, today_routes,
+    two_step_routes, web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;
@@ -46,6 +47,7 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .merge(chores_routes::routes())
         .merge(inventory_routes::routes())
         .merge(meal_plan_routes::routes())
+        .merge(reservation_routes::routes())
         .merge(activity_routes::routes())
         .merge(agent_routes::routes())
         .merge(calendar_routes::routes())

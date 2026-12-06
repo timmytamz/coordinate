@@ -1,0 +1,69 @@
+import { useState, type KeyboardEvent } from "react";
+import type { SavedFor } from "../api/household.types";
+import { Button } from "../ui/Button";
+import { StatusNote } from "../ui/Note";
+import { amountLabel } from "./fridgeLabels";
+import { SaveSomeForm } from "./SaveSomeForm";
+import type { SavingSheetProps } from "./saving.types";
+import { savedSummary, savingDetails, savingTitle, shortfallNote } from "./savingWords";
+
+function SavingCard({ saving, onUsed, onFreed }: { saving: SavedFor; onUsed: () => void; onFreed: () => void }) {
+  const title = savingTitle(saving);
+  return (
+    <li className="saving-card">
+      <strong>{title}</strong>
+      <span className="muted mono">{savingDetails(saving)}</span>
+      {saving.reservation_id && (
+        <span className="saving-actions">
+          <Button isPill aria-label={`Used it: ${title}`} onClick={onUsed}>Used it</Button>
+          <Button isPill aria-label={`Free it: ${title}`} onClick={onFreed}>Free it</Button>
+        </span>
+      )}
+    </li>
+  );
+}
+
+function NoneFree({ props }: { props: SavingSheetProps }) {
+  const holders = (props.item.saved_for ?? []).map((saving) => saving.by);
+  const names = [...new Set(holders)].join(" and ");
+  const words = props.item.is_over_saved
+    ? `Some saved ${props.item.name} got used, so there isn’t enough for everyone. Have a quick word, free one, or add more to shopping.`
+    : `None free: ${names} ${holders.length === 1 ? "has" : "have"} it saved. Ask first, or add one to shopping.`;
+  return (
+    <>
+      <p className="muted">{words}</p>
+      <Button isStrong isPill onClick={() => props.onAddToShopping(props.item)}>Add {props.item.name} to shopping</Button>
+    </>
+  );
+}
+
+export function SavingSheet(props: SavingSheetProps) {
+  const { item, onClose } = props;
+  const [isSaving, setIsSaving] = useState(false);
+  const [shortBy, setShortBy] = useState<string | null>(null);
+  const saved = item.saved_for ?? [];
+  const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+  const afterSaving = (short: string | null) => { setIsSaving(false); setShortBy(short); props.onSaved(); };
+  return (
+    <>
+      <button type="button" className="sheet-backdrop sheet-dim" aria-hidden="true" tabIndex={-1} onClick={onClose} />
+      <section role="dialog" aria-label={item.name} className="ping-sheet saving-sheet" onKeyDown={closeOnEscape}>
+        <h2 className="sheet-title">{item.name}</h2>
+        <span className="muted mono">{amountLabel(item)} here{savedSummary(item) && ` · ${savedSummary(item)}`}</span>
+        {shortBy && <StatusNote>{shortfallNote(item.name, shortBy)}</StatusNote>}
+        {saved.length === 0 && <p className="muted">Nobody has saved any yet.</p>}
+        {saved.length > 0 && (
+          <ul aria-label={`Saved ${item.name}`} className="saving-list">
+            {saved.map((saving) => <SavingCard key={saving.reservation_id ?? saving.meal_plan_id ?? saving.purpose} saving={saving} onUsed={() => props.onUsed(item, saving)} onFreed={() => props.onFreed(item, saving)} />)}
+          </ul>
+        )}
+        {item.free <= 0 && saved.length > 0 && <NoneFree props={props} />}
+        {isSaving && <SaveSomeForm item={item} members={props.members} myId={props.myId} onSaved={afterSaving} onCancel={() => setIsSaving(false)} />}
+        <div className="dish-actions">
+          {!isSaving && item.free > 0 && <Button isStrong isPill onClick={() => setIsSaving(true)}>Save some</Button>}
+          <Button isPill onClick={onClose}>Close</Button>
+        </div>
+      </section>
+    </>
+  );
+}

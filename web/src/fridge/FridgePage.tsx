@@ -10,6 +10,7 @@ import { AddItemForm } from "./AddItemForm";
 import { FridgeTiles } from "./FridgeTiles";
 import { ItemRows } from "./ItemRows";
 import { ItemsTable } from "./ItemsTable";
+import { SavingSheet } from "./SavingSheet";
 import { PLACE_NAMES, PLACES } from "./places";
 import { useFridge } from "./useFridge";
 
@@ -39,8 +40,11 @@ export function FridgePage() {
       {fridge.value && here.length === 0 && (
         <EmptyNote>Nothing in the {PLACE_NAMES[place].toLowerCase()} yet. Add items, or tell your agent: “We just bought eggs, milk and spinach.”</EmptyNote>
       )}
-      {here.length > 0 && <ItemsTable items={here} members={members} today={today} onChangeAmount={shown.changeAmount} />}
-      {here.length > 0 && <ItemRows placeName={PLACE_NAMES[place]} items={here} members={members} today={today} onChangeAmount={shown.changeAmount} />}
+      {here.length > 0 && <ItemsTable items={here} members={members} today={today} onChangeAmount={shown.changeAmount} onOpen={(item) => shown.openSavings(item.id)} />}
+      {here.length > 0 && <ItemRows placeName={PLACE_NAMES[place]} items={here} members={members} today={today} onChangeAmount={shown.changeAmount} onOpen={(item) => shown.openSavings(item.id)} />}
+      {shown.openItem && (
+        <SavingSheet item={shown.openItem} members={members} myId={shown.myId} onClose={() => shown.openSavings(null)} onUsed={shown.markUsed} onFreed={shown.free} onSaved={() => fridge.reload()} onAddToShopping={shown.addToShopping} />
+      )}
     </>
   );
 }

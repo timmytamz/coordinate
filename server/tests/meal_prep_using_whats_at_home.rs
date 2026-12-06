@@ -162,9 +162,20 @@ async fn the_inventory_shows_what_is_saved_for_which_day() {
         .await
         .json();
 
+    let saved = &fridge[0]["saved_for"][0];
     assert_eq!(
-        fridge[0]["saved_for"][0],
-        json!({"day": MONDAY, "dish": "Chicken & spinach stir-fry", "amount": "500 g"})
+        (
+            saved["day"].clone(),
+            saved["purpose"].clone(),
+            saved["amount"].clone(),
+            saved["by"].clone()
+        ),
+        (
+            json!(MONDAY),
+            json!("Chicken & spinach stir-fry"),
+            json!("500 g"),
+            json!("Alex")
+        )
     );
 }
 
