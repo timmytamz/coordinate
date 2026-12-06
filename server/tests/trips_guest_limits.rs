@@ -33,12 +33,7 @@ async fn a_full_trip_turns_the_next_friend_away() {
         .friend_tries_to_join_from(&token, "Sam", "198.51.100.7")
         .await;
 
-    assert_eq!(
-        reply.status,
-        StatusCode::CONFLICT,
-        "{}",
-        reply.text
-    );
+    assert_eq!(reply.status, StatusCode::CONFLICT, "{}", reply.text);
 }
 
 #[tokio::test]
