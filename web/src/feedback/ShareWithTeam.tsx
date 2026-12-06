@@ -1,3 +1,4 @@
+import { BOARD_TICK_HINT } from "../ideasBoard/ideasBoardWording";
 import { WHAT_IS_NOT_SENT, WHAT_IS_SENT } from "./sharingWording";
 import type { ShareWithTeamProps } from "./feedback.types";
 
@@ -15,7 +16,7 @@ function WhatIsSent() {
   );
 }
 
-export function ShareWithTeam({ isSharing, onSharingChange, replyEmail, onReplyEmailChange, emailProblem }: ShareWithTeamProps) {
+export function ShareWithTeam({ isSharing, onSharingChange, replyEmail, onReplyEmailChange, emailProblem, isOnBoard, onBoardChange }: ShareWithTeamProps) {
   return (
     <section className="panel panel-blue share-with-team" aria-label="Send to the Coordinate team">
       <label className="share-tick">
@@ -25,6 +26,15 @@ export function ShareWithTeam({ isSharing, onSharingChange, replyEmail, onReplyE
           <span className="muted share-hint">Helps make Coordinate better. Off unless you tick it, each time.</span>
         </span>
       </label>
+      {isSharing && (
+        <label className="share-tick">
+          <input type="checkbox" checked={isOnBoard} onChange={(event) => onBoardChange(event.target.checked)} />
+          <span>
+            Also show it on the public ideas board
+            <span className="muted share-hint">{BOARD_TICK_HINT}</span>
+          </span>
+        </label>
+      )}
       {isSharing && <WhatIsSent />}
       {isSharing && (
         <label className="field">

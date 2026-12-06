@@ -32,7 +32,7 @@ fn arranged(ideas: Vec<BoardIdea>, sort: BoardSort) -> Vec<BoardIdea> {
         })
         .collect();
     if sort == BoardSort::Votes {
-        chosen.sort_by(|first, second| second.votes.cmp(&first.votes));
+        chosen.sort_by_key(|idea| std::cmp::Reverse(idea.votes));
     }
     chosen
 }

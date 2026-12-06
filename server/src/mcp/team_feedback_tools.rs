@@ -27,7 +27,8 @@ pub fn catalogue() -> Vec<Value> {
                 "search": { "type": "string" },
                 "kind": { "type": "string", "enum": ["idea", "broken", "praise"] },
                 "status": { "type": "string", "enum": ["open", "done", "not_doing", "everything"], "description": "open (the default) means new, looking and planned" },
-                "tag": { "type": "string" }
+                "tag": { "type": "string" },
+                "board": { "type": "string", "enum": ["waiting", "showing"], "description": "waiting: asked for the public ideas board, not approved yet" }
             }),
             &[],
         ),
@@ -37,7 +38,8 @@ pub fn catalogue() -> Vec<Value> {
             json!({
                 "feedback_id": { "type": "string" },
                 "status": { "type": "string", "enum": STATUSES },
-                "tags": { "type": "array", "items": { "type": "string", "maxLength": 30 }, "maxItems": 10 }
+                "tags": { "type": "array", "items": { "type": "string", "maxLength": 30 }, "maxItems": 10 },
+                "on_board": { "type": "boolean", "description": "Show it on the public ideas board (only feedback whose sender asked for that), or take it off. Check may_contain_contact_details first." }
             }),
             &["feedback_id"],
         ),
