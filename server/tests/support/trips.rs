@@ -119,6 +119,26 @@ impl TestHome {
         }
     }
 
+    pub async fn friends_join(&self, token: &str, how_many: usize) {
+        for number in 1..=how_many {
+            let reply = self
+                .friend_tries_to_join_from(token, &format!("Friend {number}"), "203.0.113.1")
+                .await;
+            assert_eq!(reply.status, StatusCode::OK, "join: {}", reply.text);
+        }
+    }
+
+    pub async fn friend_tries_to_join_from(&self, token: &str, name: &str, network: &str) -> Reply {
+        Visit::new(&self.app)
+            .from(network)
+            .send(
+                "POST",
+                &format!("/api/trip-invites/{token}/join"),
+                Some(json!({"name": name})),
+            )
+            .await
+    }
+
     pub async fn guest_tries_to_join(&self, token: &str, name: &str) -> Reply {
         Visit::new(&self.app)
             .send(

@@ -41,8 +41,15 @@ impl Coordinate {
             })
             .await?;
         let token = self.trip_invite_token(&access.trip_id, &nonce);
+        let connection = self.database.lock().await;
+        let still_on = load_trip(&connection, &access.trip_id)
+            .await?
+            .is_some_and(|stored| stored.trip.invite_nonce.as_deref() == Some(nonce.as_str()));
+        if !still_on {
+            return Err(link_not_working());
+        }
         replace_invite(
-            &*self.database.lock().await,
+            &connection,
             NewInviteRow {
                 token_hash: &fingerprint(&token),
                 trip_id: &access.trip_id,
@@ -136,7 +143,11 @@ impl Coordinate {
         let stored = load_trip(&connection, &invite.trip_id)
             .await?
             .ok_or_else(link_not_working)?;
-        let guest_count = guests_on(&connection, &stored.trip.id).await?.len();
+        let guest_count = guests_on(&connection, &stored.trip.id)
+            .await?
+            .iter()
+            .filter(|guest| !guest.has_left)
+            .count();
         if guest_count >= MOST_GUESTS_ON_A_TRIP {
             return Err(HouseholdError::Conflict(
                 "This trip is full: it can have up to 20 guests.".into(),

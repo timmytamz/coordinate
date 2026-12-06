@@ -8,6 +8,7 @@ use super::errors::{ApiError, ApiResult};
 use super::trip_access::OnTrip;
 use crate::coordinate::Coordinate;
 use crate::members::access::HouseholdAccess;
+use crate::trips::access::TripAccess;
 use crate::trips::model::{TripEntry, TripList};
 use crate::trips::removing::{put_back, remove};
 use crate::trips::requests::{
@@ -29,7 +30,10 @@ pub fn routes() -> Router<Coordinate> {
         .route("/api/trips/{trip_id}/packing", post(add_packing))
         .route("/api/trips/{trip_id}/ideas", post(add_idea))
         .route("/api/trips/{trip_id}/plans/{plan_id}/booked", put(book))
-        .route("/api/trips/{trip_id}/packing/{item_id}", put(pack))
+        .route(
+            "/api/trips/{trip_id}/packing/{item_id}",
+            put(pack).delete(take_out_packing),
+        )
         .route("/api/trips/{trip_id}/ideas/{idea_id}/vote", put(vote))
         .route(
             "/api/trips/{trip_id}/ideas/{idea_id}/plan",
@@ -217,8 +221,25 @@ async fn take_out(
     OnTrip(access): OnTrip,
     Path((_, list, entry_id)): Path<(String, TripList, String)>,
 ) -> ApiResult<RemovedEntry> {
+    remove_entry(&coordinate, &access, list, &entry_id).await
+}
+
+async fn take_out_packing(
+    State(coordinate): State<Coordinate>,
+    OnTrip(access): OnTrip,
+    Path((_, item_id)): Path<(String, String)>,
+) -> ApiResult<RemovedEntry> {
+    remove_entry(&coordinate, &access, TripList::Packing, &item_id).await
+}
+
+async fn remove_entry(
+    coordinate: &Coordinate,
+    access: &TripAccess,
+    list: TripList,
+    entry_id: &str,
+) -> ApiResult<RemovedEntry> {
     let (removed, _) = coordinate
-        .edit_trip(&access, |_, trip| remove(trip, list, &entry_id))
+        .edit_trip(access, |_, trip| remove(trip, list, entry_id))
         .await?;
     Ok(Json(RemovedEntry { removed }))
 }
