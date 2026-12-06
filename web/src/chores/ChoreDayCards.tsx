@@ -41,7 +41,7 @@ function DayCard({ day, today }: { day: ChoreDay; today: string }) {
 export function ChoreDayCards({ grid, today }: { grid: WeekGrid; today: string }) {
   const days = choreDays(grid);
   return (
-    <div className="only-phone day-cards">
+    <div className="only-narrow day-cards">
       <WeekStrip days={days} today={today} />
       {days.map((day) => <DayCard key={day.date} day={day} today={today} />)}
     </div>

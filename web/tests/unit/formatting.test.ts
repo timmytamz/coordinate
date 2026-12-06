@@ -1,4 +1,4 @@
-import { clockTime, dayLabel, longDate, mondayOf, shiftWeek, weekDays } from "../../src/time/formatting";
+import { clockTime, dayAndMonth, dayLabel, longDate, mondayOf, shiftWeek, weekDays } from "../../src/time/formatting";
 
 describe("how times and days read on screen", () => {
   it("shows nine in the morning as 9:00am", () => {
@@ -19,6 +19,10 @@ describe("how times and days read on screen", () => {
 
   it("writes today's date in full for the greeting", () => {
     expect(longDate("2026-12-05")).toBe("Saturday, 5 December");
+  });
+
+  it("writes a week's Monday as a day and month, not a computer date", () => {
+    expect(dayAndMonth("2026-11-30")).toBe("30 November");
   });
 
   it("starts the week on the Monday before a Saturday", () => {
