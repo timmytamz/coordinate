@@ -1,6 +1,7 @@
 use super::synonyms::canonical_phrase_for;
 
-const PLURAL_ES_ENDINGS: [&str; 5] = ["sses", "shes", "ches", "xes", "zes"];
+const PLURAL_ES_ENDINGS: [&str; 4] = ["sses", "shes", "ches", "xes"];
+const SHORTEST_WORD_LOSING_A_SOFT_E: usize = 5;
 
 pub fn search_words(text: &str) -> Vec<String> {
     plain_letters(text)
@@ -42,7 +43,7 @@ fn same_ending_for_every_form(word: &str) -> String {
     let soft_e_ending = ["che", "she", "se", "ze", "xe"]
         .iter()
         .any(|ending| word.ends_with(ending));
-    if soft_e_ending && word.len() > 3 {
+    if soft_e_ending && word.len() >= SHORTEST_WORD_LOSING_A_SOFT_E {
         return word[..word.len() - 1].to_string();
     }
     let y_or_ie = word.strip_suffix("ie").or_else(|| word.strip_suffix('y'));
@@ -88,12 +89,12 @@ mod tests {
         assert_eq!(
             [
                 "lemons", "tomatoes", "berries", "peaches", "boxes", "cheeses", "quiches",
-                "cookies", "chillies", "sizes"
+                "cookies", "chillies", "sizes", "houses"
             ]
             .map(singular),
             [
                 "lemon", "tomato", "berry", "peach", "box", "cheese", "quiche", "cookie", "chilli",
-                "size"
+                "size", "house"
             ]
             .map(singular)
         );

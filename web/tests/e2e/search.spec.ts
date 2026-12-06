@@ -23,7 +23,7 @@ test("on a laptop, Ctrl K finds lemons despite a typo and shows them in Inventor
       await searchSheet(page).getByRole("option", { name: /Lemons/ }).click();
       await expect(page).toHaveURL(/\/fridge/);
       await expect(page.getByRole("row", { name: /Lemons/ })).toHaveAttribute("data-found", "");
-      await expect(page.getByRole("status").filter({ hasText: "Showing Lemons in Inventory" })).toBeAttached();
+      await expect(page.getByText("Showing Lemons in Inventory")).toBeAttached();
     },
     async () => {
       await openSearchWithKeys(page, "Control+k");

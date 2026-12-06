@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { Sidebar } from "../../src/app/Sidebar";
 import { QuickAddProvider } from "../../src/quickAdd/QuickAddProvider";
+import { SearchProvider } from "../../src/search/SearchProvider";
 import { BrandBadge } from "../../src/extensions/BrandBadge";
 import type { Extensions } from "../../src/extensions/extension.types";
 import { ExtensionsContext } from "../../src/extensions/extensionsContext";
@@ -55,7 +56,7 @@ describe("a copy of Coordinate with no extensions", () => {
 describe("a copy of Coordinate built with an extension", () => {
   it("shows the extension's badge beside the Coordinate name in the sidebar", () => {
     // Act
-    renderWith(anExtension(), <QuickAddProvider><Sidebar currentPath="/" footer={null}>{null}</Sidebar></QuickAddProvider>);
+    renderWith(anExtension(), <QuickAddProvider><SearchProvider><Sidebar currentPath="/" footer={null}>{null}</Sidebar></SearchProvider></QuickAddProvider>);
 
     // Assert
     expect(screen.getByText("Extra badge")).toBeInTheDocument();
