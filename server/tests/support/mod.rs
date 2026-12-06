@@ -15,6 +15,7 @@ mod push;
 mod reservations;
 mod talk;
 mod team_feedback;
+mod trips;
 mod two_step;
 mod visit;
 
@@ -45,6 +46,8 @@ pub use reservations::*;
 pub use talk::*;
 #[allow(unused_imports)]
 pub use team_feedback::*;
+#[allow(unused_imports)]
+pub use trips::*;
 #[allow(unused_imports)]
 pub use two_step::*;
 pub use visit::*;

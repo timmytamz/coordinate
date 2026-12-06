@@ -7,6 +7,8 @@ use crate::platform::errors::HouseholdResult;
 use crate::platform::ids::new_id;
 use crate::platform::rows::{count_of, fetch_all, fetch_optional, stored_time, time_column};
 
+const SENT_FEEDBACK_QUERY: &str = "SELECT feedback.id, feedback.kind, feedback.message, feedback.sent_at, sharing.state, board.feedback_id IS NOT NULL FROM feedback LEFT JOIN feedback_sharing AS sharing ON sharing.feedback_id = feedback.id LEFT JOIN feedback_board_choice AS board ON board.feedback_id = feedback.id";
+
 pub struct StoredFeedback<'feedback> {
     pub member_id: &'feedback str,
     pub kind: FeedbackKind,
@@ -37,6 +39,7 @@ fn feedback_from_row(row: &Row) -> HouseholdResult<SentFeedback> {
         message: row.get(2)?,
         sent_at: time_column(row, 3)?,
         team_sharing: stored_sharing(row.get::<Option<String>>(4)?.as_deref()),
+        asked_for_board: row.get::<i64>(5)? == 1,
     })
 }
 
@@ -72,7 +75,7 @@ pub async fn one_feedback(
 ) -> HouseholdResult<Option<SentFeedback>> {
     fetch_optional(
         connection,
-        "SELECT feedback.id, feedback.kind, feedback.message, feedback.sent_at, sharing.state FROM feedback LEFT JOIN feedback_sharing AS sharing ON sharing.feedback_id = feedback.id WHERE feedback.member_id = ?1 AND feedback.id = ?2",
+        &format!("{SENT_FEEDBACK_QUERY} WHERE feedback.member_id = ?1 AND feedback.id = ?2"),
         params![member_id, feedback_id],
         feedback_from_row,
     )
@@ -85,7 +88,9 @@ pub async fn feedback_from(
 ) -> HouseholdResult<Vec<SentFeedback>> {
     fetch_all(
         connection,
-        "SELECT feedback.id, feedback.kind, feedback.message, feedback.sent_at, sharing.state FROM feedback LEFT JOIN feedback_sharing AS sharing ON sharing.feedback_id = feedback.id WHERE feedback.member_id = ?1 ORDER BY feedback.rowid DESC",
+        &format!(
+            "{SENT_FEEDBACK_QUERY} WHERE feedback.member_id = ?1 ORDER BY feedback.rowid DESC"
+        ),
         params![member_id],
         feedback_from_row,
     )

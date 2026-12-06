@@ -25,3 +25,22 @@ CREATE TABLE IF NOT EXISTS team_feedback_arrivals (
     arrived_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS team_feedback_arrivals_by_sender ON team_feedback_arrivals (sender, arrived_at);
+
+CREATE TABLE IF NOT EXISTS team_feedback_board (
+    feedback_id TEXT PRIMARY KEY REFERENCES team_feedback(id) ON DELETE CASCADE,
+    on_board INTEGER NOT NULL DEFAULT 0 CHECK (on_board IN (0, 1))
+);
+
+CREATE TABLE IF NOT EXISTS team_feedback_votes (
+    feedback_id TEXT NOT NULL REFERENCES team_feedback(id) ON DELETE CASCADE,
+    voter TEXT NOT NULL,
+    network TEXT NOT NULL,
+    voted_at TEXT NOT NULL,
+    PRIMARY KEY (feedback_id, voter)
+);
+CREATE INDEX IF NOT EXISTS team_feedback_votes_by_voter ON team_feedback_votes (voter);
+CREATE INDEX IF NOT EXISTS team_feedback_votes_by_network ON team_feedback_votes (network, voted_at);
+
+CREATE TABLE IF NOT EXISTS feedback_board_choice (
+    feedback_id TEXT PRIMARY KEY REFERENCES feedback(id) ON DELETE CASCADE
+);

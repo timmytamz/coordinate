@@ -139,3 +139,40 @@ async fn when_your_ai_stops_answering_partway_what_it_already_did_is_kept_with_u
         )
     );
 }
+
+#[tokio::test]
+async fn deleting_a_trip_waits_for_your_tap() {
+    let talk = TalkHome::with_claude_linked().await;
+    talk.ai
+        .will_use_tool("delete_trip", json!({"trip_id": "trip-1"}));
+    talk.ai.will_say("Shall I delete it?");
+
+    let reply = talk.alex_says("Delete the beach trip").await;
+
+    assert_eq!(
+        reply.body["reply"]["waiting_change"]["question"],
+        json!("Delete that trip for everyone?")
+    );
+}
+
+#[tokio::test]
+async fn trip_invite_links_and_the_ideas_board_are_never_offered_to_your_ai() {
+    let talk = TalkHome::with_claude_linked().await;
+    talk.ai.will_say("Hi");
+
+    talk.alex_says("Hello").await;
+    let offered = tool_names_offered(&talk.ai.last_body());
+
+    assert_eq!(
+        [
+            "trip_invite_link",
+            "stop_trip_invite_link",
+            "vote_on_idea",
+            "read_ideas_board"
+        ]
+        .iter()
+        .filter(|tool| offered.contains(&tool.to_string()))
+        .count(),
+        0
+    );
+}

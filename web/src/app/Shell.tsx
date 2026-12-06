@@ -4,6 +4,7 @@ import { useExtensions } from "../extensions/extensionsContext";
 import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
 import { ShoppingPage } from "../shopping/ShoppingPage";
+import { TripsPage } from "../trips/TripsPage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
@@ -13,6 +14,7 @@ import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
 import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
+import { IdeasBoardPage } from "../ideasBoard/IdeasBoardPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { TalkPage } from "../talk/TalkPage";
 import { TalkDock } from "../talk/TalkDock";
@@ -36,6 +38,7 @@ const PAGES: Record<string, ComponentType> = {
   "/chores": ChoresPage,
   "/fridge": FridgePage,
   "/shopping": ShoppingPage,
+  "/trips": TripsPage,
   "/people": PeoplePage,
   "/feedback": FeedbackPage,
   "/notifications": NotificationsPage,
@@ -43,6 +46,7 @@ const PAGES: Record<string, ComponentType> = {
   "/privacy": PrivacyPage,
   "/talk": TalkPage,
   "/team-feedback": TeamFeedbackPage,
+  "/ideas": IdeasBoardPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {

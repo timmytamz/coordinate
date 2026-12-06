@@ -11,6 +11,7 @@ import "./theme/tokens.css";
 import "./theme/components.css";
 import "./theme/navigation.css";
 import "./theme/phone.css";
+import "./theme/narrow.css";
 import "./theme/wide.css";
 import "./theme/notifications.css";
 import "./theme/loading.css";
@@ -22,7 +23,9 @@ import "./theme/mealPrep.css";
 import "./theme/saving.css";
 import "./theme/privacy.css";
 import "./theme/talk.css";
+import "./theme/ideasBoard.css";
 import "./theme/search.css";
+import "./theme/trips.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

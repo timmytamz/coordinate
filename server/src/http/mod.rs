@@ -29,5 +29,8 @@ pub mod session_cookie;
 pub mod talk_routes;
 pub mod team_feedback_routes;
 pub mod today_routes;
+pub mod trip_access;
+pub mod trip_guest_routes;
+pub mod trip_routes;
 pub mod two_step_routes;
 pub mod web_assets;

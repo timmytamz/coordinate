@@ -1,5 +1,6 @@
 use chrono::Duration;
 
+use super::board_store::ask_for_board;
 use super::store::{
     ArrivingFeedback, arrivals_from_everyone_since, arrivals_since, delete_with_removal_key,
     forget_before, insert_shared_feedback, note_arrival,
@@ -33,7 +34,7 @@ impl Coordinate {
         self.team_inbox_admins.is_inbox_open()
     }
 
-    fn team_inbox_must_be_open(&self) -> HouseholdResult<()> {
+    pub(super) fn team_inbox_must_be_open(&self) -> HouseholdResult<()> {
         if self.is_team_inbox_open() {
             Ok(())
         } else {
@@ -86,6 +87,9 @@ impl Coordinate {
             removal_key_hash: &removal_key_hash,
         };
         insert_shared_feedback(&connection, arriving).await?;
+        if submission.show_on_board {
+            ask_for_board(&connection, &receipt.id).await?;
+        }
         note_arrival(&connection, &sender, now).await?;
         Ok(receipt)
     }

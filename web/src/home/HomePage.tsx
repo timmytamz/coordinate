@@ -4,6 +4,7 @@ import { StreakPanel } from "../games/StreakPanel";
 import { useProgress } from "../games/useProgress";
 import { useProgressNews } from "../games/useProgressNews";
 import { TodayPings } from "../notifications/TodayPings";
+import { NextTripCard } from "../trips/NextTripCard";
 import { HouseDoodle } from "../ui/Icons";
 import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { PageHeader } from "../ui/PageHeader";
@@ -28,6 +29,7 @@ export function HomePage() {
       <PageHeader kicker={longDate(today)} title={greeting(new Date().getHours(), names)} art={<HouseDoodle />} />
       <ExtraNotices />
       <TodayPings />
+      <NextTripCard />
       <ServerRegionAdvice />
       {isLoading && <LoadingPlaceholder label="Loading your home" tiles={4} panels={4} />}
       {loaded && (

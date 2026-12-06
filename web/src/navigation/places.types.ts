@@ -5,4 +5,5 @@ export interface MainPlace {
   label: string;
   shortLabel: string;
   icon: () => ReactElement;
+  isOnPhoneBar?: boolean;
 }

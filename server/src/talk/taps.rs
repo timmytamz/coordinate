@@ -4,7 +4,7 @@ use super::model::ToolCall;
 
 const MOST_ADDED_WITHOUT_A_TAP: usize = 5;
 
-const NOT_FOR_TALK: [&str; 28] = [
+const NOT_FOR_TALK: [&str; 32] = [
     "delete_household",
     "leave_household",
     "join_household",
@@ -33,6 +33,10 @@ const NOT_FOR_TALK: [&str; 28] = [
     "read_shared_feedback",
     "update_shared_feedback",
     "share_feedback_with_team",
+    "trip_invite_link",
+    "stop_trip_invite_link",
+    "vote_on_idea",
+    "read_ideas_board",
 ];
 
 pub fn is_offered_in_talk(tool_name: &str) -> bool {
@@ -59,6 +63,9 @@ pub fn question_before(call: &ToolCall, added_this_turn: usize) -> Option<String
             text_of(arguments, "message")
         )),
         "undo_change" => Some("Undo that change?".into()),
+        "delete_trip" => Some("Delete that trip for everyone?".into()),
+        "remove_trip_guest" => Some("Remove that guest from the trip?".into()),
+        "remove_from_trip" => Some("Take that off the trip?".into()),
         "add_items" => many_things(arguments, added_this_turn),
         "add_item" => (added_this_turn >= MOST_ADDED_WITHOUT_A_TAP)
             .then(|| format!("Add {} to the inventory too?", text_of(arguments, "name"))),

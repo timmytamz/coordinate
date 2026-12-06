@@ -1,4 +1,4 @@
-import { BagIcon, BellIcon, MicIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, PeopleIcon, SparkIcon } from "../ui/Icons";
+import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, MicIcon, PeopleIcon, SparkIcon, SuitcaseIcon } from "../ui/Icons";
 import type { MainPlace } from "./places.types";
 
 export const MAIN_PLACES: MainPlace[] = [
@@ -6,8 +6,11 @@ export const MAIN_PLACES: MainPlace[] = [
   { path: "/chores", label: "Chores", shortLabel: "Chores", icon: ChoresIcon },
   { path: "/fridge", label: "Inventory", shortLabel: "Inventory", icon: FridgeIcon },
   { path: "/shopping", label: "Shopping", shortLabel: "Shopping", icon: BagIcon },
+  { path: "/trips", label: "Trips & events", shortLabel: "Trips", icon: SuitcaseIcon, isOnPhoneBar: false },
   { path: "/people", label: "People & agents", shortLabel: "People", icon: PeopleIcon },
 ];
+
+export const PHONE_BAR_PLACES = MAIN_PLACES.filter((place) => place.isOnPhoneBar !== false);
 
 export const FEEDBACK_PLACE: MainPlace = { path: "/feedback", label: "Send feedback", shortLabel: "Feedback", icon: SparkIcon };
 
@@ -21,8 +24,10 @@ export const TEAM_FEEDBACK_PLACE: MainPlace = { path: "/team-feedback", label: "
 
 export const TALK_PLACE: MainPlace = { path: "/talk", label: "Talk to your AI", shortLabel: "Talk", icon: MicIcon };
 
+export const IDEAS_BOARD_PLACE: MainPlace = { path: "/ideas", label: "Ideas board", shortLabel: "Ideas", icon: SparkIcon };
+
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string, extraPlaces: MainPlace[] = []): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, TALK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, IDEAS_BOARD_PLACE, TALK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

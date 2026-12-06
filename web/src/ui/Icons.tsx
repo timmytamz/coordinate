@@ -16,6 +16,7 @@ export const BellIcon = () => <Icon><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /><
 export const MicIcon = () => <Icon><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></Icon>;
 export const ChevronDownIcon = () => <Icon><path d="M6 9l6 6 6-6" /></Icon>;
 export const ChevronUpIcon = () => <Icon><path d="M6 15l6-6 6 6" /></Icon>;
+export const SuitcaseIcon = () => <Icon><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M9 8V5h6v3M9 12v4M15 12v4" /></Icon>;
 export const HouseIcon = () => <Icon><path d="M3 11l9-7 9 7v9H3z" /></Icon>;
 export const LockIcon = () => <Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></Icon>;
 

@@ -1,0 +1,21 @@
+@media (max-width: 1180px) {
+  .only-roomy { display: none !important; }
+  .page-header > svg { display: none; }
+  .day-cards { display: flex; flex-direction: column; gap: 12px; }
+  .week-strip { display: flex; gap: 2px; }
+  .week-strip-day { flex: 1; min-height: 64px; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-decoration: none; font-size: 12px; text-align: center; }
+  .week-strip-day[aria-current="date"] { background: var(--butter); font-weight: 600; }
+  .week-strip-dots { height: 12px; line-height: 12px; }
+  .day-card { border: 1px solid var(--line); border-radius: var(--radius-large); padding: 16px; display: flex; flex-direction: column; gap: 6px; background: var(--plain-panel); }
+  .day-card-today { background: var(--blue-panel); border-color: var(--blue-edge); }
+  .day-card .row { border-color: transparent; }
+
+  .item-rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--plain-panel); }
+  .item-row { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 6px 6px 12px; background: var(--page); border-radius: 12px; }
+  .item-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .item-row-text .muted { font-size: 12px; }
+  .amount-pair { display: flex; gap: 8px; }
+}
+@media (min-width: 1181px) {
+  .only-narrow { display: none !important; }
+}

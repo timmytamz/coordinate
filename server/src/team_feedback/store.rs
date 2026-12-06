@@ -1,7 +1,8 @@
 use chrono::NaiveDateTime;
 use libsql::{Connection, Row, params};
 
-use super::model::SharedFeedback;
+use super::contact_details::may_contain_contact_details;
+use super::model::{BoardPlace, SharedFeedback};
 use super::rules::{status_from_stored, stored_status};
 use crate::feedback::model::FeedbackKind;
 use crate::feedback::store::{kind_from_stored, stored_kind};
@@ -10,8 +11,9 @@ use crate::platform::rows::{count_of, fetch_all, fetch_optional, stored_time, ti
 
 use super::model::TriageStatus;
 
-const SHARED_FEEDBACK_COLUMNS: &str =
-    "id, kind, message, app_version, received_at, status, tags, reply_email";
+const SHARED_FEEDBACK_COLUMNS: &str = "team_feedback.id, kind, message, app_version, received_at, status, tags, reply_email, board.feedback_id IS NOT NULL, COALESCE(board.on_board, 0), (SELECT COUNT(*) FROM team_feedback_votes AS votes WHERE votes.feedback_id = team_feedback.id)";
+const SHARED_FEEDBACK_TABLES: &str =
+    "team_feedback LEFT JOIN team_feedback_board AS board ON board.feedback_id = team_feedback.id";
 
 pub struct ArrivingFeedback<'feedback> {
     pub id: &'feedback str,
@@ -25,15 +27,22 @@ pub struct ArrivingFeedback<'feedback> {
 
 fn shared_feedback_from_row(row: &Row) -> HouseholdResult<SharedFeedback> {
     let tags: String = row.get(6)?;
+    let message: String = row.get(2)?;
     Ok(SharedFeedback {
         id: row.get(0)?,
         kind: kind_from_stored(&row.get::<String>(1)?),
-        message: row.get(2)?,
+        may_contain_contact_details: may_contain_contact_details(&message),
+        message,
         app_version: row.get(3)?,
         received_at: time_column(row, 4)?,
         status: status_from_stored(&row.get::<String>(5)?),
         tags: serde_json::from_str(&tags)?,
         reply_email: row.get(7)?,
+        board: BoardPlace {
+            wants_board: row.get::<i64>(8)? == 1,
+            on_board: row.get::<i64>(9)? == 1,
+            votes: row.get(10)?,
+        },
     })
 }
 
@@ -134,7 +143,7 @@ pub async fn every_shared_feedback(
     connection: &Connection,
 ) -> HouseholdResult<Vec<SharedFeedback>> {
     let statement = format!(
-        "SELECT {SHARED_FEEDBACK_COLUMNS} FROM team_feedback ORDER BY received_at DESC, rowid DESC"
+        "SELECT {SHARED_FEEDBACK_COLUMNS} FROM {SHARED_FEEDBACK_TABLES} ORDER BY received_at DESC, team_feedback.rowid DESC"
     );
     fetch_all(connection, &statement, (), shared_feedback_from_row).await
 }
@@ -143,7 +152,9 @@ pub async fn one_shared_feedback(
     connection: &Connection,
     id: &str,
 ) -> HouseholdResult<Option<SharedFeedback>> {
-    let statement = format!("SELECT {SHARED_FEEDBACK_COLUMNS} FROM team_feedback WHERE id = ?1");
+    let statement = format!(
+        "SELECT {SHARED_FEEDBACK_COLUMNS} FROM {SHARED_FEEDBACK_TABLES} WHERE team_feedback.id = ?1"
+    );
     fetch_optional(
         connection,
         &statement,

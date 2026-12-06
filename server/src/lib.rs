@@ -33,4 +33,5 @@ pub mod shopping;
 pub mod talk;
 pub mod team_feedback;
 pub mod today;
+pub mod trips;
 pub mod two_step;
