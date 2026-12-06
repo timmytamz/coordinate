@@ -1,6 +1,6 @@
 use super::aisle_words::AISLE_WORDS;
 use super::aisles::Aisle;
-use crate::meal_plans::names::singular;
+use crate::search::words::singular;
 
 fn plain_words(text: &str) -> Vec<String> {
     text.to_lowercase()
