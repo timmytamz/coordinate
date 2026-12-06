@@ -1,5 +1,5 @@
 import type { HouseholdAgent } from "../../src/api/agents.types";
-import type { Chore, ItemView, Member } from "../../src/api/household.types";
+import type { Chore, ItemView, Member, ShoppingEntry } from "../../src/api/household.types";
 
 export function member(name: string, overrides: Partial<Member> = {}): Member {
   return { id: name.toLowerCase(), name, colour: "#3d74b8", avatar: "sunny", role: "member", ...overrides };
@@ -39,4 +39,8 @@ export function item(name: string, overrides: Partial<ItemView> = {}): ItemView 
     is_over_saved: false,
     ...overrides,
   };
+}
+
+export function toBuy(name: string, aisle: string | null, overrides: Partial<ShoppingEntry> = {}): ShoppingEntry {
+  return { id: name.toLowerCase(), name, added_by: "alex", bought_at: null, section: "everyday", aisle, ...overrides };
 }

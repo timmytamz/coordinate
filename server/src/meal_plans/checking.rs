@@ -165,6 +165,7 @@ impl Household {
                     let draft = ShoppingDraft {
                         name: need.name.clone(),
                         section,
+                        aisle: None,
                     };
                     outcome
                         .added

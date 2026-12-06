@@ -1,3 +1,4 @@
+use super::aisle_sorting::{grouped_by_aisle, in_store_order};
 use super::model::{LineToSend, ListToSend, PriceChange, SendingChoice, SentRecord, ShoppingEntry};
 use crate::household::Household;
 use crate::meal_plans::amounts::describe;
@@ -26,6 +27,20 @@ fn written(line: &LineToSend) -> String {
         Some(cost) => format!("{named} (about {})", price_label(cost)),
         None => named,
     }
+}
+
+fn written_under_aisle_headings(entries: Vec<ShoppingEntry>) -> String {
+    grouped_by_aisle(entries)
+        .iter()
+        .map(|group| {
+            let lines = group.entries.iter().map(|entry| written(&line_for(entry)));
+            std::iter::once(group.name.to_string())
+                .chain(lines)
+                .collect::<Vec<_>>()
+                .join("\n")
+        })
+        .collect::<Vec<_>>()
+        .join("\n\n")
 }
 
 impl Household {
@@ -63,15 +78,11 @@ impl Household {
         &self,
         choice: SendingChoice,
     ) -> HouseholdResult<ListToSend> {
-        let items: Vec<LineToSend> = self
-            .entries_to_send(choice.meal_plan_id.as_deref())
-            .await?
-            .iter()
-            .map(line_for)
-            .collect();
+        let entries = in_store_order(self.entries_to_send(choice.meal_plan_id.as_deref()).await?);
+        let items: Vec<LineToSend> = entries.iter().map(line_for).collect();
         let lines: Vec<String> = items.iter().map(written).collect();
         Ok(ListToSend {
-            text: lines.join("\n"),
+            text: written_under_aisle_headings(entries),
             estimated_total: total_of(items.iter().filter_map(|line| line.estimated_cost)),
             unpriced_count: items
                 .iter()

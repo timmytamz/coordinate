@@ -186,6 +186,7 @@ pub fn plan_restore(backup: &Backup, current: &CurrentLists) -> HouseholdResult<
             .map(|entry| ShoppingDraft {
                 name: entry.name.clone(),
                 section: entry.section,
+                aisle: entry.aisle.filter(|_| entry.aisle_chosen),
             })
             .collect(),
         already_here: ListCounts {

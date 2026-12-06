@@ -17,17 +17,18 @@ export function ToastProvider({ children }: ChildrenProps) {
     const timer = setTimeout(() => setMessage(null), TOAST_SECONDS * 1000);
     return () => clearTimeout(timer);
   }, [message]);
-  const undo = async () => {
-    await message?.undo?.();
+  const runThenClose = (action?: () => Promise<void>) => async () => {
     setMessage(null);
+    await action?.();
   };
   return (
     <ToastContext.Provider value={{ show }}>
       {children}
       {message && (
-        <div role="status" className="toast">
+        <div role={message.tryAgain ? "alert" : "status"} className="toast">
           {message.text}
-          {message.undo && <Button onClick={undo}>Undo</Button>}
+          {message.undo && <Button onClick={runThenClose(message.undo)}>Undo</Button>}
+          {message.tryAgain && <Button onClick={runThenClose(message.tryAgain)}>Try again</Button>}
         </div>
       )}
     </ToastContext.Provider>

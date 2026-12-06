@@ -55,6 +55,8 @@ pub struct NameArguments {
 #[derive(Debug, Deserialize)]
 pub struct SectionArguments {
     pub section: Option<ShoppingSection>,
+    #[serde(default)]
+    pub by_aisle: bool,
 }
 
 #[derive(Debug, Deserialize)]

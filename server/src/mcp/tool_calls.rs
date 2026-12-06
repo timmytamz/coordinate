@@ -91,8 +91,12 @@ async fn call_inventory_tool(
         }
         "what_needs_attention" => as_text(&household.items_needing_attention().await?),
         "list_shopping" => {
-            let section = parse::<SectionArguments>(arguments)?.section;
-            as_text(&household.shopping_in(section).await?)
+            let choice = parse::<SectionArguments>(arguments)?;
+            if choice.by_aisle {
+                as_text(&household.shopping_by_aisle(choice.section).await?)
+            } else {
+                as_text(&household.shopping_in(choice.section).await?)
+            }
         }
         "add_to_shopping_list" => as_text(
             &household

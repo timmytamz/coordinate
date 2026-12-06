@@ -65,6 +65,8 @@ impl ShoppingPlanner {
             sent_to: None,
             sent_at: None,
             section: ShoppingSection::MealPrep,
+            aisle: None,
+            aisle_chosen: false,
         };
         let bought_for = BoughtFor {
             entry_id: entry.id.clone(),

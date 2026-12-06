@@ -123,6 +123,13 @@ export interface ShoppingEntry {
   bought_at: string | null;
   section: ShoppingSection;
   meal_plan_id?: string;
+  aisle?: string | null;
+  aisle_chosen?: boolean;
+}
+
+export interface AisleName {
+  aisle: string;
+  name: string;
 }
 
 export interface ActivityEntry {
