@@ -1,8 +1,9 @@
 use chrono::Duration;
 
+use super::board_choice::choose_board;
 use super::message::cleaned_feedback;
 use super::model::{FeedbackDraft, SentFeedback};
-use super::sharing::reply_email_for_sharing;
+use super::sharing::{Leaving, board_needs_sharing, reply_email_for_sharing};
 use super::sharing_store::sharing_of;
 use super::store::{
     StoredFeedback, delete_feedback, feedback_from, insert_feedback, one_feedback, sent_since,
@@ -23,10 +24,17 @@ impl Household {
         let message = cleaned_feedback(&draft.message)?;
         let reply_email =
             reply_email_for_sharing(draft.share_with_team, draft.reply_email.clone())?;
+        board_needs_sharing(draft.share_with_team, draft.show_on_board)?;
         let feedback_id = self.save_feedback(actor, &draft, &message).await?;
         if draft.share_with_team {
-            self.deliver_to_team(&feedback_id, draft.kind, &message, reply_email)
-                .await?;
+            let leaving = Leaving {
+                feedback_id: &feedback_id,
+                kind: draft.kind,
+                message: &message,
+                reply_email,
+                show_on_board: draft.show_on_board,
+            };
+            self.deliver_to_team(leaving).await?;
         }
         self.my_one_feedback(actor, &feedback_id).await
     }
@@ -51,7 +59,11 @@ impl Household {
             message,
             sent_at: now,
         };
-        insert_feedback(&connection, feedback).await
+        let feedback_id = insert_feedback(&connection, feedback).await?;
+        if draft.show_on_board {
+            choose_board(&connection, &feedback_id).await?;
+        }
+        Ok(feedback_id)
     }
 
     pub async fn my_feedback(&self, actor: &Actor) -> HouseholdResult<Vec<SentFeedback>> {

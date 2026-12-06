@@ -9,7 +9,9 @@ fn looks_like_an_email(word: &str) -> bool {
 }
 
 fn is_house_number(word: &str) -> bool {
-    word.chars().next().is_some_and(|character| character.is_ascii_digit())
+    word.chars()
+        .next()
+        .is_some_and(|character| character.is_ascii_digit())
 }
 
 fn looks_like_a_street_address(words: &[String]) -> bool {

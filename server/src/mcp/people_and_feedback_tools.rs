@@ -20,6 +20,8 @@ struct SharingArguments {
     feedback_id: String,
     #[serde(default)]
     reply_email: Option<String>,
+    #[serde(default)]
+    show_on_board: bool,
 }
 
 const SHARING_RULE: &str = "Only when the person asked for this piece to go to the Coordinate team. It sends just the kind, the words, the app version and a reply email they typed, never their name or account email.";
@@ -114,6 +116,7 @@ pub async fn call(
             let sharing = parse::<SharingArguments>(arguments)?;
             let request = SharingRequest {
                 reply_email: sharing.reply_email,
+                show_on_board: sharing.show_on_board,
             };
             as_text(
                 &household

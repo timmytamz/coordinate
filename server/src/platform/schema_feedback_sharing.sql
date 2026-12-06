@@ -40,3 +40,7 @@ CREATE TABLE IF NOT EXISTS team_feedback_votes (
 );
 CREATE INDEX IF NOT EXISTS team_feedback_votes_by_voter ON team_feedback_votes (voter);
 CREATE INDEX IF NOT EXISTS team_feedback_votes_by_network ON team_feedback_votes (network, voted_at);
+
+CREATE TABLE IF NOT EXISTS feedback_board_choice (
+    feedback_id TEXT PRIMARY KEY REFERENCES feedback(id) ON DELETE CASCADE
+);

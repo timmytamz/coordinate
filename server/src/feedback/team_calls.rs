@@ -74,10 +74,10 @@ impl TeamDelivery {
         gone_or_succeeded(self.send(removing).await?)
     }
 
-    pub async fn board(&self, query: &str, voter: &str) -> Result<Value, TeamUnreachable> {
+    pub async fn board(&self, query: &str, voter: &str) -> Result<TeamAnswer, TeamUnreachable> {
         let mut reading = call(TeamMethod::Get, format!("{}/board{query}", self.address));
         reading.headers.push((VOTER_HEADER, voter.to_string()));
-        succeeded(self.send(reading).await?)
+        self.send(reading).await
     }
 
     pub async fn vote(
@@ -85,7 +85,7 @@ impl TeamDelivery {
         idea_id: &str,
         voter: &str,
         is_voting: bool,
-    ) -> Result<Value, TeamUnreachable> {
+    ) -> Result<TeamAnswer, TeamUnreachable> {
         let method = if is_voting {
             TeamMethod::Post
         } else {
@@ -93,7 +93,7 @@ impl TeamDelivery {
         };
         let mut voting = call(method, format!("{}/board/{idea_id}/vote", self.address));
         voting.headers.push((VOTER_HEADER, voter.to_string()));
-        succeeded(self.send(voting).await?)
+        self.send(voting).await
     }
 
     pub async fn forget_voter(&self, voter: &str) -> Result<(), TeamUnreachable> {
