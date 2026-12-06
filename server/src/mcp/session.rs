@@ -49,11 +49,15 @@ fn agreed_protocol_version(params: &Value) -> &'static str {
 }
 
 fn initialize_result(params: &Value) -> Value {
+    initialize_result_with(params, INSTRUCTIONS)
+}
+
+pub(crate) fn initialize_result_with(params: &Value, instructions: &str) -> Value {
     json!({
         "protocolVersion": agreed_protocol_version(params),
         "capabilities": { "tools": {} },
         "serverInfo": { "name": SERVER_NAME, "version": env!("CARGO_PKG_VERSION") },
-        "instructions": INSTRUCTIONS
+        "instructions": instructions
     })
 }
 

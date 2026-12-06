@@ -29,4 +29,5 @@ pub mod privacy;
 pub mod security_activity;
 pub mod shopping;
 pub mod today;
+pub mod trips;
 pub mod two_step;
