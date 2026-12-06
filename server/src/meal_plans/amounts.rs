@@ -46,6 +46,14 @@ pub fn convert(quantity: f64, from_unit: &str, to_unit: &str) -> Option<f64> {
     (from.kind == to.kind).then(|| rounded(quantity * from.size / to.size))
 }
 
+pub fn buyable(quantity: f64, unit: &str) -> f64 {
+    let kind = measure_of(unit).kind;
+    if kind == GRAMS || kind == MILLILITRES {
+        return rounded(quantity);
+    }
+    rounded(quantity).ceil()
+}
+
 pub fn rounded(quantity: f64) -> f64 {
     (quantity * ROUNDING).round() / ROUNDING
 }

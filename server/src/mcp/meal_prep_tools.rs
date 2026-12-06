@@ -54,13 +54,13 @@ pub fn catalogue() -> Vec<Value> {
     vec![
         tool(
             "check_what_we_have",
-            "Before adding to shopping or planning meals: checks each thing against the inventory (fridge, freezer, pantry, house), leaving out food already saved for planned meals. Says at_home, some_at_home (with how much to buy), amount_unclear (units can't be compared, ask the person) or missing, and whether it's already on the shopping list. Changes nothing.",
+            "Before adding to shopping or planning meals: checks each thing against the inventory (fridge, freezer, pantry, house), counting only what's free: food saved for planned meals or by people (reserve_item) is never offered. Says at_home, some_at_home (with how much to buy), amount_unclear (units can't be compared, ask the person), ask_first (someone saved some without saying how much), saved_by_you (the person already saved some: ask whether it's for this before buying more) or missing, plus saved_for (who saved it and what for, so people can sort it out) and whether it's already on the shopping list. Changes nothing.",
             needs_list(),
             &["needs"],
         ),
         tool(
             "add_missing_to_shopping",
-            "Use this, not add_to_shopping_list, when someone lists what they need: adds only what isn't at home and isn't already on the list, with amounts and optional prices. Tell the person what was skipped and why.",
+            "Use this, not add_to_shopping_list, when someone lists what they need: adds only what isn't free at home and isn't already on the list, with amounts and optional prices. The same thing listed twice is added once, with the amounts summed; counted things are bought whole. Tell the person what was skipped and why.",
             needs_list(),
             &["needs"],
         ),
@@ -128,7 +128,7 @@ pub async fn call(
     let answer = match tool_name {
         "check_what_we_have" => as_text(
             &household
-                .check_what_we_have(&parse::<NeedsList>(arguments)?.needs)
+                .check_what_we_have(actor, &parse::<NeedsList>(arguments)?.needs)
                 .await?,
         ),
         "add_missing_to_shopping" => {

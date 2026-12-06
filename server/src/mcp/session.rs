@@ -8,6 +8,7 @@ use super::protocol::{
     INVALID_PARAMS, METHOD_NOT_FOUND, RpcRequest, SUPPORTED_PROTOCOL_VERSIONS, failure, success,
     tool_reply,
 };
+use super::team_feedback_tools;
 use super::tool_calls::{ToolOutcome, call_tool};
 use super::tool_catalogue::household_tools;
 use crate::add_ons::Change;
@@ -24,7 +25,10 @@ pub async fn answer(context: &AgentContext, request: RpcRequest) -> Option<Value
     let reply = match request.method.as_str() {
         "initialize" => success(id, initialize_result(&request.params)),
         "ping" => success(id, json!({})),
-        "tools/list" => success(id, json!({ "tools": offered_tools(context) })),
+        "tools/list" => match offered_tools(context).await {
+            Ok(tools) => success(id, json!({ "tools": tools })),
+            Err(problem) => success(id, tool_reply(problem.to_string(), true)),
+        },
         "tools/call" => call(context, id, &request.params).await,
         _ => failure(id, METHOD_NOT_FOUND, "Coordinate doesn't offer that method"),
     };
@@ -74,6 +78,11 @@ async fn outcome(
     if let ToolOutcome::Answer(answer) = add_ons.call_tool(context, tool_name, &arguments).await? {
         return Ok(ToolOutcome::Answer(answer));
     }
+    if let ToolOutcome::Answer(answer) =
+        team_feedback_tools::call(context, tool_name, arguments.clone()).await?
+    {
+        return Ok(ToolOutcome::Answer(answer));
+    }
     match call_household_tool(context, tool_name, arguments.clone()).await? {
         ToolOutcome::UnknownTool => {
             call_tool(&context.household, &context.actor, tool_name, arguments).await
@@ -82,14 +91,17 @@ async fn outcome(
     }
 }
 
-fn offered_tools(context: &AgentContext) -> Vec<Value> {
+async fn offered_tools(context: &AgentContext) -> HouseholdResult<Vec<Value>> {
     let mut tools = household_tools();
     tools.extend(context.coordinate.add_ons().tools());
-    tools
+    tools.extend(team_feedback_tools::offered_to(context).await?);
+    Ok(tools)
 }
 
-fn logged_tool_name(context: &AgentContext, tool_name: &str) -> String {
+async fn logged_tool_name(context: &AgentContext, tool_name: &str) -> String {
     let is_offered = offered_tools(context)
+        .await
+        .unwrap_or_default()
         .into_iter()
         .any(|tool| tool["name"].as_str() == Some(tool_name));
     if is_offered { tool_name } else { UNKNOWN_TOOL }.to_string()
@@ -114,7 +126,7 @@ async fn logged_outcome(
         .coordinate
         .log_event(NewEvent {
             kind: EventKind::ToolCall,
-            name: logged_tool_name(context, tool_name),
+            name: logged_tool_name(context, tool_name).await,
             outcome: outcome_label(&result),
             status: None,
             duration_ms: milliseconds_since(started),

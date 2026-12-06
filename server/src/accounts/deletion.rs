@@ -33,6 +33,7 @@ impl Coordinate {
         self.confirm_code_if_two_step_is_on(account, deletion.code.as_deref())
             .await?;
         let households_going = self.households_only_this_account_is_in(account).await?;
+        let team_copies = self.team_copies_of_account(&account.id).await?;
         for household_id in &households_going {
             self.add_ons.household_closing(self, household_id).await?;
         }
@@ -62,6 +63,7 @@ impl Coordinate {
         delete_account(&transaction, &account.id).await?;
         transaction.commit().await?;
         drop(connection);
+        self.withdraw_team_copies(team_copies).await;
         for household_id in &households_going {
             self.add_ons.household_deleted(self, household_id).await?;
         }

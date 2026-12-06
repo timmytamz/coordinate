@@ -39,6 +39,6 @@ pub async fn call(
         "search" => Ok(ToolOutcome::Answer(as_text(
             &household.search(parse::<SearchRequest>(arguments)?).await?,
         ))),
-        _ => super::backup_tools::call(household, actor, tool_name, arguments).await,
+        _ => super::reservation_tools::call(household, actor, tool_name, arguments).await,
     }
 }

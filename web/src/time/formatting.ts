@@ -31,6 +31,13 @@ export function dayLabel(day: string): string {
   return `${weekday} ${date.getUTCDate()}`;
 }
 
+export function shortDate(day: string): string {
+  const date = asUtcDate(day);
+  const weekday = date.toLocaleDateString("en-AU", { weekday: "short", timeZone: "UTC" });
+  const month = date.toLocaleDateString("en-AU", { month: "short", timeZone: "UTC" });
+  return `${weekday} ${date.getUTCDate()} ${month}`;
+}
+
 export function longDate(day: string): string {
   const date = asUtcDate(day);
   const weekday = date.toLocaleDateString("en-AU", { weekday: "long", timeZone: "UTC" });
