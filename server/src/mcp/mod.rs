@@ -10,6 +10,7 @@ pub mod meal_prep_tools;
 pub mod notification_tools;
 pub mod people_and_feedback_tools;
 pub mod protocol;
+pub mod reservation_tools;
 pub mod session;
 pub mod stdio;
 pub mod team_feedback_tools;

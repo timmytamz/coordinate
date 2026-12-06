@@ -6,4 +6,5 @@ export interface ItemRowsProps {
   members: Member[];
   today: string;
   onChangeAmount: (item: ItemView, change: number) => void;
+  onOpen: (item: ItemView) => void;
 }
