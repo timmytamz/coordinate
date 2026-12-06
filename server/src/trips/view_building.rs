@@ -88,13 +88,15 @@ fn cost_view(cost: &TripCost) -> CostView {
     }
 }
 
-fn money_moved(trip: &Trip) -> (Vec<(String, i64)>, Vec<(String, i64)>) {
-    let mut paid: Vec<(String, i64)> = trip
+type PersonAmounts = Vec<(String, i64)>;
+
+fn money_moved(trip: &Trip) -> (PersonAmounts, PersonAmounts) {
+    let mut paid: PersonAmounts = trip
         .costs
         .iter()
         .map(|cost| (cost.paid_by.clone(), cost.cents))
         .collect();
-    let mut owed: Vec<(String, i64)> = trip
+    let mut owed: PersonAmounts = trip
         .costs
         .iter()
         .flat_map(shares_of)
@@ -120,7 +122,7 @@ fn ideas(trip: &Trip, viewer: &Viewer) -> Vec<IdeaView> {
             added_by: idea.added_by.clone(),
         })
         .collect();
-    ideas.sort_by(|first, second| second.votes.cmp(&first.votes));
+    ideas.sort_by_key(|idea| std::cmp::Reverse(idea.votes));
     ideas
 }
 
