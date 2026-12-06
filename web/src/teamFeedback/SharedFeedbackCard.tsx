@@ -7,6 +7,7 @@ import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { Chip } from "../ui/Chip";
 import { ProblemNote } from "../ui/Note";
 import type { SharedFeedbackCardProps, TriageChanges, TriageStatus } from "./teamFeedback.types";
+import { BoardChoice } from "./BoardChoice";
 import { TRIAGE_STATUSES, tagsFromText, triageStatusLabel } from "./teamFeedbackWording";
 
 const STATUS_CHOICES = TRIAGE_STATUSES.map((status) => ({ value: status, label: triageStatusLabel(status) }));
@@ -39,6 +40,7 @@ export function SharedFeedbackCard({ feedback, onChanged }: SharedFeedbackCardPr
         </label>
         <Button type="submit" isPill>Save tags</Button>
       </form>
+      <BoardChoice feedback={feedback} onSave={save} />
       {problem && <ProblemNote>{problem}</ProblemNote>}
     </article>
   );

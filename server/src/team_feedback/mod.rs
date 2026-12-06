@@ -1,4 +1,7 @@
 pub mod admins;
+pub mod board;
+pub mod board_store;
+pub mod contact_details;
 pub mod model;
 pub mod receiving;
 pub mod rules;

@@ -35,15 +35,18 @@ pub fn household_tools() -> Vec<Value> {
     tools.extend(inventory_tools());
     tools.extend(conversation_tools());
     tools.extend(super::people_and_feedback_tools::catalogue());
+    tools.extend(super::ideas_board_tools::catalogue());
     tools.extend(super::notification_tools::catalogue());
     tools.extend(super::avatar_tools::catalogue());
     tools.extend(super::games_tools::catalogue());
     tools.extend(super::meal_prep_tools::catalogue());
+    tools.extend(super::search_tools::catalogue());
     tools.extend(super::reservation_tools::catalogue());
     tools.extend(super::backup_tools::catalogue());
     tools.extend(super::shopping_aisle_tools::catalogue());
     tools.extend(super::household_catalogue::people_and_household_tools());
     tools.extend(super::household_catalogue::account_tools());
+    tools.extend(super::trip_catalogue::household_trip_tools());
     tools
 }
 

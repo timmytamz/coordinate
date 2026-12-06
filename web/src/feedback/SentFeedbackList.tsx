@@ -7,7 +7,7 @@ import { EmptyNote, ProblemNote } from "../ui/Note";
 import { Panel } from "../ui/Panel";
 import type { SentFeedback, TeamSharing } from "./feedback.types";
 import { feedbackKindChoice, sentAtLabel } from "./feedbackWording";
-import { deleteLabel, sharingAction, sharingLabel } from "./sharingWording";
+import { deleteLabel, sharingAction, sharingLabel, takeOffBoardLabel } from "./sharingWording";
 
 const SHARING_TONES: Record<TeamSharing, string> = { only_here: "stone", sent_to_team: "mint", could_not_reach_team: "salmon" };
 const DID_NOT_WORK = "That didn’t work. Check your connection, then try again.";
@@ -30,11 +30,15 @@ function SentFeedbackRow({ feedback, onChanged }: { feedback: SentFeedback; onCh
         <Chip text={choice.label} tone={choice.tone} />
         <span className="mono muted">{sentAtLabel(feedback.sent_at)}</span>
         <Chip text={sharingLabel(feedback.team_sharing)} tone={SHARING_TONES[feedback.team_sharing]} />
+        {feedback.asked_for_board && <Chip text="Asked for the ideas board" tone="butter" />}
       </span>
       <span className="feedback-words">{feedback.message}</span>
       {problem && <ProblemNote>{problem}</ProblemNote>}
       <span className="toolbar">
         {action && <Button isPill onClick={attempt(() => feedbackApi.shareWithTeam(feedback.id))}>{action}</Button>}
+        {feedback.asked_for_board && (
+          <Button isPill aria-label={takeOffBoardLabel(feedback.message)} onClick={attempt(() => feedbackApi.takeOffBoard(feedback.id))}>Take off the board</Button>
+        )}
         <Button className="feedback-delete" aria-label={deleteLabel(feedback.message, feedback.team_sharing)} onClick={attempt(() => feedbackApi.remove(feedback.id))}>
           {feedback.team_sharing === "sent_to_team" ? "Delete here and from the team" : "Delete"}
         </Button>

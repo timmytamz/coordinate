@@ -3,6 +3,7 @@ import { replyEmailProblem } from "./replyEmail";
 
 export function useTeamSharingChoice() {
   const [isSharing, setIsSharing] = useState(false);
+  const [isOnBoard, setIsOnBoard] = useState(false);
   const [replyEmail, setReplyEmail] = useState("");
   const [emailProblem, setEmailProblem] = useState<string | null>(null);
   const checkReplyEmail = () => {
@@ -12,10 +13,12 @@ export function useTeamSharingChoice() {
   };
   const draftFields = () => ({
     share_with_team: isSharing,
+    ...(isSharing && isOnBoard ? { show_on_board: true } : {}),
     ...(isSharing && replyEmail.trim() ? { reply_email: replyEmail.trim() } : {}),
   });
   const reset = () => {
     setIsSharing(false);
+    setIsOnBoard(false);
     setReplyEmail("");
     setEmailProblem(null);
   };
@@ -23,6 +26,8 @@ export function useTeamSharingChoice() {
     isSharing,
     replyEmail,
     emailProblem,
+    isOnBoard,
+    onBoardChange: setIsOnBoard,
     onSharingChange: setIsSharing,
     onReplyEmailChange: setReplyEmail,
     checkReplyEmail,

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { household } from "../api/household";
 import { useResource } from "../api/useResource";
 import { useHouseholdChanges } from "../quickAdd/QuickAddProvider";
-import { localToday, mondayOf, shiftWeek, weekDays } from "../time/formatting";
+import { dayAndMonth, localToday, mondayOf, shiftWeek, weekDays } from "../time/formatting";
 import { Button } from "../ui/Button";
 import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { EmptyNote } from "../ui/Note";
@@ -37,7 +37,7 @@ export function ChoresPage() {
   };
   return (
     <>
-      <PageHeader kicker={`Week of ${monday}`} title="Chores" />
+      <PageHeader kicker={`Week of ${dayAndMonth(monday)}`} title="Chores" />
       <div className="toolbar">
         <Button aria-label="Previous week" onClick={() => setMonday(shiftWeek(monday, -1))}>‹</Button>
         <Button onClick={() => setMonday(mondayOf(today))}>This week</Button>

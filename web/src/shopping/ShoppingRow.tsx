@@ -12,7 +12,7 @@ interface ShoppingRowProps {
 
 export function ShoppingRow({ entry, addedBy, aisleName, isAisleShown, onChangeAisle, onBought }: ShoppingRowProps) {
   return (
-    <li className="shopping-row">
+    <li className="shopping-row" data-found-id={entry.id} data-found-name={entry.name}>
       <div className="shopping-row-text">
         <strong>{entry.name}</strong>
         <span className="muted">Added by {addedBy}{isAisleShown && ` · ${aisleName}`}</span>

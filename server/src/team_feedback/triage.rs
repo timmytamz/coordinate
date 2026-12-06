@@ -1,6 +1,7 @@
+use super::board_store::set_on_board;
 use super::model::{
-    InboxFilter, KindCounts, SharedFeedback, StatusCounts, TagCount, TeamInbox, TeamInboxSummary,
-    TriageChanges, TriageStatus,
+    BoardFilter, InboxFilter, KindCounts, SharedFeedback, StatusCounts, TagCount, TeamInbox,
+    TeamInboxSummary, TriageChanges, TriageStatus,
 };
 use super::rules::{statuses_in, tidy_search, tidy_tag, tidy_tags};
 use super::store::{every_shared_feedback, one_shared_feedback, save_triage};
@@ -8,7 +9,7 @@ use crate::accounts::store::account_with_id;
 use crate::coordinate::Coordinate;
 use crate::feedback::model::FeedbackKind;
 use crate::members::model::Actor;
-use crate::platform::errors::{HouseholdError, HouseholdResult};
+use crate::platform::errors::{HouseholdError, HouseholdResult, invalid};
 
 fn not_found() -> HouseholdError {
     HouseholdError::NotFound("The team feedback inbox".into())
@@ -19,6 +20,10 @@ fn matches(feedback: &SharedFeedback, filter: &InboxFilter, search: Option<&str>
     statuses_in(filter.status).contains(&feedback.status)
         && filter.kind.is_none_or(|kind| kind == feedback.kind)
         && tag.is_none_or(|tag| feedback.tags.contains(&tag))
+        && filter.board.is_none_or(|board| match board {
+            BoardFilter::Waiting => feedback.board.wants_board && !feedback.board.on_board,
+            BoardFilter::Showing => feedback.board.on_board,
+        })
         && search.is_none_or(|words| {
             feedback.message.to_lowercase().contains(words)
                 || feedback.tags.iter().any(|tag| tag.contains(words))
@@ -156,6 +161,11 @@ impl Coordinate {
             Some(tags) => tidy_tags(&tags)?,
             None => current.tags,
         };
+        if let Some(is_on_board) = changes.on_board
+            && set_on_board(&connection, id, is_on_board).await? == 0
+        {
+            return invalid("This feedback didn't ask to be shown on the ideas board.");
+        }
         save_triage(&connection, id, status, &tags).await?;
         one_shared_feedback(&connection, id)
             .await?

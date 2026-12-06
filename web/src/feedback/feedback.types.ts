@@ -15,6 +15,7 @@ export interface FeedbackDraft {
   message: string;
   share_with_team: boolean;
   reply_email?: string;
+  show_on_board?: boolean;
 }
 
 export interface SentFeedback {
@@ -23,6 +24,7 @@ export interface SentFeedback {
   message: string;
   sent_at: string;
   team_sharing: TeamSharing;
+  asked_for_board: boolean;
 }
 
 export interface ShareWithTeamProps {
@@ -31,4 +33,6 @@ export interface ShareWithTeamProps {
   replyEmail: string;
   onReplyEmailChange: (email: string) => void;
   emailProblem: string | null;
+  isOnBoard: boolean;
+  onBoardChange: (isOnBoard: boolean) => void;
 }
