@@ -17,7 +17,9 @@ pub fn short_text(text: &str) -> HouseholdResult<String> {
 pub fn optional_detail(text: Option<String>) -> HouseholdResult<Option<String>> {
     match text.as_deref().map(str::trim) {
         None | Some("") => Ok(None),
-        Some(detail) => cleaned_message(detail, LONGEST_DETAIL, "Keep it under 500 characters.").map(Some),
+        Some(detail) => {
+            cleaned_message(detail, LONGEST_DETAIL, "Keep it under 500 characters.").map(Some)
+        }
     }
 }
 
@@ -45,7 +47,10 @@ pub fn room_for_one_more(count: usize) -> HouseholdResult<()> {
 }
 
 pub fn dates_in_order(trip: &Trip) -> HouseholdResult<()> {
-    if trip.ends_on.is_some_and(|last_day| last_day < trip.starts_on) {
+    if trip
+        .ends_on
+        .is_some_and(|last_day| last_day < trip.starts_on)
+    {
         return invalid("The trip can't end before it starts.");
     }
     Ok(())
@@ -56,7 +61,11 @@ pub fn person_on_trip(people: &[TripPerson], named: &str) -> HouseholdResult<Str
     people
         .iter()
         .find(|person| person.id == wanted)
-        .or_else(|| people.iter().find(|person| person.name.eq_ignore_ascii_case(wanted)))
+        .or_else(|| {
+            people
+                .iter()
+                .find(|person| person.name.eq_ignore_ascii_case(wanted))
+        })
         .map(|person| person.id.clone())
         .map_or_else(|| invalid(format!("{wanted} isn't on this trip.")), Ok)
 }

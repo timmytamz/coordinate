@@ -30,7 +30,15 @@ impl Editor {
         room_for_one_more(trip.plans.len())?;
         let title = short_text(&plan.title)?;
         if let Some(amount) = plan.cost {
-            self.add_cost(trip, NewCost { what: title.clone(), amount, paid_by: None, shared_by: None })?;
+            self.add_cost(
+                trip,
+                NewCost {
+                    what: title.clone(),
+                    amount,
+                    paid_by: None,
+                    shared_by: None,
+                },
+            )?;
         }
         trip.plans.push(TripPlan {
             id: new_id(),
@@ -129,7 +137,12 @@ impl Editor {
         Ok(())
     }
 
-    pub fn idea_onto_day(&self, trip: &mut Trip, idea_id: &str, when: IdeaOnADay) -> HouseholdResult<()> {
+    pub fn idea_onto_day(
+        &self,
+        trip: &mut Trip,
+        idea_id: &str,
+        when: IdeaOnADay,
+    ) -> HouseholdResult<()> {
         let place = trip
             .ideas
             .iter()
@@ -138,7 +151,14 @@ impl Editor {
         let idea = trip.ideas[place].clone();
         self.add_plan(
             trip,
-            NewPlan { day: when.day, time: when.time, title: idea.title, detail: idea.detail, is_booked: false, cost: None },
+            NewPlan {
+                day: when.day,
+                time: when.time,
+                title: idea.title,
+                detail: idea.detail,
+                is_booked: false,
+                cost: None,
+            },
         )?;
         trip.ideas.remove(place);
         Ok(())

@@ -37,7 +37,11 @@ pub fn ended_guest_cookie(coordinate: &Coordinate, trip_id: &str) -> String {
 
 fn trip_id_in(path: &str) -> Option<String> {
     let after = path.strip_prefix(TRIPS_PREFIX)?;
-    after.split('/').next().filter(|id| !id.is_empty()).map(str::to_string)
+    after
+        .split('/')
+        .next()
+        .filter(|id| !id.is_empty())
+        .map(str::to_string)
 }
 
 fn guest_key_for(parts: &Parts, trip_id: &str) -> Option<String> {
@@ -57,8 +61,12 @@ fn guest_key_for(parts: &Parts, trip_id: &str) -> Option<String> {
 impl FromRequestParts<Coordinate> for OnTrip {
     type Rejection = ApiError;
 
-    async fn from_request_parts(parts: &mut Parts, coordinate: &Coordinate) -> Result<OnTrip, ApiError> {
-        let trip_id = trip_id_in(parts.uri.path()).ok_or_else(|| HouseholdError::NotFound("That trip".into()))?;
+    async fn from_request_parts(
+        parts: &mut Parts,
+        coordinate: &Coordinate,
+    ) -> Result<OnTrip, ApiError> {
+        let trip_id = trip_id_in(parts.uri.path())
+            .ok_or_else(|| HouseholdError::NotFound("That trip".into()))?;
         if let Some(key) = guest_key_for(parts, &trip_id) {
             let access = coordinate.trip_access_as_guest(&key).await?;
             if access.trip_id != trip_id {
@@ -66,7 +74,12 @@ impl FromRequestParts<Coordinate> for OnTrip {
             }
             return Ok(OnTrip(access));
         }
-        let InHousehold(household_access) = InHousehold::from_request_parts(parts, coordinate).await?;
-        Ok(OnTrip(coordinate.trip_access_as_member(&household_access, &trip_id).await?))
+        let InHousehold(household_access) =
+            InHousehold::from_request_parts(parts, coordinate).await?;
+        Ok(OnTrip(
+            coordinate
+                .trip_access_as_member(&household_access, &trip_id)
+                .await?,
+        ))
     }
 }

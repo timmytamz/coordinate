@@ -17,12 +17,18 @@ pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/api/trip-invites/{token}", get(preview))
         .route("/api/trip-invites/{token}/join", post(join))
-        .route("/api/trips/{trip_id}/guests/{guest_id}", delete(remove_guest))
+        .route(
+            "/api/trips/{trip_id}/guests/{guest_id}",
+            delete(remove_guest),
+        )
         .route("/api/trips/{trip_id}/guest", delete(leave))
         .route("/api/trips/{trip_id}/guest/new-address", post(new_address))
 }
 
-async fn preview(State(coordinate): State<Coordinate>, Path(token): Path<String>) -> ApiResult<InvitePreview> {
+async fn preview(
+    State(coordinate): State<Coordinate>,
+    Path(token): Path<String>,
+) -> ApiResult<InvitePreview> {
     Ok(Json(coordinate.trip_invite_preview(&token).await?))
 }
 
@@ -46,14 +52,28 @@ async fn remove_guest(
     Ok(StatusCode::NO_CONTENT)
 }
 
-async fn leave(State(coordinate): State<Coordinate>, OnTrip(access): OnTrip) -> Result<impl IntoResponse, ApiError> {
-    coordinate.take_guest_off_trip(&access, &access.author.person_id.clone()).await?;
+async fn leave(
+    State(coordinate): State<Coordinate>,
+    OnTrip(access): OnTrip,
+) -> Result<impl IntoResponse, ApiError> {
+    coordinate
+        .take_guest_off_trip(&access, &access.author.person_id.clone())
+        .await?;
     let cookie = ended_guest_cookie(&coordinate, &access.trip_id);
-    Ok((StatusCode::NO_CONTENT, AppendHeaders([(SET_COOKIE, cookie)])))
+    Ok((
+        StatusCode::NO_CONTENT,
+        AppendHeaders([(SET_COOKIE, cookie)]),
+    ))
 }
 
-async fn new_address(State(coordinate): State<Coordinate>, OnTrip(access): OnTrip) -> Result<impl IntoResponse, ApiError> {
+async fn new_address(
+    State(coordinate): State<Coordinate>,
+    OnTrip(access): OnTrip,
+) -> Result<impl IntoResponse, ApiError> {
     let (agent_path, key) = coordinate.new_guest_key(&access).await?;
     let cookie = guest_cookie(&coordinate, &access.trip_id, &key);
-    Ok((AppendHeaders([(SET_COOKIE, cookie)]), Json(json!({ "agent_path": agent_path }))))
+    Ok((
+        AppendHeaders([(SET_COOKIE, cookie)]),
+        Json(json!({ "agent_path": agent_path })),
+    ))
 }

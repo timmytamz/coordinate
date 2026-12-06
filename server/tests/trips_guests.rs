@@ -10,10 +10,16 @@ async fn a_friend_sees_who_invited_them_before_joining() {
     let trip_id = home.alex_starts_byron().await;
     let token = home.alex_invites_friends(&trip_id).await;
 
-    let preview = Visit::new(&home.app).send("GET", &format!("/api/trip-invites/{token}"), None).await;
+    let preview = Visit::new(&home.app)
+        .send("GET", &format!("/api/trip-invites/{token}"), None)
+        .await;
 
     assert_eq!(
-        (preview.body["trip_name"].clone(), preview.body["invited_by"].clone(), preview.body["first_names"].clone()),
+        (
+            preview.body["trip_name"].clone(),
+            preview.body["invited_by"].clone(),
+            preview.body["first_names"].clone()
+        ),
         (json!(BYRON), json!("Alex"), json!(["Alex"]))
     );
 }
@@ -26,7 +32,10 @@ async fn a_friend_joins_with_just_a_name_and_shows_up_as_a_guest() {
     let trip = home.alex_sees_trip(&trip_id).await;
 
     assert_eq!(
-        (names_of_people(&trip), trip["people"][1]["is_guest"].clone()),
+        (
+            names_of_people(&trip),
+            trip["people"][1]["is_guest"].clone()
+        ),
         (vec!["Alex".to_string(), "Priya".to_string()], json!(true))
     );
 }
@@ -41,7 +50,11 @@ async fn the_guest_pass_is_a_private_cookie_kept_out_of_the_address() {
     let cookie = reply.set_cookie.expect("cookie");
 
     assert_eq!(
-        (cookie.contains("HttpOnly"), cookie.contains("SameSite=Strict"), reply.text.contains(&token)),
+        (
+            cookie.contains("HttpOnly"),
+            cookie.contains("SameSite=Strict"),
+            reply.text.contains(&token)
+        ),
         (true, true, false)
     );
 }
@@ -51,11 +64,19 @@ async fn a_guest_can_plan_on_the_trip() {
     let home = TestHome::set_up().await;
     let (trip_id, priya) = home.byron_with_priya_as_guest().await;
 
-    priya.adds("plans", json!({"day": "2027-01-16", "title": "Lighthouse sunrise walk", "time": "06:00"})).await;
+    priya
+        .adds(
+            "plans",
+            json!({"day": "2027-01-16", "title": "Lighthouse sunrise walk", "time": "06:00"}),
+        )
+        .await;
     let trip = home.alex_sees_trip(&trip_id).await;
 
     assert_eq!(
-        (trip["days"][1]["plans"][0]["title"].clone(), trip["days"][1]["plans"][0]["added_by"]["name"].clone()),
+        (
+            trip["days"][1]["plans"][0]["title"].clone(),
+            trip["days"][1]["plans"][0]["added_by"]["name"].clone()
+        ),
         (json!("Lighthouse sunrise walk"), json!("Priya"))
     );
 }
@@ -82,7 +103,11 @@ async fn a_guest_trip_view_has_no_emails_or_invite_link() {
     let trip = priya.sees_the_trip().await;
 
     assert_eq!(
-        (trip.text.contains("@example.com"), trip.body["invite"].clone(), trip.body["you"]["is_guest"].clone()),
+        (
+            trip.text.contains("@example.com"),
+            trip.body["invite"].clone(),
+            trip.body["you"]["is_guest"].clone()
+        ),
         (false, json!(null), json!(true))
     );
 }
@@ -92,10 +117,17 @@ async fn a_guest_cannot_delete_the_trip_or_invite_others() {
     let home = TestHome::set_up().await;
     let (trip_id, priya) = home.byron_with_priya_as_guest().await;
 
-    let delete = priya.send("DELETE", &format!("/api/trips/{trip_id}"), None).await;
-    let invite = priya.send("POST", &format!("/api/trips/{trip_id}/invite"), None).await;
+    let delete = priya
+        .send("DELETE", &format!("/api/trips/{trip_id}"), None)
+        .await;
+    let invite = priya
+        .send("POST", &format!("/api/trips/{trip_id}/invite"), None)
+        .await;
 
-    assert_eq!((delete.status, invite.status), (StatusCode::FORBIDDEN, StatusCode::FORBIDDEN));
+    assert_eq!(
+        (delete.status, invite.status),
+        (StatusCode::FORBIDDEN, StatusCode::FORBIDDEN)
+    );
 }
 
 #[tokio::test]
@@ -119,11 +151,16 @@ async fn a_removed_guest_is_locked_out_at_once_but_their_costs_stay() {
     let priya_id = person_id(&home.alex_sees_trip(&trip_id).await, "Priya");
     priya.adds("costs", cost("Dinner", 180.0, &priya_id)).await;
 
-    home.alex_on_trip(&trip_id, "DELETE", &format!("/guests/{priya_id}"), None).await;
+    home.alex_on_trip(&trip_id, "DELETE", &format!("/guests/{priya_id}"), None)
+        .await;
     let trip = home.alex_sees_trip(&trip_id).await;
 
     assert_eq!(
-        (priya.sees_the_trip().await.status, trip["spent_cents"].clone(), trip["people"][1]["has_left"].clone()),
+        (
+            priya.sees_the_trip().await.status,
+            trip["spent_cents"].clone(),
+            trip["people"][1]["has_left"].clone()
+        ),
         (StatusCode::UNAUTHORIZED, json!(18_000), json!(true))
     );
 }
@@ -148,7 +185,9 @@ async fn turning_off_the_link_stops_new_joins_but_keeps_guests_already_in() {
 async fn a_made_up_invite_link_does_not_work() {
     let home = TestHome::set_up().await;
 
-    let reply = home.guest_tries_to_join("0123456789abcdef0123456789abcdef", "Mallory").await;
+    let reply = home
+        .guest_tries_to_join("0123456789abcdef0123456789abcdef", "Mallory")
+        .await;
 
     assert_eq!(reply.status, StatusCode::NOT_FOUND);
 }
@@ -169,7 +208,9 @@ async fn a_guest_who_leaves_can_no_longer_open_the_trip() {
     let home = TestHome::set_up().await;
     let (trip_id, priya) = home.byron_with_priya_as_guest().await;
 
-    priya.send("DELETE", &format!("/api/trips/{trip_id}/guest"), None).await;
+    priya
+        .send("DELETE", &format!("/api/trips/{trip_id}/guest"), None)
+        .await;
 
     assert_eq!(priya.sees_the_trip().await.status, StatusCode::UNAUTHORIZED);
 }
@@ -179,11 +220,20 @@ async fn a_new_agent_address_stops_the_old_one() {
     let home = TestHome::set_up().await;
     let (trip_id, priya) = home.byron_with_priya_as_guest().await;
 
-    let fresh = priya.send("POST", &format!("/api/trips/{trip_id}/guest/new-address"), None).await;
+    let fresh = priya
+        .send(
+            "POST",
+            &format!("/api/trips/{trip_id}/guest/new-address"),
+            None,
+        )
+        .await;
     let old_address = priya.agent_uses("read_trip", json!({})).await;
 
     assert_eq!(
-        (fresh.status, old_address.is_error || old_address.text.is_empty()),
+        (
+            fresh.status,
+            old_address.is_error || old_address.text.is_empty()
+        ),
         (StatusCode::OK, true)
     );
 }

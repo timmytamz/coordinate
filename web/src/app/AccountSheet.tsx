@@ -7,6 +7,7 @@ import { Button } from "../ui/Button";
 import { CloseIcon } from "../ui/Icons";
 import { useHousehold } from "./householdContext";
 import { GamesSwitch, SoundSwitch } from "./SettingSwitches";
+import { TeamFeedbackLink } from "../teamFeedback/TeamFeedbackLink";
 import type { AccountSheetProps } from "./shell.types";
 
 export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountSheetProps) {
@@ -37,6 +38,7 @@ export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountShee
           <PlaceLink path={NOTIFICATIONS_PLACE.path} className="sheet-link" onFollow={onClose}>Notifications <span className="muted">Pings, reminders, quiet overnight</span></PlaceLink>
           <ExtraAccountMenuItems onFollow={onClose} />
           <PlaceLink path={FEEDBACK_PLACE.path} className="sheet-link" onFollow={onClose}>Send feedback <span className="muted">Ideas, problems, praise</span></PlaceLink>
+          <TeamFeedbackLink onFollow={onClose} />
           <PlaceLink path={PRIVACY_PLACE.path} className="sheet-link" onFollow={onClose}>Privacy & security <span className="muted">Two-step sign-in, devices, your data</span></PlaceLink>
           <PlaceLink path={`/people#${YOUR_ACCOUNT_SECTION}`} className="sheet-link" onFollow={onClose}>Your account <span className="muted">Password, devices, delete</span></PlaceLink>
           <SoundSwitch />

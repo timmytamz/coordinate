@@ -16,6 +16,7 @@ const AGENTS_SCHEMA: &str = include_str!("schema_agents.sql");
 const GAMES_SCHEMA: &str = include_str!("schema_games.sql");
 const BACKUPS_SCHEMA: &str = include_str!("schema_backups.sql");
 const MEAL_PLANS_SCHEMA: &str = include_str!("schema_meal_plans.sql");
+const FEEDBACK_SHARING_SCHEMA: &str = include_str!("schema_feedback_sharing.sql");
 const TWO_STEP_SCHEMA: &str = include_str!("schema_two_step.sql");
 const TRIPS_SCHEMA: &str = include_str!("schema_trips.sql");
 const SESSION_DEVICE_COLUMN: &str =
@@ -68,10 +69,13 @@ async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
 pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
     bring_accounts_up_to_date(connection, now).await?;
     connection.execute_batch(&later_tables()).await?;
-    if !sessions_have_devices(connection).await? {
-        connection.execute(SESSION_DEVICE_COLUMN, ()).await?;
+    if sessions_have_devices(connection).await? {
+        return Ok(());
     }
-    Ok(())
+    match connection.execute(SESSION_DEVICE_COLUMN, ()).await {
+        Err(_) if sessions_have_devices(connection).await? => Ok(()),
+        outcome => outcome.map(|_| ()).map_err(Into::into),
+    }
 }
 
 fn column_name_from_row(row: &Row) -> HouseholdResult<String> {
@@ -102,6 +106,7 @@ fn later_tables() -> String {
         MEAL_PLANS_SCHEMA,
         TWO_STEP_SCHEMA,
         TRIPS_SCHEMA,
+        FEEDBACK_SHARING_SCHEMA,
     ]
     .join("\n")
 }

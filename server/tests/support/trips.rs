@@ -37,8 +37,12 @@ impl Guest {
     }
 
     pub async fn adds(&self, list: &str, body: Value) -> Reply {
-        self.send("POST", &format!("/api/trips/{}/{list}", self.trip_id), Some(body))
-            .await
+        self.send(
+            "POST",
+            &format!("/api/trips/{}/{list}", self.trip_id),
+            Some(body),
+        )
+        .await
     }
 
     pub async fn agent_uses(&self, tool: &str, arguments: Value) -> ToolAnswer {
@@ -60,9 +64,19 @@ impl TestHome {
     pub async fn alex_starts_byron(&self) -> String {
         let reply = self
             .alex
-            .in_household(&self.household_id, "POST", "/api/trips", Some(byron_weekend()))
+            .in_household(
+                &self.household_id,
+                "POST",
+                "/api/trips",
+                Some(byron_weekend()),
+            )
             .await;
-        assert_eq!(reply.status, StatusCode::CREATED, "start trip: {}", reply.text);
+        assert_eq!(
+            reply.status,
+            StatusCode::CREATED,
+            "start trip: {}",
+            reply.text
+        );
         text_at(&reply.body, &["id"])
     }
 
@@ -74,7 +88,12 @@ impl TestHome {
         body: Option<Value>,
     ) -> Reply {
         self.alex
-            .in_household(&self.household_id, method, &format!("/api/trips/{trip_id}{path}"), body)
+            .in_household(
+                &self.household_id,
+                method,
+                &format!("/api/trips/{trip_id}{path}"),
+                body,
+            )
             .await
     }
 
@@ -102,7 +121,11 @@ impl TestHome {
 
     pub async fn guest_tries_to_join(&self, token: &str, name: &str) -> Reply {
         Visit::new(&self.app)
-            .send("POST", &format!("/api/trip-invites/{token}/join"), Some(json!({"name": name})))
+            .send(
+                "POST",
+                &format!("/api/trip-invites/{token}/join"),
+                Some(json!({"name": name})),
+            )
             .await
     }
 

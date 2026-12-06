@@ -1,8 +1,12 @@
 use super::access::{TripAccess, people_on};
 use super::checks::short_text;
-use super::invite_store::{InviteRow, NewInviteRow, forget_invite, invite_with_token, replace_invite};
+use super::invite_store::{
+    InviteRow, NewInviteRow, forget_invite, invite_with_token, replace_invite,
+};
 use super::service::guest_agent_path;
-use super::store::{NewGuestRow, guest_leaves, guests_on, insert_guest, load_trip, replace_guest_key};
+use super::store::{
+    NewGuestRow, guest_leaves, guests_on, insert_guest, load_trip, replace_guest_key,
+};
 use super::views::{InvitePreview, InviteView, JoinedTrip};
 use crate::attempts::store::{attempts_since, record_attempt};
 use crate::coordinate::Coordinate;
@@ -16,7 +20,8 @@ const MOST_GUESTS_ON_A_TRIP: usize = 20;
 const MOST_JOINS_PER_NETWORK_AN_HOUR: i64 = 20;
 const JOINING: &str = "trip-join";
 const GUEST_COLOURS: [&str; 6] = ["mint", "lilac", "butter", "pink", "salmon", "sky"];
-pub const LINK_NOT_WORKING: &str = "This trip invite has stopped working. Ask whoever invited you for a new link.";
+pub const LINK_NOT_WORKING: &str =
+    "This trip invite has stopped working. Ask whoever invited you for a new link.";
 
 fn link_not_working() -> HouseholdError {
     HouseholdError::NotFound(LINK_NOT_WORKING.into())
@@ -46,7 +51,10 @@ impl Coordinate {
             },
         )
         .await?;
-        Ok(view.invite.unwrap_or(InviteView { is_on: true, link_path: None }))
+        Ok(view.invite.unwrap_or(InviteView {
+            is_on: true,
+            link_path: None,
+        }))
     }
 
     pub async fn turn_off_trip_invite(&self, access: &TripAccess) -> HouseholdResult<()> {
@@ -71,7 +79,9 @@ impl Coordinate {
     pub async fn trip_invite_preview(&self, token: &str) -> HouseholdResult<InvitePreview> {
         let invite = self.invite_for(token).await?;
         let connection = self.database.lock().await;
-        let stored = load_trip(&connection, &invite.trip_id).await?.ok_or_else(link_not_working)?;
+        let stored = load_trip(&connection, &invite.trip_id)
+            .await?
+            .ok_or_else(link_not_working)?;
         let people = people_on(&connection, &stored).await?;
         Ok(InvitePreview {
             trip_name: stored.trip.name,
@@ -83,7 +93,14 @@ impl Coordinate {
             first_names: people
                 .into_iter()
                 .filter(|person| !person.has_left)
-                .map(|person| person.name.split_whitespace().next().unwrap_or_default().to_string())
+                .map(|person| {
+                    person
+                        .name
+                        .split_whitespace()
+                        .next()
+                        .unwrap_or_default()
+                        .to_string()
+                })
                 .collect(),
         })
     }
@@ -91,22 +108,39 @@ impl Coordinate {
     async fn allow_another_join(&self, network: &str) -> HouseholdResult<()> {
         let connection = self.database.lock().await;
         let now = self.clock.now();
-        let window = attempts_since(&connection, JOINING, network, now - chrono::Duration::hours(1)).await?;
+        let window = attempts_since(
+            &connection,
+            JOINING,
+            network,
+            now - chrono::Duration::hours(1),
+        )
+        .await?;
         if window.count >= MOST_JOINS_PER_NETWORK_AN_HOUR {
-            return Err(HouseholdError::TooMany("Too many trip joins from here. Try again in an hour.".into()));
+            return Err(HouseholdError::TooMany(
+                "Too many trip joins from here. Try again in an hour.".into(),
+            ));
         }
         record_attempt(&connection, JOINING, network, now).await
     }
 
-    pub async fn join_trip(&self, token: &str, name: &str, network: &str) -> HouseholdResult<(String, JoinedTrip)> {
+    pub async fn join_trip(
+        &self,
+        token: &str,
+        name: &str,
+        network: &str,
+    ) -> HouseholdResult<(String, JoinedTrip)> {
         let name = short_text(name)?;
         let invite = self.invite_for(token).await?;
         self.allow_another_join(network).await?;
         let connection = self.database.lock().await;
-        let stored = load_trip(&connection, &invite.trip_id).await?.ok_or_else(link_not_working)?;
+        let stored = load_trip(&connection, &invite.trip_id)
+            .await?
+            .ok_or_else(link_not_working)?;
         let guest_count = guests_on(&connection, &stored.trip.id).await?.len();
         if guest_count >= MOST_GUESTS_ON_A_TRIP {
-            return Err(HouseholdError::Conflict("This trip is full: it can have up to 20 guests.".into()));
+            return Err(HouseholdError::Conflict(
+                "This trip is full: it can have up to 20 guests.".into(),
+            ));
         }
         let (guest_id, key) = (new_id(), random_token());
         insert_guest(
@@ -121,17 +155,32 @@ impl Coordinate {
             },
         )
         .await?;
-        let joined = JoinedTrip { trip_id: stored.trip.id, guest_id, agent_path: guest_agent_path(&key) };
+        let joined = JoinedTrip {
+            trip_id: stored.trip.id,
+            guest_id,
+            agent_path: guest_agent_path(&key),
+        };
         Ok((key, joined))
     }
 
-    pub async fn take_guest_off_trip(&self, access: &TripAccess, guest_id: &str) -> HouseholdResult<()> {
+    pub async fn take_guest_off_trip(
+        &self,
+        access: &TripAccess,
+        guest_id: &str,
+    ) -> HouseholdResult<()> {
         let is_leaving_themselves = access.author.person_id == guest_id;
         if !is_leaving_themselves {
             access.only_for_the_household()?;
         }
         let now = stored_time(self.clock.now());
-        if !guest_leaves(&*self.database.lock().await, &access.trip_id, guest_id, &now).await? {
+        if !guest_leaves(
+            &*self.database.lock().await,
+            &access.trip_id,
+            guest_id,
+            &now,
+        )
+        .await?
+        {
             return Err(HouseholdError::NotFound("That guest".into()));
         }
         Ok(())
@@ -139,10 +188,17 @@ impl Coordinate {
 
     pub async fn new_guest_key(&self, access: &TripAccess) -> HouseholdResult<(String, String)> {
         if !access.is_guest() {
-            return Err(HouseholdError::Forbidden("Only guests have a trip address.".into()));
+            return Err(HouseholdError::Forbidden(
+                "Only guests have a trip address.".into(),
+            ));
         }
         let key = random_token();
-        replace_guest_key(&*self.database.lock().await, &access.author.person_id, &fingerprint(&key)).await?;
+        replace_guest_key(
+            &*self.database.lock().await,
+            &access.author.person_id,
+            &fingerprint(&key),
+        )
+        .await?;
         Ok((guest_agent_path(&key), key))
     }
 }

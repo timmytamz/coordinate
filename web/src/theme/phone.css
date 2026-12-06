@@ -1,4 +1,5 @@
 @media (max-width: 720px) {
+  .shared-feedback-list { grid-template-columns: minmax(0, 1fr); }
   .only-wide { display: none !important; }
   .shell { display: block; }
   .page { padding: 24px 20px calc(180px + env(safe-area-inset-bottom)); position: relative; }

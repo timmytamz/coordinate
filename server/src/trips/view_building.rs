@@ -60,7 +60,13 @@ fn plans_on(trip: &Trip, day: NaiveDate) -> Vec<TripPlan> {
         .filter(|plan| plan.day == day)
         .cloned()
         .collect();
-    plans.sort_by(|first, second| first.time.is_none().cmp(&second.time.is_none()).then(first.time.cmp(&second.time)));
+    plans.sort_by(|first, second| {
+        first
+            .time
+            .is_none()
+            .cmp(&second.time.is_none())
+            .then(first.time.cmp(&second.time))
+    });
     plans
 }
 
@@ -83,7 +89,11 @@ fn cost_view(cost: &TripCost) -> CostView {
 }
 
 fn money_moved(trip: &Trip) -> (Vec<(String, i64)>, Vec<(String, i64)>) {
-    let mut paid: Vec<(String, i64)> = trip.costs.iter().map(|cost| (cost.paid_by.clone(), cost.cents)).collect();
+    let mut paid: Vec<(String, i64)> = trip
+        .costs
+        .iter()
+        .map(|cost| (cost.paid_by.clone(), cost.cents))
+        .collect();
     let mut owed: Vec<(String, i64)> = trip
         .costs
         .iter()

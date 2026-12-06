@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use super::tool_calls::{ToolOutcome, as_text, parse};
 use super::tool_catalogue::tool;
 use crate::agents::model::AgentRename;
-use crate::feedback::model::FeedbackDraft;
+use crate::feedback::model::{FeedbackDraft, SharingRequest};
 use crate::household::Household;
 use crate::members::model::Actor;
 use crate::platform::errors::HouseholdResult;
@@ -13,6 +13,16 @@ use crate::platform::errors::HouseholdResult;
 struct FeedbackArguments {
     feedback_id: String,
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SharingArguments {
+    feedback_id: String,
+    #[serde(default)]
+    reply_email: Option<String>,
+}
+
+const SHARING_RULE: &str = "Only when the person asked for this piece to go to the Coordinate team. It sends just the kind, the words, the app version and a reply email they typed, never their name or account email.";
 
 pub fn catalogue() -> Vec<Value> {
     vec![
@@ -39,12 +49,25 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "send_feedback",
-            "Send feedback about Coordinate for the person you act for. It stays in this home and only they can see it. Leave out passwords, keys and other people's private details.",
+            "Send feedback about Coordinate for the person you act for. It's saved in this home and only they can see it here. Leave out passwords, keys and other people's private details.",
             json!({
                 "kind": { "type": "string", "enum": ["idea", "broken", "praise"] },
-                "message": { "type": "string", "maxLength": 2000 }
+                "message": { "type": "string", "maxLength": 2000 },
+                "share_with_team": { "type": "boolean", "description": format!("Also send it to the Coordinate team. {SHARING_RULE}") },
+                "reply_email": { "type": "string", "description": "Optional, only with share_with_team, only an email the person gave for a reply" }
             }),
             &["kind", "message"],
+        ),
+        tool(
+            "share_feedback_with_team",
+            &format!(
+                "Send one piece of the person's earlier feedback to the Coordinate team, or try again if the team couldn't be reached. {SHARING_RULE}"
+            ),
+            json!({
+                "feedback_id": { "type": "string" },
+                "reply_email": { "type": "string", "description": "Optional, only an email the person gave for a reply" }
+            }),
+            &["feedback_id"],
         ),
         tool(
             "list_my_feedback",
@@ -60,7 +83,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "delete_feedback",
-            "Delete one piece of the person's own feedback, for good.",
+            "Delete one piece of the person's own feedback, for good. If it was sent to the Coordinate team, their copy is deleted too.",
             json!({ "feedback_id": { "type": "string" } }),
             &["feedback_id"],
         ),
@@ -82,11 +105,21 @@ pub async fn call(
                 .await?;
             "Renamed.".to_string()
         }
-        "send_feedback" => {
-            household
+        "send_feedback" => as_text(
+            &household
                 .send_feedback(actor, parse::<FeedbackDraft>(arguments)?)
-                .await?;
-            "Saved. Only the person you act for can see it.".to_string()
+                .await?,
+        ),
+        "share_feedback_with_team" => {
+            let sharing = parse::<SharingArguments>(arguments)?;
+            let request = SharingRequest {
+                reply_email: sharing.reply_email,
+            };
+            as_text(
+                &household
+                    .share_my_feedback(actor, &sharing.feedback_id, request)
+                    .await?,
+            )
         }
         "list_my_feedback" => as_text(&household.my_feedback(actor).await?),
         "read_privacy_and_security" => as_text(&household.privacy_for_agents(actor).await?),

@@ -31,7 +31,10 @@ impl TripAccess {
     }
 }
 
-pub async fn people_on(connection: &Connection, stored: &StoredTrip) -> HouseholdResult<Vec<TripPerson>> {
+pub async fn people_on(
+    connection: &Connection,
+    stored: &StoredTrip,
+) -> HouseholdResult<Vec<TripPerson>> {
     let members = members_of(connection, &stored.household_id).await?;
     let guests = guests_on(connection, &stored.trip.id).await?;
     let household = members.into_iter().map(|member| TripPerson {

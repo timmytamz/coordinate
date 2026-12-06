@@ -1,12 +1,12 @@
 use axum::extract::{DefaultBodyLimit, Path};
 use axum::http::StatusCode;
-use axum::routing::{delete, get};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 
 use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
 use crate::coordinate::Coordinate;
-use crate::feedback::model::{FeedbackDraft, SentFeedback};
+use crate::feedback::model::{FeedbackDraft, SentFeedback, SharingRequest};
 use crate::members::access::HouseholdAccess;
 
 const LARGEST_FEEDBACK_REQUEST_BYTES: usize = 16 * 1024;
@@ -15,6 +15,7 @@ pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/api/feedback", get(my_feedback).post(send_feedback))
         .route("/api/feedback/{feedback_id}", delete(delete_feedback))
+        .route("/api/feedback/{feedback_id}/share", post(share_feedback))
         .layer(DefaultBodyLimit::max(LARGEST_FEEDBACK_REQUEST_BYTES))
 }
 
@@ -27,9 +28,21 @@ async fn my_feedback(
 async fn send_feedback(
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Json(draft): Json<FeedbackDraft>,
-) -> Result<StatusCode, ApiError> {
-    household.send_feedback(&actor, draft).await?;
-    Ok(StatusCode::CREATED)
+) -> Result<(StatusCode, Json<SentFeedback>), ApiError> {
+    let sent = household.send_feedback(&actor, draft).await?;
+    Ok((StatusCode::CREATED, Json(sent)))
+}
+
+async fn share_feedback(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Path(feedback_id): Path<String>,
+    Json(request): Json<SharingRequest>,
+) -> ApiResult<SentFeedback> {
+    Ok(Json(
+        household
+            .share_my_feedback(&actor, &feedback_id, request)
+            .await?,
+    ))
 }
 
 async fn delete_feedback(

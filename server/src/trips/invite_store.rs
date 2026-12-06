@@ -22,7 +22,10 @@ pub struct NewInviteRow<'row> {
     pub invited_by: &'row str,
 }
 
-pub async fn replace_invite(connection: &Connection, invite: NewInviteRow<'_>) -> HouseholdResult<()> {
+pub async fn replace_invite(
+    connection: &Connection,
+    invite: NewInviteRow<'_>,
+) -> HouseholdResult<()> {
     forget_invite(connection, invite.trip_id).await?;
     connection
         .execute(
@@ -33,7 +36,10 @@ pub async fn replace_invite(connection: &Connection, invite: NewInviteRow<'_>) -
     Ok(())
 }
 
-pub async fn invite_with_token(connection: &Connection, token_hash: &str) -> HouseholdResult<Option<InviteRow>> {
+pub async fn invite_with_token(
+    connection: &Connection,
+    token_hash: &str,
+) -> HouseholdResult<Option<InviteRow>> {
     fetch_optional(
         connection,
         "SELECT trip_id, invited_by FROM trip_invites WHERE token_hash = ?1",
@@ -45,7 +51,10 @@ pub async fn invite_with_token(connection: &Connection, token_hash: &str) -> Hou
 
 pub async fn forget_invite(connection: &Connection, trip_id: &str) -> HouseholdResult<()> {
     connection
-        .execute("DELETE FROM trip_invites WHERE trip_id = ?1", params![trip_id])
+        .execute(
+            "DELETE FROM trip_invites WHERE trip_id = ?1",
+            params![trip_id],
+        )
         .await?;
     Ok(())
 }

@@ -17,7 +17,10 @@ use crate::platform::ids::new_id;
 const HOME_CURRENCY: &str = "AUD";
 
 fn currency_code(typed: Option<String>) -> HouseholdResult<String> {
-    let code = typed.unwrap_or_else(|| HOME_CURRENCY.to_string()).trim().to_uppercase();
+    let code = typed
+        .unwrap_or_else(|| HOME_CURRENCY.to_string())
+        .trim()
+        .to_uppercase();
     if code.len() != 3 || !code.chars().all(|letter| letter.is_ascii_uppercase()) {
         return invalid("Give the currency as a 3-letter code, like AUD.");
     }
@@ -42,7 +45,11 @@ impl Coordinate {
         Ok(summaries)
     }
 
-    pub async fn start_trip(&self, access: &HouseholdAccess, new_trip: NewTrip) -> HouseholdResult<TripView> {
+    pub async fn start_trip(
+        &self,
+        access: &HouseholdAccess,
+        new_trip: NewTrip,
+    ) -> HouseholdResult<TripView> {
         let trip = Trip {
             id: new_id(),
             name: short_text(&new_trip.name)?,
@@ -65,21 +72,33 @@ impl Coordinate {
         self.trip_view(&trip_access).await
     }
 
-    async fn stored_trip(&self, connection: &Connection, access: &TripAccess) -> HouseholdResult<StoredTrip> {
+    async fn stored_trip(
+        &self,
+        connection: &Connection,
+        access: &TripAccess,
+    ) -> HouseholdResult<StoredTrip> {
         load_trip(connection, &access.trip_id)
             .await?
             .filter(|stored| stored.household_id == access.household_id)
             .ok_or_else(|| HouseholdError::NotFound("That trip".into()))
     }
 
-    async fn view_of(&self, connection: &Connection, stored: &StoredTrip, access: &TripAccess) -> HouseholdResult<TripView> {
+    async fn view_of(
+        &self,
+        connection: &Connection,
+        stored: &StoredTrip,
+        access: &TripAccess,
+    ) -> HouseholdResult<TripView> {
         let invite = match access.is_guest() {
             true => None,
             false => Some(self.invite_view(&stored.trip)),
         };
         let context = ViewContext {
             people: people_on(connection, stored).await?,
-            viewer: Viewer { person_id: access.author.person_id.clone(), is_guest: access.is_guest() },
+            viewer: Viewer {
+                person_id: access.author.person_id.clone(),
+                is_guest: access.is_guest(),
+            },
             today: self.clock.now().date(),
             invite,
             agent_path: access.guest_key.as_deref().map(guest_agent_path),
@@ -110,14 +129,21 @@ impl Coordinate {
     ) -> HouseholdResult<(Outcome, TripView)> {
         let connection = self.database.lock().await;
         let mut stored = self.stored_trip(&connection, access).await?;
-        let editor = Editor { author: access.author.clone(), people: people_on(&connection, &stored).await? };
+        let editor = Editor {
+            author: access.author.clone(),
+            people: people_on(&connection, &stored).await?,
+        };
         let outcome = change(&editor, &mut stored.trip)?;
         save_trip(&connection, &stored.household_id, &stored.trip).await?;
         let view = self.view_of(&connection, &stored, access).await?;
         Ok((outcome, view))
     }
 
-    pub async fn change_trip(&self, access: &TripAccess, changes: TripChanges) -> HouseholdResult<TripView> {
+    pub async fn change_trip(
+        &self,
+        access: &TripAccess,
+        changes: TripChanges,
+    ) -> HouseholdResult<TripView> {
         access.only_for_the_household()?;
         let (_, view) = self
             .edit_trip(access, |_, trip| {

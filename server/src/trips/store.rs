@@ -17,7 +17,11 @@ fn trip_from_row(row: &Row) -> HouseholdResult<Trip> {
     Ok(serde_json::from_str(&body)?)
 }
 
-pub async fn save_trip(connection: &Connection, household_id: &str, trip: &Trip) -> HouseholdResult<()> {
+pub async fn save_trip(
+    connection: &Connection,
+    household_id: &str,
+    trip: &Trip,
+) -> HouseholdResult<()> {
     connection
         .execute(
             "INSERT INTO trips (id, household_id, body) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET body = excluded.body WHERE trips.household_id = excluded.household_id",
@@ -27,7 +31,10 @@ pub async fn save_trip(connection: &Connection, household_id: &str, trip: &Trip)
     Ok(())
 }
 
-pub async fn load_trip(connection: &Connection, trip_id: &str) -> HouseholdResult<Option<StoredTrip>> {
+pub async fn load_trip(
+    connection: &Connection,
+    trip_id: &str,
+) -> HouseholdResult<Option<StoredTrip>> {
     fetch_optional(
         connection,
         "SELECT household_id, body FROM trips WHERE id = ?1",
@@ -48,9 +55,16 @@ pub async fn trips_of(connection: &Connection, household_id: &str) -> HouseholdR
 }
 
 pub async fn forget_trip(connection: &Connection, trip_id: &str) -> HouseholdResult<()> {
-    for table_and_column in ["trips WHERE id", "trip_guests WHERE trip_id", "trip_invites WHERE trip_id"] {
+    for table_and_column in [
+        "trips WHERE id",
+        "trip_guests WHERE trip_id",
+        "trip_invites WHERE trip_id",
+    ] {
         connection
-            .execute(&format!("DELETE FROM {table_and_column} = ?1"), params![trip_id])
+            .execute(
+                &format!("DELETE FROM {table_and_column} = ?1"),
+                params![trip_id],
+            )
             .await?;
     }
     Ok(())
@@ -72,14 +86,19 @@ const GUEST_COLUMNS: &str = "id, trip_id, name, colour, left_at";
 pub async fn guests_on(connection: &Connection, trip_id: &str) -> HouseholdResult<Vec<Guest>> {
     fetch_all(
         connection,
-        &format!("SELECT {GUEST_COLUMNS} FROM trip_guests WHERE trip_id = ?1 ORDER BY joined_at, rowid"),
+        &format!(
+            "SELECT {GUEST_COLUMNS} FROM trip_guests WHERE trip_id = ?1 ORDER BY joined_at, rowid"
+        ),
         params![trip_id],
         guest_from_row,
     )
     .await
 }
 
-pub async fn guest_with_key(connection: &Connection, key_hash: &str) -> HouseholdResult<Option<Guest>> {
+pub async fn guest_with_key(
+    connection: &Connection,
+    key_hash: &str,
+) -> HouseholdResult<Option<Guest>> {
     fetch_optional(
         connection,
         &format!("SELECT {GUEST_COLUMNS} FROM trip_guests WHERE key_hash = ?1 AND left_at IS NULL"),
@@ -116,7 +135,12 @@ pub async fn insert_guest(connection: &Connection, guest: NewGuestRow<'_>) -> Ho
     Ok(())
 }
 
-pub async fn guest_leaves(connection: &Connection, trip_id: &str, guest_id: &str, now: &str) -> HouseholdResult<bool> {
+pub async fn guest_leaves(
+    connection: &Connection,
+    trip_id: &str,
+    guest_id: &str,
+    now: &str,
+) -> HouseholdResult<bool> {
     let changed = connection
         .execute(
             "UPDATE trip_guests SET left_at = ?3, key_hash = 'left:' || id WHERE id = ?1 AND trip_id = ?2 AND left_at IS NULL",
@@ -126,7 +150,11 @@ pub async fn guest_leaves(connection: &Connection, trip_id: &str, guest_id: &str
     Ok(changed > 0)
 }
 
-pub async fn replace_guest_key(connection: &Connection, guest_id: &str, key_hash: &str) -> HouseholdResult<()> {
+pub async fn replace_guest_key(
+    connection: &Connection,
+    guest_id: &str,
+    key_hash: &str,
+) -> HouseholdResult<()> {
     connection
         .execute(
             "UPDATE trip_guests SET key_hash = ?2 WHERE id = ?1 AND left_at IS NULL",

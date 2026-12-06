@@ -71,14 +71,21 @@ mod tests {
     }
 
     fn transfer(from: &str, to: &str, cents: i64) -> Transfer {
-        Transfer { from: from.into(), to: to.into(), cents }
+        Transfer {
+            from: from.into(),
+            to: to.into(),
+            cents,
+        }
     }
 
     #[test]
     fn a_cost_split_four_ways_gives_everyone_the_same_share() {
         let shares = split_evenly(24_000, &people(&["alex", "priya", "sam", "tim"]));
 
-        assert_eq!(shares.iter().map(|(_, cents)| *cents).collect::<Vec<_>>(), vec![6_000; 4]);
+        assert_eq!(
+            shares.iter().map(|(_, cents)| *cents).collect::<Vec<_>>(),
+            vec![6_000; 4]
+        );
     }
 
     #[test]
@@ -87,7 +94,11 @@ mod tests {
 
         assert_eq!(
             shares,
-            vec![("alex".into(), 3_334), ("sam".into(), 3_333), ("tim".into(), 3_333)]
+            vec![
+                ("alex".into(), 3_334),
+                ("sam".into(), 3_333),
+                ("tim".into(), 3_333)
+            ]
         );
     }
 
@@ -113,7 +124,11 @@ mod tests {
 
     #[test]
     fn whoever_paid_more_than_their_share_is_owed_the_difference() {
-        let paid = vec![("tim".to_string(), 120_000), ("sam".to_string(), 24_000), ("priya".to_string(), 18_000)];
+        let paid = vec![
+            ("tim".to_string(), 120_000),
+            ("sam".to_string(), 24_000),
+            ("priya".to_string(), 18_000),
+        ];
         let owed = vec![
             ("tim".to_string(), 40_500),
             ("sam".to_string(), 40_500),
@@ -163,7 +178,10 @@ mod tests {
 
         assert_eq!(
             settle_up(&balances),
-            vec![transfer("alex", "sam", 6_000), transfer("alex", "tim", 3_000)]
+            vec![
+                transfer("alex", "sam", 6_000),
+                transfer("alex", "tim", 3_000)
+            ]
         );
     }
 

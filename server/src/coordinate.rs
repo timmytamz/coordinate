@@ -5,6 +5,7 @@ use libsql::params;
 
 use crate::add_ons::AddOn;
 use crate::add_ons::installed::AddOns;
+use crate::feedback::team_delivery::{TeamDelivery, TeamFeedbackTransport};
 use crate::household::Household;
 use crate::households::model::Hosting;
 use crate::members::model::TunnelStatus;
@@ -16,6 +17,7 @@ use crate::platform::errors::HouseholdResult;
 use crate::platform::passwords::PasswordGuard;
 use crate::platform::rows::fetch_optional;
 use crate::platform::secrets::{ServerSecret, random_token};
+use crate::team_feedback::admins::TeamInboxAdmins;
 
 const SECRET_SETTING: &str = "server_secret";
 const SECRET_FROM_ENVIRONMENT: &str = "COORDINATE_SECRET";
@@ -29,6 +31,8 @@ pub struct Coordinate {
     pub(crate) passwords: PasswordGuard,
     pub(crate) push: Push,
     pub(crate) add_ons: AddOns,
+    pub(crate) team_delivery: TeamDelivery,
+    pub(crate) team_inbox_admins: TeamInboxAdmins,
     tunnel: Arc<Mutex<TunnelStatus>>,
     pub(crate) event_log_tidied: Arc<Mutex<Option<NaiveDateTime>>>,
 }
@@ -54,6 +58,8 @@ impl Coordinate {
             secret,
             push,
             add_ons: AddOns::default(),
+            team_delivery: TeamDelivery::default(),
+            team_inbox_admins: TeamInboxAdmins::from_environment(),
             passwords: PasswordGuard::default(),
             tunnel: Arc::default(),
             event_log_tidied: Arc::default(),
@@ -64,6 +70,24 @@ impl Coordinate {
 
     pub fn with_add_on(mut self, add_on: Arc<dyn AddOn>) -> Coordinate {
         self.add_ons = self.add_ons.with(add_on);
+        self
+    }
+
+    pub fn with_team_feedback_transport(
+        mut self,
+        transport: Arc<dyn TeamFeedbackTransport>,
+    ) -> Coordinate {
+        self.team_delivery.transport = transport;
+        self
+    }
+
+    pub fn with_team_feedback_address(mut self, address: &str) -> Coordinate {
+        self.team_delivery.address = address.to_string();
+        self
+    }
+
+    pub fn with_team_inbox_admins(mut self, admins: &str) -> Coordinate {
+        self.team_inbox_admins = TeamInboxAdmins::from_list(admins);
         self
     }
 
@@ -99,6 +123,7 @@ impl Coordinate {
             secret: self.secret.clone(),
             id: household_id.to_string(),
             push: self.push.clone(),
+            team_delivery: self.team_delivery.clone(),
         }
     }
 

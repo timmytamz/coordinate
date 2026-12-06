@@ -12,6 +12,7 @@ mod meal_prep;
 mod oauth;
 mod people;
 mod push;
+mod team_feedback;
 mod trips;
 mod two_step;
 mod visit;
@@ -38,9 +39,11 @@ pub use people::*;
 #[allow(unused_imports)]
 pub use push::*;
 #[allow(unused_imports)]
-pub use two_step::*;
+pub use team_feedback::*;
 #[allow(unused_imports)]
 pub use trips::*;
+#[allow(unused_imports)]
+pub use two_step::*;
 pub use visit::*;
 
 use std::net::SocketAddr;
