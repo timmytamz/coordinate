@@ -26,13 +26,8 @@ function ItemRow({ item, addedBy, today, onChangeAmount, onOpen }: { item: ItemV
 export function ItemRows({ placeName, items, members, today, onChangeAmount, onOpen }: ItemRowsProps) {
   const nameOf = (memberId: string) => members.find((member: Member) => member.id === memberId)?.name ?? "";
   return (
-<<<<<<< HEAD
     <ul aria-label={placeName} className="item-rows only-narrow">
-      {items.map((item) => <ItemRow key={item.id} item={item} addedBy={nameOf(item.added_by)} today={today} onChangeAmount={onChangeAmount} />)}
-=======
-    <ul aria-label={placeName} className="item-rows only-phone">
       {items.map((item) => <ItemRow key={item.id} item={item} addedBy={nameOf(item.added_by)} today={today} onChangeAmount={onChangeAmount} onOpen={onOpen} />)}
->>>>>>> origin/main
     </ul>
   );
 }
