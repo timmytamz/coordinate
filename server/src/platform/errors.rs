@@ -1,5 +1,11 @@
 use thiserror::Error;
 
+pub const LINK_YOUR_AI: &str = "link_your_ai";
+pub const AI_OUT_OF_CREDIT: &str = "ai_out_of_credit";
+pub const AI_DID_NOT_ANSWER: &str = "ai_did_not_answer";
+pub const AI_LINK_BROKEN: &str = "ai_link_broken";
+pub const AI_HAS_NO_VOICE: &str = "ai_has_no_voice";
+
 #[derive(Debug, Error)]
 pub enum HouseholdError {
     #[error("{0}")]
@@ -29,6 +35,8 @@ pub enum HouseholdError {
     Unavailable(String),
     #[error("{message}")]
     Unusable { code: &'static str, message: String },
+    #[error("{message}")]
+    AiTrouble { code: &'static str, message: String },
     #[error("storage problem: {0}")]
     Storage(#[from] libsql::Error),
     #[error("stored data problem: {0}")]

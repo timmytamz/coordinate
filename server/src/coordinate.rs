@@ -17,6 +17,7 @@ use crate::platform::errors::HouseholdResult;
 use crate::platform::passwords::PasswordGuard;
 use crate::platform::rows::fetch_optional;
 use crate::platform::secrets::{ServerSecret, random_token};
+use crate::talk::transport::{AiTransport, WebAiTransport};
 use crate::team_feedback::admins::TeamInboxAdmins;
 
 const SECRET_SETTING: &str = "server_secret";
@@ -28,6 +29,7 @@ pub struct Coordinate {
     pub(crate) database: Database,
     pub(crate) clock: Arc<dyn Clock>,
     pub(crate) secret: ServerSecret,
+    pub(crate) ai: Arc<dyn AiTransport>,
     pub(crate) passwords: PasswordGuard,
     pub(crate) push: Push,
     pub(crate) add_ons: AddOns,
@@ -53,6 +55,7 @@ impl Coordinate {
             keys: Arc::new(PushKeys::from_secret(&secret)),
         };
         let coordinate = Coordinate {
+            ai: Arc::new(WebAiTransport::default()),
             database,
             clock: Arc::new(clock),
             secret,
@@ -101,6 +104,11 @@ impl Coordinate {
 
     pub fn now(&self) -> NaiveDateTime {
         self.clock.now_utc().naive_utc()
+    }
+
+    pub fn with_ai_transport(mut self, transport: Arc<dyn AiTransport>) -> Coordinate {
+        self.ai = transport;
+        self
     }
 
     pub fn with_push_transport(mut self, transport: Arc<dyn PushTransport>) -> Coordinate {

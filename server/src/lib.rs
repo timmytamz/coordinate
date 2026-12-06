@@ -30,6 +30,7 @@ pub mod reservations;
 pub mod search;
 pub mod security_activity;
 pub mod shopping;
+pub mod talk;
 pub mod team_feedback;
 pub mod today;
 pub mod trips;
