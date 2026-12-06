@@ -18,3 +18,6 @@ pub mod stdio;
 pub mod team_feedback_tools;
 pub mod tool_calls;
 pub mod tool_catalogue;
+pub mod trip_catalogue;
+pub mod trip_guest_route;
+pub mod trip_tool_calls;

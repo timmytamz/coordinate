@@ -8,12 +8,20 @@ import { appSignInRequest } from "../apps/appSignInRequest";
 import { forgetHouseholdChoice } from "../session/householdChoice";
 import { CelebrationProvider } from "../motion/CelebrationProvider";
 import { ToastProvider } from "../ui/Toast";
+import { GuestTripApp, isGuestTripPath } from "../trips/GuestTripApp";
+import { useCurrentPath } from "../navigation/useCurrentPath";
 import { SignedInApp } from "./SignedInApp";
 import { StartingUp } from "./StartingUp";
 
 const NOT_LOADED_YET = undefined;
 
 export function App() {
+  const path = useCurrentPath();
+  if (isGuestTripPath(path)) return <GuestTripApp path={path} />;
+  return <HouseholdApp />;
+}
+
+function HouseholdApp() {
   const [version, setVersion] = useState(0);
   const [overview, setOverview] = useState<AccountOverview | null | undefined>(NOT_LOADED_YET);
   const refresh = () => setVersion((current) => current + 1);

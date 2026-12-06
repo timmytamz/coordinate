@@ -4,6 +4,7 @@ import { useExtensions } from "../extensions/extensionsContext";
 import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
 import { ShoppingPage } from "../shopping/ShoppingPage";
+import { TripsPage } from "../trips/TripsPage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
@@ -34,6 +35,7 @@ const PAGES: Record<string, ComponentType> = {
   "/chores": ChoresPage,
   "/fridge": FridgePage,
   "/shopping": ShoppingPage,
+  "/trips": TripsPage,
   "/people": PeoplePage,
   "/feedback": FeedbackPage,
   "/notifications": NotificationsPage,

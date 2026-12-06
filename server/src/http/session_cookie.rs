@@ -24,7 +24,7 @@ pub fn session_token(parts: &Parts) -> Option<String> {
         .filter(|token| !token.is_empty())
 }
 
-fn secure_flag(coordinate: &Coordinate) -> &'static str {
+pub(crate) fn secure_flag(coordinate: &Coordinate) -> &'static str {
     match coordinate.hosting() {
         Hosting::Cloud => "; Secure",
         Hosting::Home => "",

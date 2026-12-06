@@ -119,7 +119,7 @@ async fn call_account_tool(
             as_text(&json!({ "household": joined.household, "agent_key": agent_key }))
         }
         "replace_my_key" => as_text(&context.household.replace_key(&context.actor).await?),
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => return super::trip_tool_calls::call_for_member(context, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }

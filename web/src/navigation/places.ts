@@ -1,4 +1,4 @@
-import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, PeopleIcon, SparkIcon } from "../ui/Icons";
+import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, PeopleIcon, SparkIcon, SuitcaseIcon } from "../ui/Icons";
 import type { MainPlace } from "./places.types";
 
 export const MAIN_PLACES: MainPlace[] = [
@@ -6,8 +6,11 @@ export const MAIN_PLACES: MainPlace[] = [
   { path: "/chores", label: "Chores", shortLabel: "Chores", icon: ChoresIcon },
   { path: "/fridge", label: "Inventory", shortLabel: "Inventory", icon: FridgeIcon },
   { path: "/shopping", label: "Shopping", shortLabel: "Shopping", icon: BagIcon },
+  { path: "/trips", label: "Trips & events", shortLabel: "Trips", icon: SuitcaseIcon, isOnPhoneBar: false },
   { path: "/people", label: "People & agents", shortLabel: "People", icon: PeopleIcon },
 ];
+
+export const PHONE_BAR_PLACES = MAIN_PLACES.filter((place) => place.isOnPhoneBar !== false);
 
 export const FEEDBACK_PLACE: MainPlace = { path: "/feedback", label: "Send feedback", shortLabel: "Feedback", icon: SparkIcon };
 
