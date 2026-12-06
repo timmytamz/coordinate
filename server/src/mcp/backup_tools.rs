@@ -74,7 +74,9 @@ pub async fn call(
                 .await?;
             serde_json::to_string(&summary)?
         }
-        _ => return super::shopping_aisle_tools::call(household, actor, tool_name, arguments).await,
+        _ => {
+            return super::shopping_aisle_tools::call(household, actor, tool_name, arguments).await;
+        }
     };
     Ok(ToolOutcome::Answer(answer))
 }

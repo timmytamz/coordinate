@@ -71,7 +71,10 @@ fn a_blank_name_goes_in_other() {
 
 #[test]
 fn aisles_follow_an_australian_supermarket_walk_fresh_first_cold_last() {
-    let walk: Vec<&str> = Aisle::IN_STORE_ORDER.iter().map(|aisle| aisle.name()).collect();
+    let walk: Vec<&str> = Aisle::IN_STORE_ORDER
+        .iter()
+        .map(|aisle| aisle.name())
+        .collect();
 
     assert_eq!(
         walk,

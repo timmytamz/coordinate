@@ -23,8 +23,8 @@ async fn an_agent_can_plan_the_week_using_whats_in_the_fridge_and_buy_only_the_r
             json!("to_buy"),
             vec![
                 "Ginger".to_string(),
-                "Salmon fillets".to_string(),
-                "Potatoes".to_string()
+                "Potatoes".to_string(),
+                "Salmon fillets".to_string()
             ],
         )
     );
@@ -201,8 +201,8 @@ async fn an_agent_can_send_the_final_list_on_and_mark_where_it_went() {
         ),
         (
             json!([
-                "Salmon fillets, 2 (about $14.00)",
-                "Potatoes, 600 g (about $3.00)"
+                "Potatoes, 600 g (about $3.00)",
+                "Salmon fillets, 2 (about $14.00)"
             ]),
             json!(17.0),
             json!("Woolworths cart")

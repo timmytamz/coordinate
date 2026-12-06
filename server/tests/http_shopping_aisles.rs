@@ -11,8 +11,12 @@ async fn add(home: &TestHome, name: &str) -> Value {
 }
 
 async fn move_to(home: &TestHome, entry: &Value, aisle: &str) -> support::Reply {
-    let path = format!("/api/shopping/{}/aisle", entry["id"].as_str().unwrap_or_default());
-    home.as_alex("PUT", &path, Some(json!({ "aisle": aisle }))).await
+    let path = format!(
+        "/api/shopping/{}/aisle",
+        entry["id"].as_str().unwrap_or_default()
+    );
+    home.as_alex("PUT", &path, Some(json!({ "aisle": aisle })))
+        .await
 }
 
 #[tokio::test]
@@ -21,7 +25,10 @@ async fn the_app_can_read_every_aisle_in_store_order_with_its_name() {
 
     let aisles = home.as_alex("GET", "/api/shopping/aisles", None).await.body;
 
-    assert_eq!(aisles[0], json!({"aisle": "fruit_veg", "name": "Fruit & veg"}));
+    assert_eq!(
+        aisles[0],
+        json!({"aisle": "fruit_veg", "name": "Fruit & veg"})
+    );
     assert_eq!(aisles[14], json!({"aisle": "other", "name": "Other"}));
 }
 

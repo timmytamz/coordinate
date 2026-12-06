@@ -1,5 +1,6 @@
 use super::aisles::Aisle;
 
+#[rustfmt::skip]
 pub const AISLE_WORDS: &[(Aisle, &[&str])] = &[
     (
         Aisle::Frozen,

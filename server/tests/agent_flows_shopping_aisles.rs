@@ -8,7 +8,9 @@ async fn agent(home: &TestHome, tool: &str, arguments: Value) -> ToolAnswer {
 }
 
 async fn add(home: &TestHome, name: &str) -> Value {
-    agent(home, "add_to_shopping_list", json!({ "name": name })).await.json()
+    agent(home, "add_to_shopping_list", json!({ "name": name }))
+        .await
+        .json()
 }
 
 fn names(list: &Value) -> Vec<String> {
@@ -54,7 +56,14 @@ async fn an_agent_can_say_which_aisle_when_adding() {
 #[tokio::test]
 async fn the_list_comes_in_the_order_you_walk_the_shop() {
     let home = TestHome::set_up().await;
-    for name in ["Frozen peas", "Milk", "Bin bags", "Bananas", "Bread", "Apples"] {
+    for name in [
+        "Frozen peas",
+        "Milk",
+        "Bin bags",
+        "Bananas",
+        "Bread",
+        "Apples",
+    ] {
         add(&home, name).await;
     }
 
@@ -62,7 +71,14 @@ async fn the_list_comes_in_the_order_you_walk_the_shop() {
 
     assert_eq!(
         names(&list),
-        ["Bananas", "Apples", "Bread", "Bin bags", "Milk", "Frozen peas"]
+        [
+            "Bananas",
+            "Apples",
+            "Bread",
+            "Bin bags",
+            "Milk",
+            "Frozen peas"
+        ]
     );
 }
 
@@ -79,7 +95,10 @@ async fn an_agent_can_ask_for_the_list_grouped_by_aisle() {
 
     assert_eq!(grouped["aisles"][0]["aisle"], json!("fruit_veg"));
     assert_eq!(grouped["aisles"][0]["name"], json!("Fruit & veg"));
-    assert_eq!(names(&grouped["aisles"][0]["entries"]), ["Bananas", "Apples"]);
+    assert_eq!(
+        names(&grouped["aisles"][0]["entries"]),
+        ["Bananas", "Apples"]
+    );
     assert_eq!(grouped["aisles"][1]["name"], json!("Dairy & eggs"));
     assert_eq!(grouped["aisles"].as_array().map(Vec::len), Some(2));
 }
@@ -137,7 +156,9 @@ async fn the_list_to_send_on_is_in_aisle_order_with_aisle_headings() {
         add(&home, name).await;
     }
 
-    let to_send = agent(&home, "shopping_list_to_send", json!({})).await.json();
+    let to_send = agent(&home, "shopping_list_to_send", json!({}))
+        .await
+        .json();
 
     assert_eq!(to_send["lines"], json!(["Bananas", "Milk"]));
     assert_eq!(
