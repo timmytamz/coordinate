@@ -12,6 +12,7 @@ mod meal_prep;
 mod oauth;
 mod people;
 mod push;
+mod reservations;
 mod talk;
 mod team_feedback;
 mod two_step;
@@ -38,6 +39,7 @@ pub use oauth::*;
 pub use people::*;
 #[allow(unused_imports)]
 pub use push::*;
+pub use reservations::*;
 #[allow(unused_imports)]
 pub use talk::*;
 #[allow(unused_imports)]

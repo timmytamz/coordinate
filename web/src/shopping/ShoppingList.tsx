@@ -16,7 +16,7 @@ export function ShoppingList({ label, emptyText, entries, members, onBought }: S
   return (
     <ul aria-label={label} className="shopping-rows">
       {entries.map((entry) => (
-        <li key={entry.id} className="shopping-row">
+        <li key={entry.id} className="shopping-row" data-found-id={entry.id} data-found-name={entry.name}>
           <div className="shopping-row-text">
             <strong>{entry.name}</strong>
             <span className="muted">Added by {nameOf(entry.added_by)}</span>
