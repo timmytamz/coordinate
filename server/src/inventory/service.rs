@@ -144,7 +144,11 @@ impl Household {
         let line = StockLine::new(&item, held.claims_on(&item.id).to_vec());
         ItemView {
             saved_for: held.saved_for(&item),
-            free: line.free(),
+            free: if line.is_held_without_amount {
+                0.0
+            } else {
+                line.free()
+            },
             is_over_saved: line.saved > item.quantity,
             ..self.view_of(item)
         }

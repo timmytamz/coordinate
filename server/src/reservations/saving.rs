@@ -1,3 +1,6 @@
+use chrono::NaiveDate;
+
+use super::claims::has_lapsed;
 use super::holding::HeldStock;
 use super::model::Reservation;
 use super::requests::SavingDraft;
@@ -99,7 +102,7 @@ impl Household {
             needed_by: draft.needed_by,
             reserved_at: self.clock.now(),
         };
-        let saving = saving_view(&item, &reservation, member.name);
+        let saving = saving_view(&item, &reservation, member.name, self.clock.now().date());
         item.reservations.push(reservation);
         let summary = format!("Saved {} for {}", item.name, saving.purpose);
         self.store_item(actor, &item, summary).await?;
@@ -113,7 +116,12 @@ impl Household {
     }
 }
 
-pub fn saving_view(item: &Item, reservation: &Reservation, by: String) -> SavingView {
+pub fn saving_view(
+    item: &Item,
+    reservation: &Reservation,
+    by: String,
+    today: NaiveDate,
+) -> SavingView {
     SavingView {
         id: reservation.id.clone(),
         item_id: item.id.clone(),
@@ -125,5 +133,6 @@ pub fn saving_view(item: &Item, reservation: &Reservation, by: String) -> Saving
         amount: reservation
             .quantity
             .map(|quantity| describe(quantity, &item.unit)),
+        is_lapsed: has_lapsed(&reservation.needed_by, today),
     }
 }

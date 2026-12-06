@@ -152,3 +152,62 @@ async fn food_a_meal_plan_saved_cannot_be_saved_again_by_a_person() {
 
     assert!(answer.is_error && answer.text.contains("Chicken & spinach stir-fry"));
 }
+
+#[tokio::test]
+async fn a_meal_plan_buys_food_someone_saved_without_an_amount() {
+    let shared = SharedHome::with_alex_and_sam().await;
+    shared.has(lemons(1.0)).await;
+    shared.alex_saves(saving_some("Lemon", "a drink")).await;
+
+    let plan = shared
+        .home
+        .plans_the_week(week_of(
+            50.0,
+            vec![dinner(
+                MONDAY,
+                "Lemon chicken",
+                vec![needed("Lemon", 1.0, "")],
+            )],
+        ))
+        .await;
+
+    assert_eq!(plan["to_buy"][0]["name"], json!("Lemon"));
+}
+
+#[tokio::test]
+async fn a_person_who_already_saved_some_is_asked_before_buying_more() {
+    let shared = SharedHome::with_alex_and_sam().await;
+    shared.has(lemons(1.0)).await;
+    shared.alex_saves(saving("Lemon", 1.0, LEMON_TART)).await;
+
+    let outcome = shared
+        .home
+        .alex_agent_uses(
+            "add_missing_to_shopping",
+            json!({"needs": [{"name": "Lemon", "quantity": 1}]}),
+        )
+        .await
+        .json();
+
+    assert_eq!(
+        (
+            outcome["check_amount"][0]["status"].clone(),
+            shared.home.shopping_names().await.len()
+        ),
+        (json!("saved_by_you"), 0)
+    );
+}
+
+#[tokio::test]
+async fn two_halves_needed_in_one_go_buy_one_lemon() {
+    let shared = SharedHome::with_alex_and_sam().await;
+
+    shared
+        .sam_agent_uses(
+            "add_missing_to_shopping",
+            json!({"needs": [{"name": "Lemon", "quantity": 0.5}, {"name": "lemons", "quantity": 0.5}]}),
+        )
+        .await;
+
+    assert_eq!(shared.home.shopping_names().await, vec!["Lemon"]);
+}

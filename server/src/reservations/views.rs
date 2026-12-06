@@ -31,6 +31,7 @@ pub struct SavingView {
     pub purpose: String,
     pub needed_by: Option<NaiveDate>,
     pub amount: Option<String>,
+    pub is_lapsed: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]

@@ -89,3 +89,13 @@ fn a_dish_from_a_past_day_that_was_never_cooked_stops_holding_food() {
 
     assert_eq!(claims.len(), 1);
 }
+
+#[test]
+fn a_listed_saving_says_when_its_day_has_passed() {
+    let lemon = lemon_saved_until(Some("2026-12-05"));
+
+    assert!(coordinate::reservations::claims::has_lapsed(
+        &lemon.reservations[0].needed_by,
+        day("2026-12-06")
+    ));
+}

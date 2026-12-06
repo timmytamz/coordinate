@@ -84,6 +84,7 @@ pub enum HomeCheck {
     SomeAtHome,
     AmountUnclear,
     AskFirst,
+    SavedByYou,
     Missing,
 }
 

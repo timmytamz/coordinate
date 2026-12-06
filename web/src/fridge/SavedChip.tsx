@@ -9,5 +9,5 @@ export function SavedChip({ item }: { item: ItemView }) {
 }
 
 export function ItemName({ item, onOpen }: { item: ItemView; onOpen: (item: ItemView) => void }) {
-  return <button type="button" className="item-name-button" aria-label={`Who’s using ${item.name}`} onClick={() => onOpen(item)}>{item.name}</button>;
+  return <button type="button" className="item-name-button" title={`See who’s using ${item.name}`} onClick={() => onOpen(item)}>{item.name}</button>;
 }

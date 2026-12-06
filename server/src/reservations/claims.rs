@@ -6,8 +6,12 @@ use super::model::{Claim, ClaimSource};
 use crate::inventory::model::Item;
 use crate::meal_plans::model::MealPlan;
 
+pub fn has_lapsed(needed_by: &Option<NaiveDate>, today: NaiveDate) -> bool {
+    needed_by.is_some_and(|day| day < today)
+}
+
 pub fn active_claims(items: &[Item], plans: &[MealPlan], today: NaiveDate) -> Vec<Claim> {
-    let still_needed = |day: Option<NaiveDate>| day.is_none_or(|day| day >= today);
+    let still_needed = |day: Option<NaiveDate>| !has_lapsed(&day, today);
     let from_people = items.iter().flat_map(|item| {
         item.reservations.iter().map(|reservation| Claim {
             item_id: item.id.clone(),

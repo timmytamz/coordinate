@@ -1,5 +1,6 @@
 use super::amounts::{checked_amount, describe};
 use super::coverage::{Cover, Need, StockLine, cover};
+use super::merging::merged_needs;
 use super::money::checked_price;
 use super::names::is_same_food;
 use super::requests::NeedDraft;
@@ -58,6 +59,17 @@ fn checked_need(need: &NeedDraft, stock: &mut [StockLine], asking: &Asking) -> C
         Cover::PartlyAtHome { short_by, .. } => (HomeCheck::SomeAtHome, Some(Some(short_by))),
         Cover::Missing { short_by } => (HomeCheck::Missing, Some(short_by)),
     };
+    let saved_for = saved_for_same_food(need, asking);
+    let (status, short_by) = match status {
+        HomeCheck::AtHome | HomeCheck::AmountUnclear => (status, short_by),
+        _ if saved_for
+            .iter()
+            .any(|saved| saved.is_yours && saved.saved.reservation_id.is_some()) =>
+        {
+            (HomeCheck::SavedByYou, None)
+        }
+        _ => (status, short_by),
+    };
     Checked {
         report: CheckedNeed {
             name: need.name.trim().to_string(),
@@ -71,7 +83,7 @@ fn checked_need(need: &NeedDraft, stock: &mut [StockLine], asking: &Asking) -> C
                 .list
                 .iter()
                 .any(|entry| is_same_food(&entry.name, &need.name)),
-            saved_for: saved_for_same_food(need, asking),
+            saved_for,
         },
         short_by,
     }
@@ -129,13 +141,14 @@ impl Household {
             already_on_list: Vec::new(),
             check_amount: Vec::new(),
         };
+        let needs = merged_needs(needs);
         for (need, checked) in needs
             .iter()
-            .zip(self.check_each(&actor.member.id, needs).await?)
+            .zip(self.check_each(&actor.member.id, &needs).await?)
         {
             match (checked.report.status, checked.short_by) {
                 (HomeCheck::AtHome, _) => outcome.already_at_home.push(checked.report),
-                (HomeCheck::AmountUnclear | HomeCheck::AskFirst, _) => {
+                (HomeCheck::AmountUnclear | HomeCheck::AskFirst | HomeCheck::SavedByYou, _) => {
                     outcome.check_amount.push(checked.report)
                 }
                 _ if checked.report.on_shopping_list => {

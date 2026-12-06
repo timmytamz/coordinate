@@ -1,6 +1,6 @@
 use chrono::NaiveDate;
 
-use super::amounts::{checked_amount, convert, rounded, unit_kind};
+use super::amounts::{buyable, checked_amount, convert, rounded, unit_kind};
 use super::coverage::{Cover, Need, StockLine, cover};
 use super::model::{BoughtFor, Ingredient, Meal, MealPlan, SavedFromHome};
 use super::money::checked_price;
@@ -128,7 +128,13 @@ pub fn ingredient_from(
         Cover::AtHome { item_id, taken } => {
             ingredient.saved.push(SavedFromHome::new(item_id, taken))
         }
-        Cover::AmountUnclear { item_id } | Cover::AskFirst { item_id } => {
+        Cover::AskFirst { .. } => {
+            let short_by = Shortfall {
+                quantity: need.quantity.map(|quantity| buyable(quantity, &need.unit)),
+            };
+            ingredient.to_buy = Some(planner.entry_for(need, short_by, plan_id));
+        }
+        Cover::AmountUnclear { item_id } => {
             ingredient.is_amount_unclear = true;
             ingredient.saved.push(SavedFromHome::new(item_id, None));
         }

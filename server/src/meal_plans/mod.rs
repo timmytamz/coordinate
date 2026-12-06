@@ -2,6 +2,7 @@ pub mod amounts;
 pub mod checking;
 pub mod cooking;
 pub mod coverage;
+pub mod merging;
 pub mod model;
 pub mod money;
 pub mod names;

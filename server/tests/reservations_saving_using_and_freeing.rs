@@ -205,3 +205,37 @@ async fn an_agent_can_list_every_saving_in_the_home() {
         (json!("Lemon"), json!("Alex"))
     );
 }
+
+#[tokio::test]
+async fn food_saved_without_an_amount_shows_nothing_free() {
+    let shared = SharedHome::with_alex_and_sam().await;
+    shared.has(lemons(1.0)).await;
+    shared.alex_saves(saving_some("Lemon", "a drink")).await;
+
+    assert_eq!(shared.item_named("Lemon").await["free"], json!(0.0));
+}
+
+#[tokio::test]
+async fn using_a_saving_without_an_amount_ends_it_and_leaves_the_count_alone() {
+    let shared = SharedHome::with_alex_and_sam().await;
+    shared.has(lemons(2.0)).await;
+    let saved = shared.alex_saves(saving_some("Lemon", "a drink")).await;
+
+    let answer = shared
+        .home
+        .alex_agent_uses(
+            "use_reservation",
+            json!({"reservation_id": saved.field(&["saving", "id"])}),
+        )
+        .await;
+    let lemon = shared.item_named("Lemon").await;
+
+    assert_eq!(
+        (
+            answer.is_error,
+            lemon["quantity"].clone(),
+            lemon.get("saved_for").cloned()
+        ),
+        (false, json!(2.0), None)
+    );
+}

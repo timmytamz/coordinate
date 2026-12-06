@@ -11,7 +11,7 @@ async function addSixEggs(page: Page): Promise<void> {
 }
 
 async function openEggs(page: Page): Promise<void> {
-  await page.getByRole("button", { name: "Who’s using Eggs" }).first().click();
+  await page.getByRole("button", { name: "Eggs", exact: true }).first().click();
 }
 
 async function saveEggs(page: Page, howMany: string, purpose: string): Promise<void> {

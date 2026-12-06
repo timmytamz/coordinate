@@ -31,6 +31,8 @@ export function useFridge() {
   const markUsed = (item: ItemView, saving: SavedFor) => savingChange(savings.markUsed(saving.reservation_id ?? ""), item, `Used ${item.name} for ${saving.purpose}`);
   const free = (item: ItemView, saving: SavedFor) => savingChange(savings.free(saving.reservation_id ?? ""), item, `${item.name} is free again`);
   const addToShopping = async (item: ItemView) => {
+    const isListed = (fridge.value?.shopping ?? []).some((entry) => entry.bought_at === null && entry.name.toLowerCase() === item.name.toLowerCase());
+    if (isListed) return toast.show({ text: `${item.name} is already on the shopping list` });
     await household.addToShopping({ name: item.name, section: "everyday" });
     fridge.reload();
     toast.show({ text: `${item.name} is on the shopping list` });

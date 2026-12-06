@@ -17,12 +17,18 @@ fn position_in(item: &Item, reservation_id: &str) -> Option<usize> {
 impl Household {
     pub async fn list_reservations(&self) -> HouseholdResult<Vec<SavingView>> {
         let held = self.held_stock().await?;
+        let today = self.clock.now().date();
         Ok(held
             .items
             .iter()
             .flat_map(|item| {
                 item.reservations.iter().map(|reservation| {
-                    saving_view(item, reservation, held.name_of(&reservation.member_id))
+                    saving_view(
+                        item,
+                        reservation,
+                        held.name_of(&reservation.member_id),
+                        today,
+                    )
                 })
             })
             .collect())
@@ -43,13 +49,14 @@ impl Household {
         checked_amount(used.quantity)?;
         let (mut item, index) = self.item_holding(&used.reservation_id).await?;
         let reservation = &mut item.reservations[index];
+        let summary = format!("Used {} for {}", item.name, reservation.purpose);
         let Some(amount_used) = used.quantity.or(reservation.quantity) else {
-            return invalid("Say how much was used");
+            item.reservations.remove(index);
+            return self.store_item(actor, &item, summary).await;
         };
         if amount_used <= 0.0 {
             return invalid("Say how much was used");
         }
-        let summary = format!("Used {} for {}", item.name, reservation.purpose);
         if !keeps_the_rest(reservation, amount_used) {
             item.reservations.remove(index);
         }
