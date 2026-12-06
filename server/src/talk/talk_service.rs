@@ -9,9 +9,8 @@ use super::model::{
     ChangeLine, Chat, ChatLine, ChatSummary, SaidDraft, Speaker, TalkReply, WaitingChange,
 };
 use super::providers::ai_name;
-use super::taps::question_before;
 use super::tool_loop::{TurnPlan, run_turn};
-use super::waiting_store::{save_waiting_change, take_waiting_change};
+use super::waiting_store::{drop_waiting_change, save_waiting_change, waiting_change};
 use crate::activity::model::ActivityEntry;
 use crate::coordinate::Coordinate;
 use crate::mcp::agent_context::AgentContext;
@@ -23,6 +22,7 @@ use crate::platform::errors::{HouseholdError, HouseholdResult};
 const LONGEST_SAID: usize = 4000;
 const LONGEST_TITLE: usize = 55;
 const DAYS_CHATS_ARE_KEPT: i64 = 30;
+const HOURS_A_CHANGE_WAITS: i64 = 24;
 const TALK_NETWORK: &str = "talk";
 
 pub fn chat_title(said: &str) -> String {
@@ -142,12 +142,12 @@ impl Coordinate {
                 .await?,
         );
         let waiting_change = match outcome.waiting_call {
-            Some(call) => Some(WaitingChange {
-                question: question_before(&call).unwrap_or_default(),
+            Some(waiting) => Some(WaitingChange {
+                question: waiting.question,
                 id: save_waiting_change(
                     &*self.database.lock().await,
                     &member_id,
-                    &call,
+                    &waiting.call,
                     &name,
                     now,
                 )
@@ -209,24 +209,29 @@ impl Coordinate {
         is_yes: bool,
     ) -> HouseholdResult<Vec<ChangeLine>> {
         require_the_person(&access.actor)?;
-        let waiting = take_waiting_change(
+        let member_id = &access.actor.member.id;
+        let oldest_kept = self.clock.now() - Duration::hours(HOURS_A_CHANGE_WAITS);
+        let waiting = waiting_change(
             &*self.database.lock().await,
-            &access.actor.member.id,
+            member_id,
             waiting_id,
+            oldest_kept,
         )
         .await?
         .ok_or_else(|| HouseholdError::NotFound("That change".into()))?;
-        if !is_yes {
-            return Ok(Vec::new());
+        if is_yes {
+            let context = self.talk_context(access, &waiting.ai_name);
+            let position = access.household.activity_position().await?;
+            logged_outcome(&context, &waiting.call.name, waiting.call.arguments).await?;
+            drop_waiting_change(&*self.database.lock().await, member_id, waiting_id).await?;
+            return Ok(change_lines(
+                access
+                    .household
+                    .changes_since(&context.actor, position)
+                    .await?,
+            ));
         }
-        let context = self.talk_context(access, &waiting.ai_name);
-        let position = access.household.activity_position().await?;
-        logged_outcome(&context, &waiting.call.name, waiting.call.arguments).await?;
-        Ok(change_lines(
-            access
-                .household
-                .changes_since(&context.actor, position)
-                .await?,
-        ))
+        drop_waiting_change(&*self.database.lock().await, member_id, waiting_id).await?;
+        Ok(Vec::new())
     }
 }

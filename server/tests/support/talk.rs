@@ -215,3 +215,12 @@ impl TalkHome {
         total
     }
 }
+
+pub fn tool_names_offered(body: &Value) -> Vec<String> {
+    body["tools"]
+        .as_array()
+        .expect("tools")
+        .iter()
+        .map(|tool| tool["name"].as_str().unwrap_or_default().to_string())
+        .collect()
+}

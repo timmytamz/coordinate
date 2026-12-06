@@ -43,7 +43,7 @@ fn text_of<'call>(arguments: &'call Value, field: &str) -> &'call str {
     arguments[field].as_str().unwrap_or("it")
 }
 
-pub fn question_before(call: &ToolCall) -> Option<String> {
+pub fn question_before(call: &ToolCall, added_this_turn: usize) -> Option<String> {
     let arguments = &call.arguments;
     match call.name.as_str() {
         "remove_item" => Some(format!(
@@ -58,12 +58,28 @@ pub fn question_before(call: &ToolCall) -> Option<String> {
             text_of(arguments, "person"),
             text_of(arguments, "message")
         )),
-        "add_items" => many_things(arguments),
+        "undo_change" => Some("Undo that change?".into()),
+        "add_items" => many_things(arguments, added_this_turn),
+        "add_item" => (added_this_turn >= MOST_ADDED_WITHOUT_A_TAP)
+            .then(|| format!("Add {} to the inventory too?", text_of(arguments, "name"))),
         _ => None,
     }
 }
 
-fn many_things(arguments: &Value) -> Option<String> {
+pub fn things_added_by(call: &ToolCall) -> usize {
+    match call.name.as_str() {
+        "add_item" => 1,
+        "add_items" => call.arguments["items"]
+            .as_array()
+            .map(Vec::len)
+            .unwrap_or(0),
+        _ => 0,
+    }
+}
+
+fn many_things(arguments: &Value, added_this_turn: usize) -> Option<String> {
     let count = arguments["items"].as_array().map(Vec::len).unwrap_or(0);
-    (count > MOST_ADDED_WITHOUT_A_TAP).then(|| format!("Add {count} things to the inventory?"))
+    let more = if added_this_turn > 0 { " more" } else { "" };
+    (added_this_turn + count > MOST_ADDED_WITHOUT_A_TAP)
+        .then(|| format!("Add {count}{more} things to the inventory?"))
 }

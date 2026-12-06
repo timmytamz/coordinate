@@ -142,11 +142,33 @@ pub struct AiTurn {
 #[derive(Debug, Clone)]
 pub struct TurnOutcome {
     pub text: String,
-    pub waiting_call: Option<ToolCall>,
+    pub waiting_call: Option<WaitingCall>,
+}
+
+#[derive(Debug, Clone)]
+pub struct WaitingCall {
+    pub call: ToolCall,
+    pub question: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Wire {
     AnthropicMessages,
     ChatCompletions,
+}
+
+#[derive(Debug, Default)]
+pub struct TurnTally {
+    pub things_added: usize,
+    pub has_acted: bool,
+    pub waiting_call: Option<WaitingCall>,
+}
+
+impl TurnTally {
+    pub fn outcome(self, text: &str) -> TurnOutcome {
+        TurnOutcome {
+            text: text.to_string(),
+            waiting_call: self.waiting_call,
+        }
+    }
 }

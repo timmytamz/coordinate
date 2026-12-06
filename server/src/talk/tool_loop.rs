@@ -1,9 +1,9 @@
 use serde_json::Value;
 
 use super::conversation::ask_ai;
-use super::model::{AiConnection, ToolCall, ToolResult, TurnOutcome};
+use super::model::{AiConnection, ToolCall, ToolResult, TurnOutcome, TurnTally, WaitingCall};
 use super::providers::wire_for;
-use super::taps::{is_offered_in_talk, question_before};
+use super::taps::{is_offered_in_talk, question_before, things_added_by};
 use super::transport::AiTransport;
 use super::wire::{person_message, read_reply, request_body, tool_results_messages};
 use crate::mcp::agent_context::AgentContext;
@@ -17,6 +17,8 @@ const WAITING_FOR_A_TAP: &str = "Not done yet: this waits for the person to tap 
 const ALREADY_WAITING: &str = "Not done: another change is already waiting for the person's tap. Ask about one thing at a time.";
 const NOT_OFFERED_HERE: &str = "That tool isn't available when talking inside Coordinate.";
 const NOTHING_SAID: &str = "Done.";
+const STOPPED_PARTWAY: &str =
+    "Your AI stopped answering partway. What it already did is listed with Undo.";
 
 pub struct TurnPlan<'turn> {
     pub transport: &'turn dyn AiTransport,
@@ -38,7 +40,7 @@ pub async fn run_turn(plan: TurnPlan<'_>) -> HouseholdResult<TurnOutcome> {
     let wire = wire_for(plan.connection.provider);
     let tools = talk_tools(plan.context).await?;
     let mut messages = vec![person_message(&plan.opening)];
-    let mut waiting_call: Option<ToolCall> = None;
+    let mut tally = TurnTally::default();
     for _round in 0..MOST_ROUNDS {
         let body = request_body(
             wire,
@@ -47,27 +49,31 @@ pub async fn run_turn(plan: TurnPlan<'_>) -> HouseholdResult<TurnOutcome> {
             &tools,
             &messages,
         );
-        let answer = ask_ai(plan.transport, plan.connection, &body).await?;
-        let turn = read_reply(wire, &answer).ok_or_else(unreadable_reply)?;
+        let turn = match ask_ai(plan.transport, plan.connection, &body).await {
+            Ok(answer) => read_reply(wire, &answer).ok_or_else(unreadable_reply),
+            Err(problem) => Err(problem),
+        };
+        let turn = match turn {
+            Ok(turn) => turn,
+            Err(_) if tally.has_acted => return Ok(tally.outcome(STOPPED_PARTWAY)),
+            Err(problem) => return Err(problem),
+        };
         messages.push(turn.said_as_sent.clone());
         if turn.tool_calls.is_empty() {
             let text = if turn.text.trim().is_empty() {
-                NOTHING_SAID.to_string()
+                NOTHING_SAID
             } else {
-                turn.text
+                turn.text.as_str()
             };
-            return Ok(TurnOutcome { text, waiting_call });
+            return Ok(tally.outcome(text));
         }
         let mut results = Vec::new();
         for call in turn.tool_calls {
-            results.push(result_for(plan.context, call, &mut waiting_call).await);
+            results.push(result_for(plan.context, call, &mut tally).await);
         }
         messages.extend(tool_results_messages(wire, &results));
     }
-    Ok(TurnOutcome {
-        text: STOPPED_AFTER_MOST_ROUNDS.to_string(),
-        waiting_call,
-    })
+    Ok(tally.outcome(STOPPED_AFTER_MOST_ROUNDS))
 }
 
 fn unreadable_reply() -> HouseholdError {
@@ -87,23 +93,25 @@ fn answered(call: &ToolCall, text: &str, is_problem: bool) -> ToolResult {
     }
 }
 
-async fn result_for(
-    context: &AgentContext,
-    call: ToolCall,
-    waiting_call: &mut Option<ToolCall>,
-) -> ToolResult {
+async fn result_for(context: &AgentContext, call: ToolCall, tally: &mut TurnTally) -> ToolResult {
     if !is_offered_in_talk(&call.name) {
         return answered(&call, NOT_OFFERED_HERE, true);
     }
-    if question_before(&call).is_some() {
-        if waiting_call.is_some() {
+    if let Some(question) = question_before(&call, tally.things_added) {
+        if tally.waiting_call.is_some() {
             return answered(&call, ALREADY_WAITING, true);
         }
         let result = answered(&call, WAITING_FOR_A_TAP, false);
-        *waiting_call = Some(call);
+        tally.has_acted = true;
+        tally.waiting_call = Some(WaitingCall { call, question });
         return result;
     }
-    match logged_outcome(context, &call.name, call.arguments.clone()).await {
+    let outcome = logged_outcome(context, &call.name, call.arguments.clone()).await;
+    if outcome.is_ok() {
+        tally.has_acted = true;
+        tally.things_added += things_added_by(&call);
+    }
+    match outcome {
         Ok(ToolOutcome::Answer(text)) => answered(&call, &as_household_data(&text), false),
         Ok(ToolOutcome::UnknownTool) => answered(&call, NOT_OFFERED_HERE, true),
         Err(problem) => answered(&call, &problem.to_string(), true),

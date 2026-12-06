@@ -37,23 +37,31 @@ pub async fn save_waiting_change(
     Ok(id)
 }
 
-pub async fn take_waiting_change(
+pub async fn waiting_change(
     connection: &Connection,
     member_id: &str,
     waiting_id: &str,
+    oldest_kept: NaiveDateTime,
 ) -> HouseholdResult<Option<StoredWaitingChange>> {
-    let waiting = fetch_optional(
+    fetch_optional(
         connection,
-        "SELECT id, tool_name, arguments, ai_name FROM talk_waiting_changes WHERE id = ?1 AND member_id = ?2",
-        params![waiting_id, member_id],
+        "SELECT id, tool_name, arguments, ai_name FROM talk_waiting_changes WHERE id = ?1 AND member_id = ?2 AND made_at >= ?3",
+        params![waiting_id, member_id, stored_time(oldest_kept)],
         waiting_from_row,
     )
-    .await?;
+    .await
+}
+
+pub async fn drop_waiting_change(
+    connection: &Connection,
+    member_id: &str,
+    waiting_id: &str,
+) -> HouseholdResult<()> {
     connection
         .execute(
             "DELETE FROM talk_waiting_changes WHERE id = ?1 AND member_id = ?2",
             params![waiting_id, member_id],
         )
         .await?;
-    Ok(waiting)
+    Ok(())
 }

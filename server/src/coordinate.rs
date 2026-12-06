@@ -15,9 +15,9 @@ use crate::platform::clock::Clock;
 use crate::platform::database::Database;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::passwords::PasswordGuard;
-use crate::talk::transport::{AiTransport, WebAiTransport};
 use crate::platform::rows::fetch_optional;
 use crate::platform::secrets::{ServerSecret, random_token};
+use crate::talk::transport::{AiTransport, WebAiTransport};
 use crate::team_feedback::admins::TeamInboxAdmins;
 
 const SECRET_SETTING: &str = "server_secret";

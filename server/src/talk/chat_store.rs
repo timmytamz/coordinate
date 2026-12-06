@@ -117,6 +117,12 @@ pub async fn add_line(
 
 pub async fn forget_chats(connection: &Connection, member_id: &str) -> HouseholdResult<()> {
     connection
+        .execute(
+            "DELETE FROM talk_waiting_changes WHERE member_id = ?1",
+            params![member_id],
+        )
+        .await?;
+    connection
         .execute("DELETE FROM talk_lines WHERE chat_id IN (SELECT id FROM talk_chats WHERE member_id = ?1)", params![member_id])
         .await?;
     connection

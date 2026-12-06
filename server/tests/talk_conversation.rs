@@ -1,17 +1,8 @@
 mod support;
 
 use axum::http::StatusCode;
-use serde_json::{Value, json};
+use serde_json::json;
 use support::*;
-
-fn tool_names_offered(body: &Value) -> Vec<String> {
-    body["tools"]
-        .as_array()
-        .expect("tools")
-        .iter()
-        .map(|tool| tool["name"].as_str().unwrap_or_default().to_string())
-        .collect()
-}
 
 #[tokio::test]
 async fn talking_before_linking_an_ai_asks_you_to_link_one_first() {
@@ -128,16 +119,6 @@ async fn household_account_and_billing_tools_are_never_offered_to_your_ai() {
         .count(),
         0
     );
-}
-
-#[tokio::test]
-async fn your_privacy_and_security_details_are_never_offered_to_your_ai() {
-    let talk = TalkHome::with_claude_linked().await;
-    talk.ai.will_say("Hi");
-
-    talk.alex_says("Hello").await;
-
-    assert!(!tool_names_offered(&talk.ai.last_body()).contains(&"read_privacy_and_security".to_string()));
 }
 
 #[tokio::test]

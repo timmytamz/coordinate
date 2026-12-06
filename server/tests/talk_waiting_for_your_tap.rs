@@ -99,4 +99,3 @@ async fn adding_more_than_five_things_at_once_waits_for_your_tap() {
         json!("Add 6 things to the inventory?")
     );
 }
-
