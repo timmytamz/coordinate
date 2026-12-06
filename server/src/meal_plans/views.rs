@@ -3,6 +3,7 @@ use serde::Serialize;
 
 use super::model::RecipeStep;
 use crate::inventory::model::Place;
+use crate::reservations::views::SavedForCheck;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct MealPlanView {
@@ -76,19 +77,14 @@ pub struct FromHomeView {
     pub for_days: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
-pub struct SavedFor {
-    pub day: NaiveDate,
-    pub dish: String,
-    pub amount: Option<String>,
-}
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum HomeCheck {
     AtHome,
     SomeAtHome,
     AmountUnclear,
+    AskFirst,
+    SavedByYou,
     Missing,
 }
 
@@ -100,6 +96,8 @@ pub struct CheckedNeed {
     pub place: Option<Place>,
     pub to_buy: Option<String>,
     pub on_shopping_list: bool,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub saved_for: Vec<SavedForCheck>,
 }
 
 #[derive(Debug, Clone, Serialize)]
