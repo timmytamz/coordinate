@@ -15,7 +15,7 @@ export function ItemsTable({ items, members, today, onChangeAmount, onOpen }: Om
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id}>
+            <tr key={item.id} data-found-id={item.id} data-found-name={item.name}>
               <td><ItemName item={item} onOpen={onOpen} /></td>
               <td className="mono"><span key={amountLabel(item)} className="amount-jiggle">{amountLabel(item)}</span>{item.is_running_low && " · running low"}</td>
               <td><SavedChip item={item} /> <span className="muted">{savedSummary(item)}</span></td>

@@ -24,6 +24,7 @@ pub mod reminders_on_each_visit;
 pub mod request_log;
 pub mod reservation_routes;
 pub mod same_site;
+pub mod search_routes;
 pub mod session_cookie;
 pub mod team_feedback_routes;
 pub mod today_routes;

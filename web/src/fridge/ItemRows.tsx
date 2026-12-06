@@ -8,7 +8,7 @@ import { savedSummary } from "./savingWords";
 
 function ItemRow({ item, addedBy, today, onChangeAmount, onOpen }: { item: ItemView; addedBy: string; today: string; onChangeAmount: ItemRowsProps["onChangeAmount"]; onOpen: ItemRowsProps["onOpen"] }) {
   return (
-    <li className="item-row" data-used-up={item.quantity <= 0 ? "" : undefined}>
+    <li className="item-row" data-found-id={item.id} data-found-name={item.name} data-used-up={item.quantity <= 0 ? "" : undefined}>
       <div className="item-row-text">
         <strong><ItemName item={item} onOpen={onOpen} /> <SavedChip item={item} /></strong>
         <span className="muted">

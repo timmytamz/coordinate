@@ -202,7 +202,7 @@ async fn call_sending_tool(
                 .await?;
             format!("Marked {count} things as sent.")
         }
-        _ => return super::reservation_tools::call(household, actor, tool_name, arguments).await,
+        _ => return super::search_tools::call(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }
