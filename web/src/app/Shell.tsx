@@ -14,6 +14,8 @@ import { PeoplePage } from "../people/PeoplePage";
 import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
+import { TalkPage } from "../talk/TalkPage";
+import { TellCoordinateBar } from "../talk/TellCoordinateBar";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
 import { QuickAddSheetWhenOpen } from "../quickAdd/QuickAddSheetWhenOpen";
@@ -34,6 +36,7 @@ const PAGES: Record<string, ComponentType> = {
   "/notifications": NotificationsPage,
   "/inbox": InboxPage,
   "/privacy": PrivacyPage,
+  "/talk": TalkPage,
   "/team-feedback": TeamFeedbackPage,
 };
 
@@ -58,6 +61,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <ProblemBanner />
           <CurrentPage />
         </main>
+        <TellCoordinateBar currentPath={place.path} />
         <TabBar currentPath={place.path} />
         <QuickAddSheetWhenOpen currentPath={place.path} />
       </div>

@@ -6,6 +6,7 @@ export class ApiProblem extends Error {
   constructor(
     public readonly kind: ProblemKind,
     message: string,
+    public readonly code: string | null = null,
   ) {
     super(message);
   }

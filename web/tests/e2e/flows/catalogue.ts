@@ -51,6 +51,8 @@ export const USER_FLOWS: UserFlow[] = [
   { id: "privacy-and-security", name: "See your privacy and security", isBuilt: true, steps: ["Open Privacy & security", "See where you're signed in", "Sign a device out", "Download my data and see activity"], agent: { tools: ["read_privacy_and_security"], test: "an_agent_can_tell_its_person_about_two_step_devices_and_security_activity" } },
   { id: "shop-only-whats-missing", name: "Everyday shopping skips what’s at home", isBuilt: false, steps: ["Tell your AI what you need", "See what it added and what it skipped"], agent: { tools: ["add_missing_to_shopping", "check_what_we_have"], test: "an_agent_can_add_only_whats_missing_to_everyday_shopping" } },
   { id: "send-the-list-on", name: "Send the list to the shop", isBuilt: false, steps: ["Ask your AI to send the list on", "See where it went"], agent: { tools: ["shopping_list_to_send", "mark_shopping_sent"], test: "an_agent_can_send_the_final_list_on_and_mark_where_it_went" } },
+  { id: "link-your-ai", name: "Link your AI", isBuilt: true, steps: ["Link your AI the first time", "Paste a key, and a key that doesn’t work", "Ready to talk"], agent: { humanOnly: "Only the person links their own AI, in Coordinate, so their key never passes through another agent." } },
+  { id: "talk-to-your-ai", name: "Talk to your AI", isBuilt: true, steps: ["Tell Coordinate from Today", "Your AI did it, and says so", "Check before big changes", "Your chat history"], agent: { humanOnly: "This is the person’s own private chat with their AI inside Coordinate; other agents already use Coordinate’s tools directly." } },
 ];
 
 export function flowById(flowId: string): UserFlow {

@@ -26,6 +26,7 @@ pub mod notifications;
 pub mod oauth;
 pub mod platform;
 pub mod privacy;
+pub mod talk;
 pub mod security_activity;
 pub mod shopping;
 pub mod team_feedback;

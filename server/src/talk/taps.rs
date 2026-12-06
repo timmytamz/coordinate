@@ -1,0 +1,69 @@
+use serde_json::Value;
+
+use super::model::ToolCall;
+
+const MOST_ADDED_WITHOUT_A_TAP: usize = 5;
+
+const NOT_FOR_TALK: [&str; 28] = [
+    "delete_household",
+    "leave_household",
+    "join_household",
+    "start_household",
+    "remove_person",
+    "make_owner",
+    "make_join_code",
+    "invite_link",
+    "stop_invite_link",
+    "rename_household",
+    "replace_my_key",
+    "restore_backup",
+    "download_backup",
+    "download_spreadsheet",
+    "manage_billing",
+    "start_checkout",
+    "read_billing",
+    "read_event_log",
+    "server_region_advice",
+    "delete_feedback",
+    "rename_agent",
+    "set_agent_avatar",
+    "list_my_households",
+    "read_inbox",
+    "read_privacy_and_security",
+    "read_shared_feedback",
+    "update_shared_feedback",
+    "share_feedback_with_team",
+];
+
+pub fn is_offered_in_talk(tool_name: &str) -> bool {
+    !NOT_FOR_TALK.contains(&tool_name)
+}
+
+fn text_of<'call>(arguments: &'call Value, field: &str) -> &'call str {
+    arguments[field].as_str().unwrap_or("it")
+}
+
+pub fn question_before(call: &ToolCall) -> Option<String> {
+    let arguments = &call.arguments;
+    match call.name.as_str() {
+        "remove_item" => Some(format!(
+            "Remove {} from the inventory?",
+            text_of(arguments, "name")
+        )),
+        "remove_chore" => Some("Remove that chore for everyone?".into()),
+        "cancel_meal_plan" => Some("Cancel that meal plan?".into()),
+        "cancel_reminder" => Some("Cancel that reminder?".into()),
+        "ping_someone" => Some(format!(
+            "Ping {} now: “{}”?",
+            text_of(arguments, "person"),
+            text_of(arguments, "message")
+        )),
+        "add_items" => many_things(arguments),
+        _ => None,
+    }
+}
+
+fn many_things(arguments: &Value) -> Option<String> {
+    let count = arguments["items"].as_array().map(Vec::len).unwrap_or(0);
+    (count > MOST_ADDED_WITHOUT_A_TAP).then(|| format!("Add {count} things to the inventory?"))
+}

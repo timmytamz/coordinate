@@ -20,6 +20,7 @@ import "./theme/games.css";
 import "./theme/quickAdd.css";
 import "./theme/mealPrep.css";
 import "./theme/privacy.css";
+import "./theme/talk.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

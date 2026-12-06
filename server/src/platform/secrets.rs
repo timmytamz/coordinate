@@ -53,6 +53,10 @@ impl ServerSecret {
         }
     }
 
+    pub fn as_bytes(&self) -> &[u8] {
+        &self.key
+    }
+
     pub fn sign(&self, text: &str) -> String {
         let mut signer = Hmac::<Sha256>::new_from_slice(&self.key).expect("any key length works");
         signer.update(text.as_bytes());

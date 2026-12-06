@@ -9,7 +9,8 @@ use crate::http::{
     account_routes, activity_routes, agent_routes, avatar_routes, backup_routes, calendar_routes,
     chores_routes, event_log_routes, feedback_routes, games_routes, hosting_routes,
     household_routes, inventory_routes, meal_plan_routes, members_routes, notification_routes,
-    oauth_routes, privacy_routes, team_feedback_routes, today_routes, two_step_routes, web_assets,
+    oauth_routes, privacy_routes, talk_routes, team_feedback_routes, today_routes, two_step_routes,
+    web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;
@@ -31,6 +32,18 @@ pub async fn build_app_with_push(
         .await
         .expect("Coordinate starts")
         .with_push_transport(transport);
+    router_for(coordinate)
+}
+
+pub async fn build_app_with_ai(
+    database: Database,
+    clock: impl Clock + 'static,
+    transport: std::sync::Arc<dyn crate::talk::transport::AiTransport>,
+) -> Router {
+    let coordinate = Coordinate::start(database, clock)
+        .await
+        .expect("Coordinate starts")
+        .with_ai_transport(transport);
     router_for(coordinate)
 }
 
@@ -57,6 +70,7 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .merge(oauth_routes::routes())
         .merge(hosting_routes::routes())
         .merge(today_routes::routes())
+        .merge(talk_routes::routes())
         .merge(mcp::http_route::routes())
         .merge(coordinate.add_ons().routes())
         .fallback(web_assets::serve_dashboard)
