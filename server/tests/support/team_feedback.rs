@@ -44,9 +44,10 @@ impl RoutedTeamTransport {
 
 fn path_of(address: &str) -> String {
     let without_scheme = address.split_once("://").map_or(address, |(_, rest)| rest);
-    without_scheme
-        .find('/')
-        .map_or_else(|| "/".to_string(), |slash| without_scheme[slash..].to_string())
+    without_scheme.find('/').map_or_else(
+        || "/".to_string(),
+        |slash| without_scheme[slash..].to_string(),
+    )
 }
 
 fn method_name(method: TeamMethod) -> &'static str {
@@ -61,14 +62,23 @@ impl RoutedTeamTransport {
     fn note(&self, call: &TeamCall) {
         let is_delivery = call.method == TeamMethod::Post && path_of(&call.address) == TEAM_INBOX;
         if let (true, Some(body)) = (is_delivery, &call.body) {
-            self.submissions.lock().expect("submissions").push(body.clone());
+            self.submissions
+                .lock()
+                .expect("submissions")
+                .push(body.clone());
         }
         let is_withdrawal = call.method == TeamMethod::Delete
-            && call.headers.iter().any(|(name, _)| *name == REMOVAL_KEY_HEADER)
+            && call
+                .headers
+                .iter()
+                .any(|(name, _)| *name == REMOVAL_KEY_HEADER)
             && !call.address.ends_with("/board");
         if is_withdrawal {
             let inbox = call.address.rsplit_once('/').map_or("", |(inbox, _)| inbox);
-            self.withdrawal_addresses.lock().expect("addresses").push(inbox.to_string());
+            self.withdrawal_addresses
+                .lock()
+                .expect("addresses")
+                .push(inbox.to_string());
         }
     }
 }
@@ -78,14 +88,16 @@ impl TeamFeedbackTransport for RoutedTeamTransport {
         Box::pin(async move {
             self.reachable()?;
             self.note(&call);
-            let visit = call
-                .headers
-                .iter()
-                .fold(Visit::new(&self.team_site).from(SENDER_NETWORK), |visit, (name, value)| {
-                    visit.with_header(name, value)
-                });
+            let visit = call.headers.iter().fold(
+                Visit::new(&self.team_site).from(SENDER_NETWORK),
+                |visit, (name, value)| visit.with_header(name, value),
+            );
             let reply = visit
-                .send(method_name(call.method), &path_of(&call.address), call.body.clone())
+                .send(
+                    method_name(call.method),
+                    &path_of(&call.address),
+                    call.body.clone(),
+                )
                 .await;
             Ok(TeamAnswer {
                 status: reply.status.as_u16(),
@@ -121,6 +133,16 @@ impl TeamSite {
     pub async fn inbox_for_tim(&self, query: &str) -> Reply {
         self.tim
             .send("GET", &format!("{TEAM_INBOX}{query}"), None)
+            .await
+    }
+
+    pub async fn triage(&self, feedback_id: &str, changes: Value) -> Reply {
+        self.tim
+            .send(
+                "PATCH",
+                &format!("{TEAM_INBOX}/{feedback_id}"),
+                Some(changes),
+            )
             .await
     }
 

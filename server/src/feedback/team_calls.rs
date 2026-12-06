@@ -37,22 +37,40 @@ impl TeamDelivery {
         self.transport.send(call).await
     }
 
-    pub async fn deliver(&self, submission: &TeamSubmission) -> Result<TeamReceipt, TeamUnreachable> {
+    pub async fn deliver(
+        &self,
+        submission: &TeamSubmission,
+    ) -> Result<TeamReceipt, TeamUnreachable> {
         let mut posting = call(TeamMethod::Post, self.address.clone());
         posting.body = Some(serde_json::to_value(submission).map_err(|_| TeamUnreachable)?);
         let body = succeeded(self.send(posting).await?)?;
         serde_json::from_value(body).map_err(|_| TeamUnreachable)
     }
 
-    pub async fn withdraw(&self, address: &str, receipt: &TeamReceipt) -> Result<(), TeamUnreachable> {
+    pub async fn withdraw(
+        &self,
+        address: &str,
+        receipt: &TeamReceipt,
+    ) -> Result<(), TeamUnreachable> {
         let mut removing = call(TeamMethod::Delete, format!("{address}/{}", receipt.id));
-        removing.headers.push((REMOVAL_KEY_HEADER, receipt.removal_key.clone()));
+        removing
+            .headers
+            .push((REMOVAL_KEY_HEADER, receipt.removal_key.clone()));
         gone_or_succeeded(self.send(removing).await?)
     }
 
-    pub async fn take_off_board(&self, address: &str, receipt: &TeamReceipt) -> Result<(), TeamUnreachable> {
-        let mut removing = call(TeamMethod::Delete, format!("{address}/{}/board", receipt.id));
-        removing.headers.push((REMOVAL_KEY_HEADER, receipt.removal_key.clone()));
+    pub async fn take_off_board(
+        &self,
+        address: &str,
+        receipt: &TeamReceipt,
+    ) -> Result<(), TeamUnreachable> {
+        let mut removing = call(
+            TeamMethod::Delete,
+            format!("{address}/{}/board", receipt.id),
+        );
+        removing
+            .headers
+            .push((REMOVAL_KEY_HEADER, receipt.removal_key.clone()));
         gone_or_succeeded(self.send(removing).await?)
     }
 
@@ -62,8 +80,17 @@ impl TeamDelivery {
         succeeded(self.send(reading).await?)
     }
 
-    pub async fn vote(&self, idea_id: &str, voter: &str, is_voting: bool) -> Result<Value, TeamUnreachable> {
-        let method = if is_voting { TeamMethod::Post } else { TeamMethod::Delete };
+    pub async fn vote(
+        &self,
+        idea_id: &str,
+        voter: &str,
+        is_voting: bool,
+    ) -> Result<Value, TeamUnreachable> {
+        let method = if is_voting {
+            TeamMethod::Post
+        } else {
+            TeamMethod::Delete
+        };
         let mut voting = call(method, format!("{}/board/{idea_id}/vote", self.address));
         voting.headers.push((VOTER_HEADER, voter.to_string()));
         succeeded(self.send(voting).await?)

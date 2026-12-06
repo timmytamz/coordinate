@@ -60,6 +60,8 @@ fn for_agents(feedback: crate::team_feedback::model::SharedFeedback) -> SharedFe
         received_at: feedback.received_at,
         status: feedback.status,
         tags: feedback.tags,
+        board: feedback.board,
+        may_contain_contact_details: feedback.may_contain_contact_details,
     }
 }
 

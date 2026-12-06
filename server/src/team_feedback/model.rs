@@ -34,6 +34,22 @@ pub struct InboxFilter {
     pub status: StatusFilter,
     #[serde(default)]
     pub tag: Option<String>,
+    #[serde(default)]
+    pub board: Option<BoardFilter>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BoardFilter {
+    Waiting,
+    Showing,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+pub struct BoardPlace {
+    pub wants_board: bool,
+    pub on_board: bool,
+    pub votes: i64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -46,6 +62,9 @@ pub struct SharedFeedback {
     pub status: TriageStatus,
     pub tags: Vec<String>,
     pub reply_email: Option<String>,
+    #[serde(flatten)]
+    pub board: BoardPlace,
+    pub may_contain_contact_details: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -58,6 +77,9 @@ pub struct SharedFeedbackForAgents {
     pub status: TriageStatus,
     pub tags: Vec<String>,
     pub has_reply_email: bool,
+    #[serde(flatten)]
+    pub board: BoardPlace,
+    pub may_contain_contact_details: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -104,9 +126,49 @@ pub struct TriageChanges {
     pub status: Option<TriageStatus>,
     #[serde(default)]
     pub tags: Option<Vec<String>>,
+    #[serde(default)]
+    pub on_board: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize)]
 pub struct InboxAccess {
     pub can_read_team_feedback: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum BoardSort {
+    #[default]
+    Votes,
+    Newest,
+    Finished,
+}
+
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoardQuery {
+    #[serde(default)]
+    pub sort: BoardSort,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct BoardIdea {
+    pub id: String,
+    pub kind: FeedbackKind,
+    pub message: String,
+    pub status: TriageStatus,
+    pub votes: i64,
+    pub has_my_vote: bool,
+    pub shared_month: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IdeasBoard {
+    pub ideas: Vec<BoardIdea>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+pub struct VoteCount {
+    pub votes: i64,
+    pub has_my_vote: bool,
 }
