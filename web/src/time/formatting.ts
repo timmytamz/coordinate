@@ -31,11 +31,14 @@ export function dayLabel(day: string): string {
   return `${weekday} ${date.getUTCDate()}`;
 }
 
-export function longDate(day: string): string {
+export function dayAndMonth(day: string): string {
   const date = asUtcDate(day);
-  const weekday = date.toLocaleDateString("en-AU", { weekday: "long", timeZone: "UTC" });
-  const month = date.toLocaleDateString("en-AU", { month: "long", timeZone: "UTC" });
-  return `${weekday}, ${date.getUTCDate()} ${month}`;
+  return `${date.getUTCDate()} ${date.toLocaleDateString("en-AU", { month: "long", timeZone: "UTC" })}`;
+}
+
+export function longDate(day: string): string {
+  const weekday = asUtcDate(day).toLocaleDateString("en-AU", { weekday: "long", timeZone: "UTC" });
+  return `${weekday}, ${dayAndMonth(day)}`;
 }
 
 export function mondayOf(day: string): string {

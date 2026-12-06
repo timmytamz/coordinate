@@ -24,7 +24,7 @@ function ItemRow({ item, addedBy, today, onChangeAmount }: { item: ItemView; add
 export function ItemRows({ placeName, items, members, today, onChangeAmount }: ItemRowsProps) {
   const nameOf = (memberId: string) => members.find((member: Member) => member.id === memberId)?.name ?? "";
   return (
-    <ul aria-label={placeName} className="item-rows only-phone">
+    <ul aria-label={placeName} className="item-rows only-narrow">
       {items.map((item) => <ItemRow key={item.id} item={item} addedBy={nameOf(item.added_by)} today={today} onChangeAmount={onChangeAmount} />)}
     </ul>
   );

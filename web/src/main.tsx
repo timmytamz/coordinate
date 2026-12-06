@@ -11,6 +11,7 @@ import "./theme/tokens.css";
 import "./theme/components.css";
 import "./theme/navigation.css";
 import "./theme/phone.css";
+import "./theme/narrow.css";
 import "./theme/wide.css";
 import "./theme/notifications.css";
 import "./theme/loading.css";

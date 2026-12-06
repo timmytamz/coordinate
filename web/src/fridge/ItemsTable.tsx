@@ -13,7 +13,7 @@ interface ItemsTableProps {
 export function ItemsTable({ items, members, today, onChangeAmount }: ItemsTableProps) {
   const nameOf = (memberId: string) => members.find((member) => member.id === memberId)?.name ?? "";
   return (
-    <div className="table-box only-wide">
+    <div className="table-box only-roomy">
       <table className="table">
         <thead>
           <tr className="label"><th>Item</th><th>How much</th><th>Use by</th><th>Added by</th><th className="amount-buttons">Amount</th></tr>
