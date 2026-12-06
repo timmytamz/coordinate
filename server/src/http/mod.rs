@@ -25,6 +25,7 @@ pub mod request_log;
 pub mod reservation_routes;
 pub mod same_site;
 pub mod session_cookie;
+pub mod team_feedback_routes;
 pub mod today_routes;
 pub mod two_step_routes;
 pub mod web_assets;

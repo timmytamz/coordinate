@@ -17,8 +17,10 @@ export const INBOX_PLACE: MainPlace = { path: "/inbox", label: "Inbox", shortLab
 
 export const PRIVACY_PLACE: MainPlace = { path: "/privacy", label: "Privacy & security", shortLabel: "Privacy", icon: LockIcon };
 
+export const TEAM_FEEDBACK_PLACE: MainPlace = { path: "/team-feedback", label: "Feedback from everyone", shortLabel: "Team feedback", icon: SparkIcon };
+
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string, extraPlaces: MainPlace[] = []): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use crate::feedback::team_delivery::TeamDelivery;
 use crate::notifications::push::Push;
 use crate::platform::clock::Clock;
 use crate::platform::database::Database;
@@ -12,6 +13,7 @@ pub struct Household {
     pub(crate) secret: ServerSecret,
     pub(crate) id: String,
     pub(crate) push: Push,
+    pub(crate) team_delivery: TeamDelivery,
 }
 
 impl Household {

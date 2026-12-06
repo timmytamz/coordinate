@@ -5,14 +5,16 @@ import path from "node:path";
 import { freePort, temporaryFolder, waitUntilAnswering } from "../deployments/local-processes";
 import type { Deployment, RunningCopy } from "../deployments/running-copy.types";
 import { startVercelCopy } from "../deployments/vercel/vercel-stand-in";
+import { teamFeedbackSettings } from "../deployments/team-feedback-settings";
 
 const serverBinary = process.env.COORDINATE_BINARY ?? path.resolve(import.meta.dirname, "../../../server/target/release/coordinate");
 
 async function startHomeCopy(): Promise<RunningCopy> {
   const port = await freePort();
   const dataFolder = temporaryFolder("e2e");
-  const server: ChildProcess = spawn(serverBinary, ["--port", String(port), "--data", dataFolder, "--no-open"], { stdio: "ignore" });
   const address = `http://localhost:${port}`;
+  const environment = { ...process.env, ...teamFeedbackSettings(address) };
+  const server: ChildProcess = spawn(serverBinary, ["--port", String(port), "--data", dataFolder, "--no-open"], { stdio: "ignore", env: environment });
   await waitUntilAnswering(address);
   return {
     address,

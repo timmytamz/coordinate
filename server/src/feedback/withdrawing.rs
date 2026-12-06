@@ -1,0 +1,26 @@
+use super::sharing_store::{TeamCopy, team_copies_of_account, team_copies_of_household};
+use crate::coordinate::Coordinate;
+use crate::platform::errors::HouseholdResult;
+
+impl Coordinate {
+    pub(crate) async fn team_copies_of_account(
+        &self,
+        account_id: &str,
+    ) -> HouseholdResult<Vec<TeamCopy>> {
+        team_copies_of_account(&*self.database.lock().await, account_id).await
+    }
+
+    pub(crate) async fn team_copies_of_household(
+        &self,
+        household_id: &str,
+    ) -> HouseholdResult<Vec<TeamCopy>> {
+        team_copies_of_household(&*self.database.lock().await, household_id).await
+    }
+
+    pub(crate) async fn withdraw_team_copies(&self, copies: Vec<TeamCopy>) {
+        let transport = &self.team_delivery.transport;
+        for copy in &copies {
+            let _best_effort = transport.withdraw(&copy.team_address, &copy.receipt).await;
+        }
+    }
+}

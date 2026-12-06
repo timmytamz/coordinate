@@ -13,5 +13,6 @@ pub mod protocol;
 pub mod reservation_tools;
 pub mod session;
 pub mod stdio;
+pub mod team_feedback_tools;
 pub mod tool_calls;
 pub mod tool_catalogue;

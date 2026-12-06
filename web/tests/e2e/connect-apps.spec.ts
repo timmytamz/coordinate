@@ -95,3 +95,13 @@ test("a link with a return address the app never registered is refused and goes 
   await expect(page.getByText("This link isn't valid. Start again from your AI app.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Allow" })).toHaveCount(0);
 });
+
+test("the connect panel shows how to add Coordinate to Meta's Muse, with a key if Muse asks for one", async ({ page }) => {
+  await setUpHome(page, "Our place");
+
+  await page.getByRole("link", { name: "People & agents" }).click();
+
+  const museSteps = connectPanel(page).getByRole("list", { name: "Where to paste it" }).getByRole("listitem").filter({ hasText: "Muse" });
+  await expect(museSteps).toContainText("Ask Muse to add a custom connector");
+  await expect(museSteps).toContainText("If it asks for a key, make one on People & agents");
+});
