@@ -42,6 +42,10 @@ function shortName(message: string): string {
   return words.length > LONGEST_NAME_IN_LABEL ? `${words.slice(0, LONGEST_NAME_IN_LABEL).join(" ")}…` : words.join(" ");
 }
 
+export function takeOffBoardLabel(message: string): string {
+  return `Take “${shortName(message)}” off the ideas board`;
+}
+
 export function deleteLabel(message: string, state: TeamSharing): string {
   const named = `Delete “${shortName(message)}”`;
   return state === "sent_to_team" ? `${named} here and from the team` : named;

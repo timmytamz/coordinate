@@ -33,6 +33,7 @@ pub fn household_tools() -> Vec<Value> {
     tools.extend(inventory_tools());
     tools.extend(conversation_tools());
     tools.extend(super::people_and_feedback_tools::catalogue());
+    tools.extend(super::ideas_board_tools::catalogue());
     tools.extend(super::notification_tools::catalogue());
     tools.extend(super::avatar_tools::catalogue());
     tools.extend(super::games_tools::catalogue());

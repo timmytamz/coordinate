@@ -55,7 +55,7 @@ describe("how the team inbox reads", () => {
   });
 
   it("only puts chosen filters in the address", () => {
-    expect([inboxQuery({ search: "", kind: null, status: "open", tag: "" }), inboxQuery({ search: "dark mode", kind: "idea", status: "done", tag: "look" })]).toEqual([
+    expect([inboxQuery({ search: "", kind: null, status: "open", tag: "", board: null }), inboxQuery({ search: "dark mode", kind: "idea", status: "done", tag: "look", board: null })]).toEqual([
       "?status=open",
       "?status=done&search=dark+mode&kind=idea&tag=look",
     ]);

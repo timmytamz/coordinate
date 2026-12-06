@@ -26,6 +26,8 @@ pub struct FeedbackDraft {
     pub share_with_team: bool,
     #[serde(default)]
     pub reply_email: Option<String>,
+    #[serde(default)]
+    pub show_on_board: bool,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -33,6 +35,8 @@ pub struct FeedbackDraft {
 pub struct SharingRequest {
     #[serde(default)]
     pub reply_email: Option<String>,
+    #[serde(default)]
+    pub show_on_board: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -42,4 +46,5 @@ pub struct SentFeedback {
     pub message: String,
     pub sent_at: NaiveDateTime,
     pub team_sharing: TeamSharing,
+    pub asked_for_board: bool,
 }

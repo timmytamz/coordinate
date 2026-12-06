@@ -1,0 +1,11 @@
+.ideas-board { display: grid; gap: 16px; }
+.ideas-filters { display: flex; flex-direction: column; gap: 12px; }
+.ideas-list { display: grid; gap: 12px; align-content: start; }
+.idea-card { display: flex; flex-direction: row; gap: 14px; align-items: flex-start; }
+.idea-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.vote-button { min-width: var(--touch); min-height: 56px; border-radius: var(--radius); border: 1.5px solid var(--ink); background: var(--page); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font: inherit; font-weight: 600; cursor: pointer; }
+.vote-button[aria-pressed="true"] { background: var(--salmon); }
+.vote-button:disabled { opacity: 0.6; cursor: default; }
+.board-warning { font-size: 13px; }
+@media (min-width: 721px) { .ideas-list { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); } }
+@media (min-width: 1100px) { .ideas-board { grid-template-columns: 240px 1fr; } }

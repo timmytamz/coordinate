@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use coordinate::app::router_for;
 use coordinate::coordinate::Coordinate;
 use coordinate::feedback::team_delivery::{
-    REMOVAL_KEY_HEADER, TeamFeedbackTransport, TeamFuture, TeamReceipt, TeamSubmission,
+    REMOVAL_KEY_HEADER, TeamAnswer, TeamCall, TeamFeedbackTransport, TeamFuture, TeamMethod,
     TeamUnreachable,
 };
 
@@ -42,44 +42,67 @@ impl RoutedTeamTransport {
     }
 }
 
-impl TeamFeedbackTransport for RoutedTeamTransport {
-    fn deliver<'call>(
-        &'call self,
-        _address: &'call str,
-        submission: &'call TeamSubmission,
-    ) -> TeamFuture<'call, TeamReceipt> {
-        Box::pin(async move {
-            self.reachable()?;
-            let body = serde_json::to_value(submission).expect("submission");
+fn path_of(address: &str) -> String {
+    let without_scheme = address.split_once("://").map_or(address, |(_, rest)| rest);
+    without_scheme.find('/').map_or_else(
+        || "/".to_string(),
+        |slash| without_scheme[slash..].to_string(),
+    )
+}
+
+fn method_name(method: TeamMethod) -> &'static str {
+    match method {
+        TeamMethod::Get => "GET",
+        TeamMethod::Post => "POST",
+        TeamMethod::Delete => "DELETE",
+    }
+}
+
+impl RoutedTeamTransport {
+    fn note(&self, call: &TeamCall) {
+        let is_delivery = call.method == TeamMethod::Post && path_of(&call.address) == TEAM_INBOX;
+        if let (true, Some(body)) = (is_delivery, &call.body) {
             self.submissions
                 .lock()
                 .expect("submissions")
                 .push(body.clone());
-            let reply = Visit::new(&self.team_site)
-                .from(SENDER_NETWORK)
-                .send("POST", TEAM_INBOX, Some(body))
-                .await;
-            serde_json::from_value(reply.body).map_err(|_| TeamUnreachable)
-        })
-    }
-
-    fn withdraw<'call>(
-        &'call self,
-        address: &'call str,
-        receipt: &'call TeamReceipt,
-    ) -> TeamFuture<'call, ()> {
-        Box::pin(async move {
-            self.reachable()?;
+        }
+        let is_withdrawal = call.method == TeamMethod::Delete
+            && call
+                .headers
+                .iter()
+                .any(|(name, _)| *name == REMOVAL_KEY_HEADER)
+            && !call.address.ends_with("/board");
+        if is_withdrawal {
+            let inbox = call.address.rsplit_once('/').map_or("", |(inbox, _)| inbox);
             self.withdrawal_addresses
                 .lock()
                 .expect("addresses")
-                .push(address.to_string());
-            Visit::new(&self.team_site)
-                .from(SENDER_NETWORK)
-                .with_header(REMOVAL_KEY_HEADER, &receipt.removal_key)
-                .send("DELETE", &format!("{TEAM_INBOX}/{}", receipt.id), None)
+                .push(inbox.to_string());
+        }
+    }
+}
+
+impl TeamFeedbackTransport for RoutedTeamTransport {
+    fn send<'call>(&'call self, call: TeamCall) -> TeamFuture<'call, TeamAnswer> {
+        Box::pin(async move {
+            self.reachable()?;
+            self.note(&call);
+            let visit = call.headers.iter().fold(
+                Visit::new(&self.team_site).from(SENDER_NETWORK),
+                |visit, (name, value)| visit.with_header(name, value),
+            );
+            let reply = visit
+                .send(
+                    method_name(call.method),
+                    &path_of(&call.address),
+                    call.body.clone(),
+                )
                 .await;
-            Ok(())
+            Ok(TeamAnswer {
+                status: reply.status.as_u16(),
+                body: reply.body,
+            })
         })
     }
 }
@@ -110,6 +133,16 @@ impl TeamSite {
     pub async fn inbox_for_tim(&self, query: &str) -> Reply {
         self.tim
             .send("GET", &format!("{TEAM_INBOX}{query}"), None)
+            .await
+    }
+
+    pub async fn triage(&self, feedback_id: &str, changes: Value) -> Reply {
+        self.tim
+            .send(
+                "PATCH",
+                &format!("{TEAM_INBOX}/{feedback_id}"),
+                Some(changes),
+            )
             .await
     }
 
@@ -156,7 +189,10 @@ pub struct SharingHome {
 
 impl SharingHome {
     pub async fn set_up() -> SharingHome {
-        let team = TeamSite::open().await;
+        SharingHome::set_up_with(TeamSite::open().await).await
+    }
+
+    pub async fn set_up_with(team: TeamSite) -> SharingHome {
         let transport = RoutedTeamTransport::new(team.app.clone());
         let database = Database::in_memory().await.expect("in-memory database");
         let app = sharing_app(&database, &transport, FIRST_TEAM_ADDRESS).await;
