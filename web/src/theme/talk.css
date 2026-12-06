@@ -37,6 +37,8 @@
 .tell-coordinate-mic { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; background: var(--salmon); color: var(--ink); }
 .tell-coordinate-mic svg { width: 18px; height: 18px; }
 
+.toast { z-index: 11; bottom: 92px; }
+
 @media (min-width: 721px) {
   .tell-coordinate { left: calc(50% + 120px); }
   .page { padding-bottom: 112px; }
@@ -44,6 +46,7 @@
 
 @media (max-width: 720px) {
   .tell-coordinate { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .toast { bottom: calc(152px + env(safe-area-inset-bottom)); }
   .talk-composer { bottom: calc(88px + env(safe-area-inset-bottom)); }
   .talk-line { max-width: 94%; }
   .talk-header, .talk-link > .page-title { padding-right: 104px; }
