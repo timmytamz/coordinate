@@ -26,8 +26,10 @@ export const TALK_PLACE: MainPlace = { path: "/talk", label: "Talk to your AI", 
 
 export const IDEAS_BOARD_PLACE: MainPlace = { path: "/ideas", label: "Ideas board", shortLabel: "Ideas", icon: SparkIcon };
 
+export const WHATS_NEW_PLACE: MainPlace = { path: "/whats-new", label: "What’s new", shortLabel: "What’s new", icon: SparkIcon };
+
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string, extraPlaces: MainPlace[] = []): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, IDEAS_BOARD_PLACE, TALK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, IDEAS_BOARD_PLACE, WHATS_NEW_PLACE, TALK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

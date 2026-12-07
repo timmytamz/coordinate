@@ -1,0 +1,8 @@
+.update-banner { display: flex; gap: 10px; align-items: flex-start; background: var(--sky); font-size: 14px; }
+.update-banner-line { display: block; }
+.release-histories { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.release-history { display: flex; flex-direction: column; gap: 12px; }
+.release-card { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-large); background: var(--plain-panel); }
+.release-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.release-card-title { margin: 0; font: 400 24px var(--serif); }
+.release-card-changes { margin: 0; padding-left: 18px; }

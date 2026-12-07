@@ -118,6 +118,10 @@ impl PingHome {
             std::sync::Arc::new(push.clone()),
         )
         .await;
+        PingHome::set_up_on(app, clock, push).await
+    }
+
+    pub async fn set_up_on(app: Router, clock: MovableClock, push: FakePushService) -> PingHome {
         let home = TestHome::set_up_on(app).await;
         let sam = home.sam_joins().await;
         let sam_id = sam.member_id_in(&home.household_id).await;
@@ -132,6 +136,12 @@ impl PingHome {
             sams_phone: Browser::on("sams-phone", 7),
             alexs_laptop: Browser::on("alexs-laptop", 9),
         }
+    }
+
+    pub fn move_to(&mut self, app: Router) {
+        self.home.app = app.clone();
+        self.home.alex.app = app.clone();
+        self.sam.app = app;
     }
 
     pub async fn sam_turns_on_banners(&self) -> Reply {

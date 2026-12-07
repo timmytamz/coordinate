@@ -26,6 +26,7 @@ import "./theme/talk.css";
 import "./theme/ideasBoard.css";
 import "./theme/search.css";
 import "./theme/trips.css";
+import "./theme/releases.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

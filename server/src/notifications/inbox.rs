@@ -8,6 +8,7 @@ use super::rules::KEPT_FOR_DAYS;
 use crate::household::Household;
 use crate::members::model::Actor;
 use crate::platform::errors::HouseholdResult;
+use crate::releases::announcement_store::updates_in_inbox;
 
 const SECONDS_PER_MINUTE: i64 = 60;
 
@@ -30,6 +31,7 @@ impl Household {
         let since_utc = (now_utc - kept_for).naive_utc();
         items.extend(reminders_in_inbox(&connection, member_id, since_utc).await?);
         items.extend(chore_reminders_in_inbox(&connection, member_id, since_utc).await?);
+        items.extend(updates_in_inbox(&connection, member_id, now_utc - kept_for).await?);
         let seen_at = inbox_seen_at(&connection, member_id).await?;
         Ok(inbox_from(items, seen_at))
     }

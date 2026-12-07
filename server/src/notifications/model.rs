@@ -143,6 +143,7 @@ pub enum InboxKind {
     Ping,
     Reminder,
     Chore,
+    Update,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -150,6 +151,8 @@ pub struct InboxItem {
     pub kind: InboxKind,
     pub id: String,
     pub title: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
     pub from_member_id: Option<String>,
     pub from_name: Option<String>,
     pub starts_at: Option<NaiveDateTime>,

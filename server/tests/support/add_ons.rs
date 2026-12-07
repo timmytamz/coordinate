@@ -10,6 +10,7 @@ use coordinate::mcp::tool_calls::ToolOutcome;
 use coordinate::mcp::tool_catalogue::tool;
 use coordinate::members::model::Actor;
 use coordinate::platform::errors::HouseholdError;
+use coordinate::releases::release::ProductReleases;
 
 use super::*;
 
@@ -24,9 +25,17 @@ pub struct TestAddOn {
     pub keeps_households: Arc<Mutex<bool>>,
     pub started_households: Arc<Mutex<Vec<String>>>,
     pub changes_asked_about: Arc<Mutex<Vec<String>>>,
+    pub releases: Option<ProductReleases>,
 }
 
 impl TestAddOn {
+    pub fn with_releases(releases: ProductReleases) -> TestAddOn {
+        TestAddOn {
+            releases: Some(releases),
+            ..TestAddOn::default()
+        }
+    }
+
     pub fn pause_changes(&self) {
         *self.pauses_changes.lock().expect("add-on") = true;
     }
@@ -53,6 +62,10 @@ fn refused<T: Send + 'static>(problem: HouseholdError) -> AddOnFuture<'static, T
 }
 
 impl AddOn for TestAddOn {
+    fn releases(&self) -> Option<ProductReleases> {
+        self.releases.clone()
+    }
+
     fn routes(&self) -> Router<Coordinate> {
         Router::new().route(ADD_ON_ADDRESS, get(|| async { "hello from the add-on" }))
     }

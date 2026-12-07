@@ -17,6 +17,7 @@ mod talk;
 mod team_feedback;
 mod trips;
 mod two_step;
+mod updates;
 mod visit;
 
 #[allow(unused_imports)]
@@ -50,6 +51,8 @@ pub use team_feedback::*;
 pub use trips::*;
 #[allow(unused_imports)]
 pub use two_step::*;
+#[allow(unused_imports)]
+pub use updates::*;
 pub use visit::*;
 
 use std::net::SocketAddr;

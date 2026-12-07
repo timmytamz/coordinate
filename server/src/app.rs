@@ -9,7 +9,7 @@ use crate::http::{
     account_routes, activity_routes, agent_routes, avatar_routes, backup_routes, calendar_routes,
     chores_routes, event_log_routes, feedback_routes, games_routes, hosting_routes,
     household_routes, inventory_routes, meal_plan_routes, members_routes, notification_routes,
-    oauth_routes, privacy_routes, reservation_routes, search_routes, talk_routes,
+    oauth_routes, privacy_routes, release_routes, reservation_routes, search_routes, talk_routes,
     team_feedback_routes, today_routes, trip_guest_routes, trip_routes, two_step_routes,
     web_assets,
 };
@@ -72,6 +72,7 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .merge(oauth_routes::routes())
         .merge(hosting_routes::routes())
         .merge(today_routes::routes())
+        .merge(release_routes::routes())
         .merge(talk_routes::routes())
         .merge(search_routes::routes())
         .merge(trip_routes::routes())

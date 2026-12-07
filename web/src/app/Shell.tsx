@@ -15,6 +15,8 @@ import { PeoplePage } from "../people/PeoplePage";
 import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
 import { IdeasBoardPage } from "../ideasBoard/IdeasBoardPage";
+import { UpdatingBanner } from "../releases/UpdatingBanner";
+import { WhatsNewPage } from "../releases/WhatsNewPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { TalkPage } from "../talk/TalkPage";
 import { TalkDock } from "../talk/TalkDock";
@@ -47,6 +49,7 @@ const PAGES: Record<string, ComponentType> = {
   "/talk": TalkPage,
   "/team-feedback": TeamFeedbackPage,
   "/ideas": IdeasBoardPage,
+  "/whats-new": WhatsNewPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
@@ -71,6 +74,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
+          <UpdatingBanner />
           <CurrentPage />
         </main>
         <TalkDock currentPath={place.path} />
