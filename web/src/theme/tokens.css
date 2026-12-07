@@ -1,16 +1,18 @@
 :root {
-  --ink: #1d1d1d;
-  --muted: #6b6862;
-  --line: #ebe8e1;
-  --page: #ffffff;
-  --sidebar: #fbfbf9;
-  --sidebar-active: #efede7;
+  --ink: #2a2621;
+  --muted: #665d53;
+  --line: #e6ddcf;
+  --page: #f4efe7;
+  --raised: #fbf8f3;
+  --well: #efe8dd;
+  --sidebar: #efe8dd;
+  --sidebar-active: #fbf8f3;
   --salmon: #f9b5a2;
   --butter: #f6e08d;
   --pink: #f7cee0;
   --sky: #b6d5f4;
   --mint: #e6f2e9;
-  --stone: #f1efe9;
+  --stone: #ebe3d6;
   --lilac: #dcd3f5;
   --mint-strong: #bfe3c9;
   --blue-panel: #f4f8ff;
@@ -19,17 +21,22 @@
   --pink-edge: #fbe0d9;
   --cream-panel: #fffdf1;
   --cream-edge: #f5edc4;
-  --plain-panel: #fcfcfe;
+  --plain-panel: #fbf8f3;
   --running: #2f8f5b;
   --problem: #8a2a12;
   --problem-edge: #f0c4c0;
   --serif: "Instrument Serif", Georgia, serif;
   --sans: "DM Sans", system-ui, sans-serif;
   --mono: "DM Mono", ui-monospace, monospace;
-  --radius-small: 8px;
-  --radius: 10px;
-  --radius-large: 16px;
+  --radius-small: 10px;
+  --radius: 14px;
+  --radius-large: 24px;
   --touch: 44px;
+  --shadow-raised: inset 0 1px 0 rgba(255, 255, 255, .9), 0 8px 20px -8px rgba(90, 60, 30, .22), 0 2px 4px rgba(90, 60, 30, .07);
+  --shadow-tile: inset 0 2px 0 rgba(255, 255, 255, .55), inset 0 -6px 12px rgba(0, 0, 0, .05), 0 14px 26px -10px rgba(90, 60, 30, .34);
+  --shadow-button: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 10px -4px rgba(90, 60, 30, .3);
+  --shadow-pressed: inset 0 2px 5px rgba(90, 60, 30, .14), inset 0 -1px 0 rgba(255, 255, 255, .8);
+  --shadow-floating: inset 0 1px 0 rgba(255, 255, 255, .9), 0 18px 40px -12px rgba(90, 60, 30, .32), 0 4px 10px rgba(90, 60, 30, .08);
 }
 
 .tone-sky { background: var(--sky); }
@@ -39,7 +46,7 @@
 .tone-mint { background: var(--mint); }
 .tone-lilac { background: var(--lilac); }
 .tone-stone { background: var(--stone); }
-.panel-blue { background: var(--blue-panel); border-color: var(--blue-edge); }
-.panel-pink { background: var(--pink-panel); border-color: var(--pink-edge); }
-.panel-cream { background: var(--cream-panel); border-color: var(--cream-edge); }
-.panel-plain { background: var(--plain-panel); border-color: var(--line); }
+.panel-blue { background: var(--blue-panel); }
+.panel-pink { background: var(--pink-panel); }
+.panel-cream { background: var(--cream-panel); }
+.panel-plain { background: var(--plain-panel); }

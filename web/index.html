@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#f4efe7" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Coordinate" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -13,13 +13,14 @@
     <meta name="referrer" content="no-referrer" />
     <title>Coordinate</title>
     <style>
-      .starting-up { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-family: "DM Sans", system-ui, sans-serif; color: #1d1d1d; }
+      body { margin: 0; background: #f4efe7; }
+      .starting-up { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; font-family: "DM Sans", system-ui, sans-serif; color: #2a2621; }
       .starting-up-name { font: 400 44px/1 "Instrument Serif", Georgia, serif; }
       .starting-up-dots { display: flex; gap: 6px; }
       .starting-up-dots span { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: starting-up-breathe 1.2s ease-in-out infinite; }
       .starting-up-dots span:nth-child(2) { animation-delay: .2s; }
       .starting-up-dots span:nth-child(3) { animation-delay: .4s; }
-      .starting-up .muted { color: #6b6862; }
+      .starting-up .muted { color: #665d53; }
       @keyframes starting-up-breathe { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
       @media (prefers-reduced-motion: reduce) { .starting-up-dots span { animation: none; } }
     </style>

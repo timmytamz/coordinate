@@ -30,8 +30,10 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  border: 1px solid var(--line);
+  border: 1px solid transparent;
   border-radius: 24px;
+  background: var(--well);
+  box-shadow: var(--shadow-pressed);
   padding: 6px 6px 6px 14px;
 }
 .thread-chat > .form > :first-child { flex: 1; }
