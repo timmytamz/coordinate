@@ -64,6 +64,7 @@ impl Coordinate {
         transaction.commit().await?;
         drop(connection);
         self.withdraw_team_copies(team_copies).await;
+        self.forget_board_votes_of(&account.id).await;
         for household_id in &households_going {
             self.add_ons.household_deleted(self, household_id).await?;
         }

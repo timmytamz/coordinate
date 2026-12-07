@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use super::aisles::{Aisle, guess_aisle};
 use super::model::{AisleGroup, ShoppingEntry};
-use crate::meal_plans::names::food_key;
+use crate::search::words::food_key;
 
 pub type RememberedAisles = HashMap<String, Aisle>;
 

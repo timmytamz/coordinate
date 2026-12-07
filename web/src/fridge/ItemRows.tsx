@@ -8,7 +8,7 @@ import { savedSummary } from "./savingWords";
 
 function ItemRow({ item, addedBy, today, onChangeAmount, onOpen }: { item: ItemView; addedBy: string; today: string; onChangeAmount: ItemRowsProps["onChangeAmount"]; onOpen: ItemRowsProps["onOpen"] }) {
   return (
-    <li className="item-row" data-used-up={item.quantity <= 0 ? "" : undefined}>
+    <li className="item-row" data-found-id={item.id} data-found-name={item.name} data-used-up={item.quantity <= 0 ? "" : undefined}>
       <div className="item-row-text">
         <strong><ItemName item={item} onOpen={onOpen} /> <SavedChip item={item} /></strong>
         <span className="muted">
@@ -26,7 +26,7 @@ function ItemRow({ item, addedBy, today, onChangeAmount, onOpen }: { item: ItemV
 export function ItemRows({ placeName, items, members, today, onChangeAmount, onOpen }: ItemRowsProps) {
   const nameOf = (memberId: string) => members.find((member: Member) => member.id === memberId)?.name ?? "";
   return (
-    <ul aria-label={placeName} className="item-rows only-phone">
+    <ul aria-label={placeName} className="item-rows only-narrow">
       {items.map((item) => <ItemRow key={item.id} item={item} addedBy={nameOf(item.added_by)} today={today} onChangeAmount={onChangeAmount} onOpen={onOpen} />)}
     </ul>
   );

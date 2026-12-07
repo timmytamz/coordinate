@@ -1,4 +1,5 @@
 import type { FeedbackKind } from "../feedback/feedback.types";
+import type { BoardPlace } from "../ideasBoard/ideasBoard.types";
 
 export type TriageStatus = "new" | "looking" | "planned" | "done" | "not_doing";
 
@@ -9,9 +10,12 @@ export interface InboxFilter {
   kind: FeedbackKind | null;
   status: StatusFilter;
   tag: string;
+  board: BoardFilter | null;
 }
 
-export interface SharedFeedback {
+export type BoardFilter = "waiting" | "showing";
+
+export interface SharedFeedback extends BoardPlace {
   id: string;
   kind: FeedbackKind;
   message: string;
@@ -20,6 +24,7 @@ export interface SharedFeedback {
   status: TriageStatus;
   tags: string[];
   reply_email: string | null;
+  may_contain_contact_details: boolean;
 }
 
 export type StatusCounts = Record<TriageStatus, number>;
@@ -32,6 +37,7 @@ export interface TeamInbox {
 export interface TriageChanges {
   status?: TriageStatus;
   tags?: string[];
+  on_board?: boolean;
 }
 
 export interface InboxAccess {
@@ -53,4 +59,9 @@ export interface InboxListProps {
   filter: InboxFilter;
   onClear: () => void;
   onChanged: () => void;
+}
+
+export interface BoardChoiceProps {
+  feedback: SharedFeedback;
+  onSave: (changes: TriageChanges) => void;
 }

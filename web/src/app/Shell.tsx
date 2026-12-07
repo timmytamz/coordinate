@@ -4,6 +4,7 @@ import { useExtensions } from "../extensions/extensionsContext";
 import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
 import { ShoppingPage } from "../shopping/ShoppingPage";
+import { TripsPage } from "../trips/TripsPage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
@@ -13,10 +14,15 @@ import { NotificationsPage } from "../notifications/NotificationsPage";
 import { PeoplePage } from "../people/PeoplePage";
 import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
+import { IdeasBoardPage } from "../ideasBoard/IdeasBoardPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
 import { QuickAddSheetWhenOpen } from "../quickAdd/QuickAddSheetWhenOpen";
+import { FoundAnnouncer } from "../search/FoundAnnouncer";
+import { SearchButton, SearchSheetWhenOpen } from "../search/SearchButtons";
+import { SearchProvider } from "../search/SearchProvider";
+import { SearchSheet } from "../search/SearchSheet";
 import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
@@ -29,12 +35,14 @@ const PAGES: Record<string, ComponentType> = {
   "/chores": ChoresPage,
   "/fridge": FridgePage,
   "/shopping": ShoppingPage,
+  "/trips": TripsPage,
   "/people": PeoplePage,
   "/feedback": FeedbackPage,
   "/notifications": NotificationsPage,
   "/inbox": InboxPage,
   "/privacy": PrivacyPage,
   "/team-feedback": TeamFeedbackPage,
+  "/ideas": IdeasBoardPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
@@ -48,11 +56,13 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
     <HouseholdContext.Provider value={{ overview, current, onChanged, onSignOut }}>
       <AvatarBookProvider reloadWhen={place.path}>
       <QuickAddProvider>
+      <SearchProvider>
       <div className="shell">
         <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
         </Sidebar>
         <main className="page">
+          <SearchButton />
           <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
@@ -60,7 +70,10 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
         </main>
         <TabBar currentPath={place.path} />
         <QuickAddSheetWhenOpen currentPath={place.path} />
+        <SearchSheetWhenOpen><SearchSheet /></SearchSheetWhenOpen>
+        <FoundAnnouncer />
       </div>
+      </SearchProvider>
       </QuickAddProvider>
       </AvatarBookProvider>
     </HouseholdContext.Provider>

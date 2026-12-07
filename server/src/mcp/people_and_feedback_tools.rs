@@ -20,9 +20,13 @@ struct SharingArguments {
     feedback_id: String,
     #[serde(default)]
     reply_email: Option<String>,
+    #[serde(default)]
+    show_on_board: bool,
 }
 
 const SHARING_RULE: &str = "Only when the person asked for this piece to go to the Coordinate team. It sends just the kind, the words, the app version and a reply email they typed, never their name or account email.";
+
+const BOARD_RULE: &str = "Also ask to show it on the public ideas board where anyone can read and vote, without their name, once the Coordinate team approves it. Only when the person asked; needs share_with_team.";
 
 pub fn catalogue() -> Vec<Value> {
     vec![
@@ -54,7 +58,8 @@ pub fn catalogue() -> Vec<Value> {
                 "kind": { "type": "string", "enum": ["idea", "broken", "praise"] },
                 "message": { "type": "string", "maxLength": 2000 },
                 "share_with_team": { "type": "boolean", "description": format!("Also send it to the Coordinate team. {SHARING_RULE}") },
-                "reply_email": { "type": "string", "description": "Optional, only with share_with_team, only an email the person gave for a reply" }
+                "reply_email": { "type": "string", "description": "Optional, only with share_with_team, only an email the person gave for a reply" },
+                "show_on_board": { "type": "boolean", "description": BOARD_RULE }
             }),
             &["kind", "message"],
         ),
@@ -65,7 +70,8 @@ pub fn catalogue() -> Vec<Value> {
             ),
             json!({
                 "feedback_id": { "type": "string" },
-                "reply_email": { "type": "string", "description": "Optional, only an email the person gave for a reply" }
+                "reply_email": { "type": "string", "description": "Optional, only an email the person gave for a reply" },
+                "show_on_board": { "type": "boolean", "description": BOARD_RULE }
             }),
             &["feedback_id"],
         ),
@@ -114,6 +120,7 @@ pub async fn call(
             let sharing = parse::<SharingArguments>(arguments)?;
             let request = SharingRequest {
                 reply_email: sharing.reply_email,
+                show_on_board: sharing.show_on_board,
             };
             as_text(
                 &household
@@ -130,7 +137,7 @@ pub async fn call(
             "Deleted.".to_string()
         }
         _ => {
-            return super::notification_tools::call(household, actor, tool_name, arguments).await;
+            return super::ideas_board_tools::call(household, actor, tool_name, arguments).await;
         }
     };
     Ok(ToolOutcome::Answer(answer))

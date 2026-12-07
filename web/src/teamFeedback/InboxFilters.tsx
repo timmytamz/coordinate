@@ -2,8 +2,8 @@ import { useState, type FormEvent } from "react";
 import type { FeedbackKind } from "../feedback/feedback.types";
 import { Button } from "../ui/Button";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
-import type { InboxFiltersProps, StatusFilter } from "./teamFeedback.types";
-import { KIND_FILTER_CHOICES, STATUS_FILTER_CHOICES } from "./teamFeedbackWording";
+import type { BoardFilter, InboxFiltersProps, StatusFilter } from "./teamFeedback.types";
+import { BOARD_FILTER_CHOICES, KIND_FILTER_CHOICES, STATUS_FILTER_CHOICES } from "./teamFeedbackWording";
 
 export function InboxFilters({ filter, onChange }: InboxFiltersProps) {
   const [search, setSearch] = useState(filter.search);
@@ -22,6 +22,7 @@ export function InboxFilters({ filter, onChange }: InboxFiltersProps) {
       </form>
       <ChoiceGroup label="Kind" choices={KIND_FILTER_CHOICES} chosen={filter.kind ?? ""} onChoose={(kind) => onChange({ ...filter, kind: (kind || null) as FeedbackKind | null })} />
       <ChoiceGroup label="Status" choices={STATUS_FILTER_CHOICES} chosen={filter.status} onChoose={(status) => onChange({ ...filter, status: status as StatusFilter })} />
+      <ChoiceGroup label="Ideas board" choices={BOARD_FILTER_CHOICES} chosen={filter.board ?? ""} onChoose={(board) => onChange({ ...filter, board: (board || null) as BoardFilter | null })} />
       {filter.tag && <Button isPill onClick={() => onChange({ ...filter, tag: "" })}>Tag: {filter.tag} ✕</Button>}
     </div>
   );
