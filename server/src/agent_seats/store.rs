@@ -8,14 +8,14 @@ use crate::platform::rows::{fetch_all, fetch_optional, stored_time, time_column}
 
 const SEAT_COLUMNS: &str = "SELECT seats.household_id, seats.seat, seats.member_id, members.name, seats.provider, seats.model, seats.sealed_key, seats.daily_limit_micro_dollars, seats.is_paused, seats.key_stopped_working, seats.added_at FROM agent_seats AS seats JOIN members ON members.id = seats.member_id";
 
-fn as_text<T: serde::Serialize>(value: T) -> String {
+pub(super) fn as_text<T: serde::Serialize>(value: T) -> String {
     serde_json::to_value(value)
         .ok()
         .and_then(|value| value.as_str().map(str::to_string))
         .unwrap_or_default()
 }
 
-fn from_text<T: serde::de::DeserializeOwned>(text: String) -> HouseholdResult<T> {
+pub(super) fn from_text<T: serde::de::DeserializeOwned>(text: String) -> HouseholdResult<T> {
     Ok(serde_json::from_value(serde_json::Value::String(text))?)
 }
 
@@ -227,7 +227,7 @@ pub async fn drop_stuck_wakeups(
     Ok(())
 }
 
-fn text_from_row(row: &Row) -> HouseholdResult<String> {
+pub(super) fn text_from_row(row: &Row) -> HouseholdResult<String> {
     Ok(row.get(0)?)
 }
 

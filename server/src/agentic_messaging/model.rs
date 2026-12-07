@@ -112,6 +112,7 @@ pub struct MessageDraft {
     pub is_task: bool,
     #[serde(default)]
     pub needs_ok: bool,
+    pub agents_run_on: Option<crate::agent_seats::plan_model::AgentsRunOn>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -159,6 +160,8 @@ pub struct MessageThread {
     pub post: MessagePost,
     pub history: Vec<HistoryEntry>,
     pub agents_replying: Vec<String>,
+    #[serde(flatten)]
+    pub running: crate::agent_seats::plan_model::ThreadRunning,
 }
 
 #[derive(Debug, Clone, Deserialize)]

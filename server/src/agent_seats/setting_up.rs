@@ -177,7 +177,9 @@ impl Household {
             });
         }
         let talk_link = link_of(&connection, &actor.member.id).await?;
+        drop(connection);
         Ok(SeatsOverview {
+            subscriptions: self.plan_views(actor).await?,
             spent_today_us_dollars: seats.iter().map(|seat| seat.spent_today_us_dollars).sum(),
             daily_limit_us_dollars: seats.iter().map(|seat| seat.daily_limit_us_dollars).sum(),
             seats,

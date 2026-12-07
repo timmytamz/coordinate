@@ -3,6 +3,7 @@ use serde_json::{Value, json};
 use super::tool_calls::{ToolOutcome, as_text, parse};
 use super::tool_catalogue::tool;
 use crate::agent_seats::model::SeatReference;
+use crate::agent_seats::plan_model::ThreadRunsOnChoice;
 use crate::household::Household;
 use crate::members::model::Actor;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
@@ -13,9 +14,18 @@ pub fn catalogue() -> Vec<Value> {
     vec![
         tool(
             "list_agent_seats",
-            "Agentic households: the agents Coordinate runs itself when someone writes @Claude or @Grok in Agentic Messaging. Shows whose key pays, the model, whether each is on or paused, and what it spent today against its daily limit in US dollars. Keys are added only in the app.",
+            "Agentic households: the agents Coordinate runs itself when someone writes @Claude or @Grok in Agentic Messaging. Shows whose key pays, the model, whether each is on or paused, and what it spent today against its daily limit in US dollars. Also lists subscriptions: Claude scheduled tasks and Grok email automations Coordinate wakes instead of paying. Keys and tokens are added only in the app and never shown.",
             json!({}),
             &[],
+        ),
+        tool(
+            "choose_how_agents_run",
+            "Choose how agents Coordinate runs answer in one thread: subscription wakes them on their owner's Claude or SuperGrok plan (no API cost, a few minutes), api_key answers in seconds and costs from the daily limit.",
+            json!({
+                "post_id": { "type": "string" },
+                "agents_run_on": { "type": "string", "enum": ["subscription", "api_key"] }
+            }),
+            &["post_id", "agents_run_on"],
         ),
         tool(
             "pause_agent_seat",
@@ -32,11 +42,21 @@ pub async fn call(
     tool_name: &str,
     arguments: Value,
 ) -> HouseholdResult<ToolOutcome> {
-    if !matches!(tool_name, "list_agent_seats" | "pause_agent_seat") {
+    if !matches!(
+        tool_name,
+        "list_agent_seats" | "pause_agent_seat" | "choose_how_agents_run"
+    ) {
         return Ok(ToolOutcome::UnknownTool);
     }
     if !household.is_agentic().await? {
         return Err(HouseholdError::Forbidden(NOT_AGENTIC.into()));
+    }
+    if tool_name == "choose_how_agents_run" {
+        let choice: ThreadRunsOnChoice = parse(arguments)?;
+        let running = household
+            .choose_how_agents_run(actor, &choice.post_id, choice.agents_run_on)
+            .await?;
+        return Ok(ToolOutcome::Answer(as_text(&running)));
     }
     let overview = match tool_name {
         "pause_agent_seat" => {

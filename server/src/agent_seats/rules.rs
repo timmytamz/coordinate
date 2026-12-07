@@ -1,4 +1,5 @@
 use super::model::{SeatChange, StoredSeat};
+use super::plan_model::StoredPlan;
 use crate::members::model::{Actor, Role};
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 
@@ -35,7 +36,15 @@ pub fn is_only_a_pause(change: &SeatChange) -> bool {
 }
 
 pub fn may_change(actor: &Actor, seat: &StoredSeat) -> HouseholdResult<()> {
-    if actor.member.id == seat.member_id || actor.member.role == Role::Owner {
+    may_change_what(actor, &seat.member_id)
+}
+
+pub fn may_change_plan(actor: &Actor, plan: &StoredPlan) -> HouseholdResult<()> {
+    may_change_what(actor, &plan.member_id)
+}
+
+fn may_change_what(actor: &Actor, owner_id: &str) -> HouseholdResult<()> {
+    if actor.member.id == owner_id || actor.member.role == Role::Owner {
         return Ok(());
     }
     Err(HouseholdError::Forbidden(NOT_YOURS.into()))

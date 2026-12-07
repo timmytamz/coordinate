@@ -1,10 +1,11 @@
 use axum::extract::Path;
 use axum::http::StatusCode;
-use axum::routing::{get, post};
+use axum::routing::{get, post, put};
 use axum::{Json, Router};
 
 use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
+use crate::agent_seats::plan_model::{RunsOnChoice, ThreadRunning};
 use crate::agentic_messaging::model::{
     MessageDraft, MessageFilter, MessageLog, MessageThread, Messages, PostedMessage, ReplyText,
 };
@@ -19,6 +20,7 @@ pub fn routes() -> Router<Coordinate> {
         .route("/api/messages/{id}/replies", post(reply))
         .route("/api/messages/{id}/ok", post(give_ok))
         .route("/api/messages/{id}/answer", post(answer))
+        .route("/api/messages/{id}/agents-run-on", put(choose_runs_on))
 }
 
 async fn messages(
@@ -85,5 +87,17 @@ async fn answer(
     Ok((
         StatusCode::CREATED,
         Json(household.answer_question(&actor, &id, &reply.text).await?),
+    ))
+}
+
+async fn choose_runs_on(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Path(id): Path<String>,
+    Json(choice): Json<RunsOnChoice>,
+) -> ApiResult<ThreadRunning> {
+    Ok(Json(
+        household
+            .choose_how_agents_run(&actor, &id, choice.agents_run_on)
+            .await?,
     ))
 }

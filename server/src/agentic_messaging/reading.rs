@@ -46,6 +46,7 @@ impl Household {
             post: post_view(&thread, &replies, replies.len(), self.clock.now()),
             history: thread_log(&connection, &self.id, &thread.id).await?,
             agents_replying: seats_replying_in(&connection, &self.id, &thread.id).await?,
+            running: self.thread_running(&connection, &thread.id).await?,
         })
     }
 

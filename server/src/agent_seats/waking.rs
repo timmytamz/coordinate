@@ -3,6 +3,7 @@ use std::sync::atomic::Ordering;
 use libsql::Connection;
 
 use super::model::{SeatName, StoredSeat, WakeReason};
+use super::plan_store::{mark_plan_wakes_answered, plans_in};
 use super::prices::agent_name;
 use super::rules::{MOST_AGENT_REPLIES_IN_A_ROW, mentions_of};
 use super::store::{queue_wakeup, seats_in};
@@ -24,11 +25,20 @@ pub struct Written<'written> {
 }
 
 pub fn seat_author(seat: &StoredSeat) -> Author {
+    author_for(seat.seat, &seat.member_id, &seat.member_name)
+}
+
+fn author_for(seat: SeatName, member_id: &str, member_name: &str) -> Author {
     Author {
-        member_id: seat.member_id.clone(),
-        member_name: seat.member_name.clone(),
-        agent: Some(agent_name(seat.seat).to_string()),
+        member_id: member_id.to_string(),
+        member_name: member_name.to_string(),
+        agent: Some(agent_name(seat).to_string()),
     }
+}
+
+struct Waker {
+    seat: SeatName,
+    author: Author,
 }
 
 fn agent_replies_in_a_row(conversation: &[StoredMessage]) -> usize {
@@ -39,26 +49,25 @@ fn agent_replies_in_a_row(conversation: &[StoredMessage]) -> usize {
         .count()
 }
 
-fn has_taken_part(seat: &StoredSeat, conversation: &[StoredMessage]) -> bool {
-    let me = seat_author(seat);
+fn has_taken_part(waker: &Waker, conversation: &[StoredMessage]) -> bool {
     conversation
         .iter()
-        .any(|message| is_same_agent(&message.author, &me))
+        .any(|message| is_same_agent(&message.author, &waker.author))
 }
 
 fn who_to_wake(
-    seats: &[StoredSeat],
+    wakers: &[Waker],
     written: &Written<'_>,
     conversation: &[StoredMessage],
 ) -> Vec<(SeatName, WakeReason)> {
-    let others: Vec<&StoredSeat> = seats
+    let others: Vec<&Waker> = wakers
         .iter()
-        .filter(|seat| !is_same_agent(&seat_author(seat), written.writer))
+        .filter(|waker| !is_same_agent(&waker.author, written.writer))
         .collect();
     let mentioned: Vec<(SeatName, WakeReason)> = others
         .iter()
-        .filter(|seat| mentions_of(written.text, agent_name(seat.seat)))
-        .map(|seat| (seat.seat, WakeReason::Mentioned))
+        .filter(|waker| mentions_of(written.text, agent_name(waker.seat)))
+        .map(|waker| (waker.seat, WakeReason::Mentioned))
         .collect();
     if !mentioned.is_empty() {
         return mentioned;
@@ -66,7 +75,7 @@ fn who_to_wake(
     if written.thread.is_task && written.starts_the_thread {
         return others
             .first()
-            .map(|seat| vec![(seat.seat, WakeReason::Task)])
+            .map(|waker| vec![(waker.seat, WakeReason::Task)])
             .unwrap_or_default();
     }
     if written.writer.agent.is_some() {
@@ -74,9 +83,47 @@ fn who_to_wake(
     }
     others
         .iter()
-        .filter(|seat| has_taken_part(seat, conversation))
-        .map(|seat| (seat.seat, WakeReason::Conversation))
+        .filter(|waker| has_taken_part(waker, conversation))
+        .map(|waker| (waker.seat, WakeReason::Conversation))
         .collect()
+}
+
+async fn wakers_in(connection: &Connection, household_id: &str) -> HouseholdResult<Vec<Waker>> {
+    let mut wakers: Vec<Waker> = seats_in(connection, household_id)
+        .await?
+        .into_iter()
+        .filter(|seat| !seat.is_paused && !seat.key_stopped_working)
+        .map(|seat| Waker {
+            seat: seat.seat,
+            author: seat_author(&seat),
+        })
+        .collect();
+    for plan in plans_in(connection, household_id).await? {
+        let is_new = !wakers.iter().any(|waker| waker.seat == plan.seat);
+        if is_new && !plan.stopped_working {
+            wakers.push(Waker {
+                seat: plan.seat,
+                author: author_for(plan.seat, &plan.member_id, &plan.member_name),
+            });
+        }
+    }
+    wakers.sort_by_key(|waker| agent_name(waker.seat));
+    Ok(wakers)
+}
+
+async fn note_answers(
+    connection: &Connection,
+    household_id: &str,
+    written: &Written<'_>,
+) -> HouseholdResult<()> {
+    for plan in plans_in(connection, household_id).await? {
+        let plan_author = author_for(plan.seat, &plan.member_id, &plan.member_name);
+        if is_same_agent(&plan_author, written.writer) {
+            mark_plan_wakes_answered(connection, household_id, plan.seat, &written.thread.id)
+                .await?;
+        }
+    }
+    Ok(())
 }
 
 impl Household {
@@ -85,13 +132,12 @@ impl Household {
         connection: &Connection,
         written: Written<'_>,
     ) -> HouseholdResult<()> {
-        let seats: Vec<StoredSeat> = seats_in(connection, &self.id)
-            .await?
-            .into_iter()
-            .filter(|seat| !seat.is_paused && !seat.key_stopped_working)
-            .collect();
+        if written.writer.agent.is_some() {
+            note_answers(connection, &self.id, &written).await?;
+        }
+        let wakers = wakers_in(connection, &self.id).await?;
         let now = self.clock.now();
-        if seats.is_empty()
+        if wakers.is_empty()
             || task_state(written.thread, now) == TaskState::WaitingForOk && written.thread.is_task
         {
             return Ok(());
@@ -104,7 +150,7 @@ impl Household {
                     || message.reply_to.as_deref() == Some(&written.thread.id)
             })
             .collect();
-        let to_wake = who_to_wake(&seats, &written, &conversation);
+        let to_wake = who_to_wake(&wakers, &written, &conversation);
         if to_wake.is_empty() {
             return Ok(());
         }

@@ -1,5 +1,5 @@
 import type { Page, Route } from "@playwright/test";
-import type { SeatDraft, SeatsOverview, SeatView } from "../../src/api/agentSeats.types";
+import type { PlanDraft, PlanView, SeatDraft, SeatsOverview, SeatView } from "../../src/api/agentSeats.types";
 
 const CHOICES = {
   claude: [
@@ -13,7 +13,9 @@ const CHOICES = {
 
 export class SeatsFake {
   seats: SeatView[] = [];
+  subscriptions: PlanView[] = [];
   readonly drafts: SeatDraft[] = [];
+  readonly planDrafts: PlanDraft[] = [];
 
   static async on(page: Page): Promise<SeatsFake> {
     const fake = new SeatsFake();
@@ -24,6 +26,7 @@ export class SeatsFake {
   private overview(): SeatsOverview {
     return {
       seats: this.seats,
+      subscriptions: this.subscriptions,
       spent_today_us_dollars: this.seats.reduce((total, seat) => total + seat.spent_today_us_dollars, 0),
       daily_limit_us_dollars: this.seats.reduce((total, seat) => total + seat.daily_limit_us_dollars, 0),
       most_agent_replies_in_a_row: 6,
@@ -34,6 +37,7 @@ export class SeatsFake {
 
   private async answer(route: Route): Promise<void> {
     const request = route.request();
+    if (request.url().endsWith("/subscription")) return this.answerPlan(route);
     if (request.method() === "PUT") {
       const draft = request.postDataJSON() as SeatDraft;
       this.drafts.push(draft);
@@ -42,6 +46,15 @@ export class SeatsFake {
     if (request.method() === "PATCH") {
       const change = request.postDataJSON() as Partial<SeatView>;
       this.seats = this.seats.map((seat) => ({ ...seat, ...change }));
+    }
+    return route.fulfill({ json: this.overview() });
+  }
+
+  private async answerPlan(route: Route): Promise<void> {
+    const request = route.request();
+    if (request.method() === "PUT") {
+      this.planDrafts.push(request.postDataJSON() as PlanDraft);
+      this.subscriptions = [{ name: "claude", agent: "Claude", way: "claude_plan", owner: "Alex", is_yours: true, wakes: "Claude scheduled task trig_01Alex", stopped_working: false, wakes_this_hour: 0, most_wakes_an_hour: 25 }];
     }
     return route.fulfill({ json: this.overview() });
   }

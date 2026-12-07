@@ -51,7 +51,7 @@ impl Coordinate {
                 Err(problem) => return eprintln!("Couldn't start an agent: {problem}"),
             };
             let stop_by = (started + TIME_FOR_ALL_AGENTS).min(Instant::now() + TIME_FOR_ONE_AGENT);
-            if let Err(problem) = self.run_seat(&wakeup, stop_by).await {
+            if let Err(problem) = self.run_wakeup(&wakeup, stop_by).await {
                 eprintln!("An agent run stopped: {problem}");
             }
             if let Err(problem) = finish_wakeup(&*self.database.lock().await, &wakeup.id).await {
@@ -89,7 +89,7 @@ impl Coordinate {
         }))
     }
 
-    async fn run_seat(&self, wakeup: &Wakeup, stop_by: Instant) -> HouseholdResult<()> {
+    pub(super) async fn run_seat(&self, wakeup: &Wakeup, stop_by: Instant) -> HouseholdResult<()> {
         let Some(run) = self.seat_run(wakeup).await? else {
             return Ok(());
         };

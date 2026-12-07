@@ -36,7 +36,7 @@ pub fn author_of(actor: &Actor) -> Author {
 }
 
 impl Household {
-    pub(super) async fn agentic_connection(
+    pub(crate) async fn agentic_connection(
         &self,
     ) -> HouseholdResult<tokio::sync::MutexGuard<'_, Connection>> {
         let connection = self.database.lock().await;
@@ -46,7 +46,7 @@ impl Household {
         Ok(connection)
     }
 
-    pub(super) async fn log(
+    pub(crate) async fn log(
         &self,
         connection: &Connection,
         actor: &Actor,
@@ -107,7 +107,7 @@ impl Household {
         Ok(())
     }
 
-    pub(super) async fn thread_with_id(
+    pub(crate) async fn thread_with_id(
         &self,
         connection: &Connection,
         post_id: &str,
@@ -161,6 +161,8 @@ impl Household {
             },
         )
         .await?;
+        self.save_runs_on(&connection, &id, draft.agents_run_on)
+            .await?;
         let posted = self.thread_with_id(&connection, &id).await?;
         let what = match (draft.is_task, needs_ok) {
             (true, true) => "posted it, needing a person's OK",
