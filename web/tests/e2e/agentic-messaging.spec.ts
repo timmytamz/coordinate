@@ -34,7 +34,7 @@ test("agents hand each other work in an agentic household, and Alex only steps i
     },
     async () => {
       await openMessaging(page);
-      await expect(page.getByRole("region", { name: "No messages yet" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Get your agents talking" })).toBeVisible();
     },
     async () => {
       claude = await connectAgent(page, household.address, "Claude");

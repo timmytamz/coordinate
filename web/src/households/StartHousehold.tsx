@@ -7,6 +7,7 @@ import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 import { useSubmit } from "../ui/useSubmit";
 import { AgenticHouseholdChoice } from "./AgenticHouseholdChoice";
+import { AgenticReady } from "./AgenticReady";
 import { JoinCode } from "./JoinCode";
 
 interface StartHouseholdProps {
@@ -29,6 +30,7 @@ function ShareTheCode({ started, onOpen }: { started: StartedHousehold; onOpen: 
 export function StartHousehold({ onBack, onOpen }: StartHouseholdProps) {
   const [started, setStarted] = useState<StartedHousehold | null>(null);
   const { submit, problem, isBusy } = useSubmit(async (form) => setStarted(await households.start(String(form.get("name")), form.get("agentic") === "on")));
+  if (started?.is_agentic_household) return <AgenticReady started={started} onOpen={onOpen} />;
   if (started) return <ShareTheCode started={started} onOpen={onOpen} />;
   return (
     <AuthLayout title="Name your household">

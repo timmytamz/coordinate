@@ -6,6 +6,7 @@ import { Field } from "../ui/Field";
 import { useSubmit } from "../ui/useSubmit";
 import { LimitField } from "./LimitField";
 import { choiceFor, modelFor, ModelPicker } from "./ModelPicker";
+import { MostItCanCostBox } from "./setup/MostItCanCost";
 
 const COMPANY_KEY: Record<SeatName, { paysWith: PaysWith; label: string; hint: string }> = {
   claude: { paysWith: "anthropic", label: "An Anthropic API key", hint: "From console.anthropic.com › API keys" },
@@ -56,6 +57,7 @@ export function AddSeatForm({ seat, agent, overview, onAdded }: AddSeatFormProps
       {paysWith !== "talk_openrouter" && <Field label={paysWith === "openrouter" ? "OpenRouter key" : company.label.replace("An ", "")} name="key" autoComplete="off" placeholder={paysWith === "openrouter" ? "sk-or-…" : company.hint} />}
       <ModelPicker choices={choices} chosen={model} isOpenRouter={isOpenRouter} onChoose={setModel} />
       <LimitField agent={agent} limit={limit} onChange={setLimit} choice={chosenChoice} />
+      <MostItCanCostBox agent={agent} seat={seat} limit={limit} overview={overview} />
       {problem && <p role="alert" className="problem">{problem}</p>}
       <div><Button isStrong type="submit" disabled={isBusy}>{isBusy ? "Checking the key…" : `Check the key and add ${agent}`}</Button></div>
     </form>

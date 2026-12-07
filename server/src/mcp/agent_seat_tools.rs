@@ -46,7 +46,7 @@ pub async fn call(
         tool_name,
         "list_agent_seats" | "pause_agent_seat" | "choose_how_agents_run"
     ) {
-        return Ok(ToolOutcome::UnknownTool);
+        return super::agentic_setup_tools::call(household, actor, tool_name, arguments).await;
     }
     if !household.is_agentic().await? {
         return Err(HouseholdError::Forbidden(NOT_AGENTIC.into()));

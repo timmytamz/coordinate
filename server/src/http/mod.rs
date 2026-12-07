@@ -3,6 +3,7 @@ pub mod activity_routes;
 pub mod agent_routes;
 pub mod agent_seat_routes;
 pub mod agentic_messaging_routes;
+pub mod agentic_setup_routes;
 pub mod agents_after_each_visit;
 pub mod auth;
 pub mod avatar_routes;
