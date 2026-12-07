@@ -106,7 +106,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "shopping_list_to_send",
-            "The shopping list ready to send on with your own tools, like a Woolworths cart, Todoist or notes: plain lines, text, items with amounts and prices, and the estimated total. Give meal_plan_id for just that plan's shopping. Then call mark_shopping_sent.",
+            "The shopping list ready to send on with your own tools, like a Woolworths cart, Todoist or notes, in supermarket aisle order: lines (one item each, for a cart or to-do app), text (the same under aisle headings, for notes), items with amounts and prices, and the estimated total. Give meal_plan_id for just that plan's shopping. Then call mark_shopping_sent.",
             json!({ "meal_plan_id": { "type": "string" } }),
             &[],
         ),

@@ -19,6 +19,7 @@ import "./theme/avatars.css";
 import "./theme/motion.css";
 import "./theme/games.css";
 import "./theme/quickAdd.css";
+import "./theme/shopping.css";
 import "./theme/mealPrep.css";
 import "./theme/saving.css";
 import "./theme/privacy.css";

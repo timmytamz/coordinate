@@ -1,3 +1,4 @@
+use super::aisle_sorting::{in_store_order, placed_in_aisle, remembered_aisles};
 use super::model::{ShoppingDetails, ShoppingDraft, ShoppingEntry, ShoppingSection};
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
@@ -9,11 +10,12 @@ use crate::platform::records::{RecordKind, load, load_all};
 
 impl Household {
     pub async fn shopping_list(&self) -> HouseholdResult<Vec<ShoppingEntry>> {
-        Ok(self
-            .every_shopping_entry()
-            .await?
+        let every_entry = self.every_shopping_entry().await?;
+        let remembered = remembered_aisles(&every_entry);
+        Ok(every_entry
             .into_iter()
             .filter(|entry| entry.bought_at.is_none())
+            .map(|entry| placed_in_aisle(entry, &remembered))
             .collect())
     }
 
@@ -31,10 +33,12 @@ impl Household {
         section: Option<ShoppingSection>,
     ) -> HouseholdResult<Vec<ShoppingEntry>> {
         let entries = self.shopping_list().await?;
-        Ok(entries
-            .into_iter()
-            .filter(|entry| section.is_none_or(|wanted| entry.section == wanted))
-            .collect())
+        Ok(in_store_order(
+            entries
+                .into_iter()
+                .filter(|entry| section.is_none_or(|wanted| entry.section == wanted))
+                .collect(),
+        ))
     }
 
     pub async fn add_to_shopping_list(
@@ -65,10 +69,12 @@ impl Household {
             place_when_bought: details.place_when_bought,
             sent_to: None,
             sent_at: None,
+            aisle: draft.aisle,
+            aisle_chosen: draft.aisle.is_some(),
         };
         let summary = format!("Shopping list: {}", entry.name);
         self.store_shopping_entry(actor, &entry, summary).await?;
-        Ok(entry)
+        self.placed_in_its_aisle(entry).await
     }
 
     pub async fn mark_bought(

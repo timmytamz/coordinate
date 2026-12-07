@@ -1,6 +1,7 @@
 use chrono::NaiveDateTime;
 use serde::{Deserialize, Serialize};
 
+use super::aisles::Aisle;
 use crate::inventory::model::Place;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -33,6 +34,10 @@ pub struct ShoppingEntry {
     pub sent_to: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sent_at: Option<NaiveDateTime>,
+    #[serde(default)]
+    pub aisle: Option<Aisle>,
+    #[serde(default)]
+    pub aisle_chosen: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -40,6 +45,26 @@ pub struct ShoppingDraft {
     pub name: String,
     #[serde(default)]
     pub section: ShoppingSection,
+    #[serde(default)]
+    pub aisle: Option<Aisle>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AisleChange {
+    pub aisle: Aisle,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct AisleGroup {
+    pub aisle: Aisle,
+    pub name: &'static str,
+    pub entries: Vec<ShoppingEntry>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ShoppingByAisle {
+    pub aisles: Vec<AisleGroup>,
 }
 
 #[derive(Debug, Clone, Default)]

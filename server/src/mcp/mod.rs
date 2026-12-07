@@ -14,6 +14,7 @@ pub mod protocol;
 pub mod reservation_tools;
 pub mod search_tools;
 pub mod session;
+mod shopping_aisle_tools;
 pub mod stdio;
 pub mod team_feedback_tools;
 pub mod tool_calls;

@@ -4,25 +4,39 @@ import type { ShoppingEntry, ShoppingSection } from "../api/household.types";
 import { useResource } from "../api/useResource";
 import { useHouseholdChanges } from "../quickAdd/QuickAddProvider";
 import { useToast } from "../ui/Toast";
+import { chooseListOrder, listOrderOnThisDevice } from "./listOrder";
+import type { ListOrder } from "./shopping.types";
+import { useAisleMoving } from "./useAisleMoving";
 
 async function loadShopping() {
-  const [entries, members] = await Promise.all([household.shopping(), household.members()]);
-  return { entries, members };
+  const [entries, members, aisles] = await Promise.all([household.shopping(), household.members(), household.shoppingAisles()]);
+  return { entries, members, aisles };
 }
 
 export function useShopping() {
   const [section, setSection] = useState<ShoppingSection>("everyday");
+  const [order, setOrder] = useState<ListOrder>(listOrderOnThisDevice);
   const shopping = useResource(loadShopping, useHouseholdChanges());
+  const aisles = shopping.value?.aisles ?? [];
+  const aisleMoving = useAisleMoving(aisles, shopping.reload);
   const toast = useToast();
   const bought = async (entry: ShoppingEntry) => {
     await household.markBought(entry.id);
     shopping.reload();
     toast.show({ text: `Bought ${entry.name}`, undo: async () => { await undoLatestChangeTo(entry.id); shopping.reload(); } });
   };
+  const chooseOrder = (next: ListOrder) => {
+    chooseListOrder(next);
+    setOrder(next);
+  };
   return {
     shopping,
     entries: shopping.value?.entries ?? [],
     members: shopping.value?.members ?? [],
+    aisles,
+    order,
+    chooseOrder,
+    aisleMoving,
     section,
     showSection: setSection,
     bought,

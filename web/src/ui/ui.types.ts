@@ -6,6 +6,7 @@ export type PanelTone = "blue" | "pink" | "cream" | "plain";
 export interface ToastMessage {
   text: string;
   undo?: () => Promise<void>;
+  tryAgain?: () => Promise<void>;
 }
 
 export interface ToastControls {

@@ -2,6 +2,8 @@ use serde_json::{Value, json};
 
 const PLACES: [&str; 4] = ["fridge", "freezer", "pantry", "house"];
 const CADENCES: [&str; 5] = ["once", "daily", "weekly", "fortnightly", "monthly"];
+use crate::shopping::aisles::Aisle;
+
 const SHOPPING_SECTIONS: [&str; 2] = ["everyday", "meal_prep"];
 const LOCAL_TIME: &str = "Local household time, like 2026-12-05T09:00:00";
 
@@ -41,6 +43,7 @@ pub fn household_tools() -> Vec<Value> {
     tools.extend(super::search_tools::catalogue());
     tools.extend(super::reservation_tools::catalogue());
     tools.extend(super::backup_tools::catalogue());
+    tools.extend(super::shopping_aisle_tools::catalogue());
     tools.extend(super::household_catalogue::people_and_household_tools());
     tools.extend(super::household_catalogue::account_tools());
     tools.extend(super::trip_catalogue::household_trip_tools());
@@ -155,14 +158,14 @@ fn inventory_tools() -> Vec<Value> {
         ),
         tool(
             "list_shopping",
-            "The shared shopping list. It has two sections: everyday and meal_prep (ingredients for planned meals). Leave out section for both.",
-            json!({ "section": { "type": "string", "enum": SHOPPING_SECTIONS } }),
+            "The shared shopping list, in the order you walk an Australian supermarket (fruit & veg first, dairy and frozen last); each entry has its aisle. It has two sections: everyday and meal_prep (ingredients for planned meals). Leave out section for both. Set by_aisle to get it grouped under aisle headings.",
+            json!({ "section": { "type": "string", "enum": SHOPPING_SECTIONS }, "by_aisle": { "type": "boolean" } }),
             &[],
         ),
         tool(
             "add_to_shopping_list",
-            "Add something to buy. Put ingredients for planned meals in the meal_prep section; everything else goes in everyday, the default.",
-            json!({ "name": { "type": "string" }, "section": { "type": "string", "enum": SHOPPING_SECTIONS } }),
+            "Add something to buy. Put ingredients for planned meals in the meal_prep section; everything else goes in everyday, the default. Coordinate picks its aisle (from what the household chose before, else a guess); give aisle only when you know better.",
+            json!({ "name": { "type": "string" }, "section": { "type": "string", "enum": SHOPPING_SECTIONS }, "aisle": { "type": "string", "enum": Aisle::CHOICES } }),
             &["name"],
         ),
         tool(

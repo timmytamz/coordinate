@@ -1,6 +1,6 @@
 use axum::extract::{Path, Query};
 use axum::http::StatusCode;
-use axum::routing::{delete, get, post};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 
 use super::auth::InHousehold;
@@ -9,7 +9,8 @@ use crate::coordinate::Coordinate;
 use crate::inventory::model::ItemView;
 use crate::inventory::requests::{AmountChange, ItemDraft, PlaceFilter};
 use crate::members::access::HouseholdAccess;
-use crate::shopping::model::{ShoppingDraft, ShoppingEntry};
+use crate::shopping::aisles::{Aisle, AisleName};
+use crate::shopping::model::{AisleChange, ShoppingDraft, ShoppingEntry};
 
 pub fn routes() -> Router<Coordinate> {
     Router::new()
@@ -22,6 +23,8 @@ pub fn routes() -> Router<Coordinate> {
             get(shopping_list).post(add_to_shopping_list),
         )
         .route("/api/shopping/{entry_id}/bought", post(mark_bought))
+        .route("/api/shopping/aisles", get(aisles))
+        .route("/api/shopping/{entry_id}/aisle", put(change_aisle))
 }
 
 async fn list(
@@ -84,4 +87,20 @@ async fn mark_bought(
     Path(entry_id): Path<String>,
 ) -> ApiResult<ShoppingEntry> {
     Ok(Json(household.mark_bought(&actor, &entry_id).await?))
+}
+
+async fn aisles() -> Json<Vec<AisleName>> {
+    Json(Aisle::every_aisle_named())
+}
+
+async fn change_aisle(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Path(entry_id): Path<String>,
+    Json(change): Json<AisleChange>,
+) -> ApiResult<ShoppingEntry> {
+    Ok(Json(
+        household
+            .set_shopping_aisle(&actor, &entry_id, change)
+            .await?,
+    ))
 }
