@@ -114,3 +114,8 @@ pub struct LineToSend {
     pub amount: String,
     pub estimated_cost: Option<f64>,
 }
+
+#[derive(Debug, Clone, Copy, Default, Deserialize)]
+pub struct SectionChoice {
+    pub section: Option<ShoppingSection>,
+}

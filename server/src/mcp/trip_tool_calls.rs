@@ -210,10 +210,7 @@ pub async fn call_for_member(
                 .change_trip(&access, parse::<TripChanges>(without_trip_id(arguments))?)
                 .await?,
         ),
-        "delete_trip" => {
-            coordinate.delete_trip(&access).await?;
-            "Deleted the trip.".to_string()
-        }
+        "delete_trip" => as_text(&coordinate.delete_trip(&access, &household_access).await?),
         "trip_invite_link" => as_text(&coordinate.turn_on_trip_invite(&access).await?),
         "stop_trip_invite_link" => {
             coordinate.turn_off_trip_invite(&access).await?;

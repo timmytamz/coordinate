@@ -3,6 +3,7 @@ import { Chip } from "../ui/Chip";
 import { choreDays } from "./choreDays";
 import type { ChoreDay } from "./choreDays.types";
 import type { WeekGrid } from "./weekGrid.types";
+import { ChoreName } from "./ChoreName";
 
 const MOST_DOTS = 3;
 
@@ -30,7 +31,7 @@ function DayCard({ day, today }: { day: ChoreDay; today: string }) {
       {day.chores.length === 0 && <div className="muted">Nothing planned</div>}
       {day.chores.map(({ chore, personName, colour }) => (
         <div key={chore.id} className="row">
-          <span>{chore.title} <Chip text={personName} tone={colour} /></span>
+          <span><ChoreName chore={chore} /> <Chip text={personName} tone={colour} /></span>
           <span className="row-end">{chore.starts_at && clockTime(chore.starts_at)} · {chore.minutes} min</span>
         </div>
       ))}

@@ -5,23 +5,27 @@ use axum::{Json, Router};
 
 use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
+use crate::activity::model::ChangeReceipt;
 use crate::coordinate::Coordinate;
 use crate::inventory::model::ItemView;
-use crate::inventory::requests::{AmountChange, ItemDraft, PlaceFilter};
+use crate::inventory::requests::{AmountChange, ItemChanges, ItemDraft, PlaceChoice, PlaceFilter};
 use crate::members::access::HouseholdAccess;
 use crate::shopping::aisles::{Aisle, AisleName};
-use crate::shopping::model::{AisleChange, ShoppingDraft, ShoppingEntry};
+use crate::shopping::model::{AisleChange, SectionChoice, ShoppingDraft, ShoppingEntry};
 
 pub fn routes() -> Router<Coordinate> {
     Router::new()
         .route("/api/items", get(list).post(add))
         .route("/api/items/attention", get(attention))
-        .route("/api/items/{item_id}", delete(remove))
+        .route("/api/items/clear", post(clear_place))
+        .route("/api/items/{item_id}", delete(remove).patch(change))
         .route("/api/items/{item_id}/adjust", post(adjust))
         .route(
             "/api/shopping",
             get(shopping_list).post(add_to_shopping_list),
         )
+        .route("/api/shopping/clear", post(clear_shopping_list))
+        .route("/api/shopping/{entry_id}", delete(take_off_list))
         .route("/api/shopping/{entry_id}/bought", post(mark_bought))
         .route("/api/shopping/aisles", get(aisles))
         .route("/api/shopping/{entry_id}/aisle", put(change_aisle))
@@ -101,6 +105,45 @@ async fn change_aisle(
     Ok(Json(
         household
             .set_shopping_aisle(&actor, &entry_id, change)
+            .await?,
+    ))
+}
+
+async fn change(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Path(item_id): Path<String>,
+    Json(changes): Json<ItemChanges>,
+) -> ApiResult<ItemView> {
+    Ok(Json(
+        household.change_item(&actor, &item_id, changes).await?,
+    ))
+}
+
+async fn clear_place(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Json(choice): Json<PlaceChoice>,
+) -> ApiResult<ChangeReceipt> {
+    Ok(Json(household.clear_place(&actor, choice.place).await?))
+}
+
+async fn take_off_list(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Path(entry_id): Path<String>,
+) -> ApiResult<ChangeReceipt> {
+    Ok(Json(
+        household
+            .remove_from_shopping_list(&actor, &entry_id)
+            .await?,
+    ))
+}
+
+async fn clear_shopping_list(
+    InHousehold(HouseholdAccess { household, actor }): InHousehold,
+    Json(choice): Json<SectionChoice>,
+) -> ApiResult<ChangeReceipt> {
+    Ok(Json(
+        household
+            .clear_shopping_list(&actor, choice.section)
             .await?,
     ))
 }

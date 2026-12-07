@@ -48,3 +48,20 @@ pub async fn recent_notes(
     )
     .await
 }
+
+fn id_from_row(row: &Row) -> HouseholdResult<String> {
+    Ok(row.get(0)?)
+}
+
+pub async fn note_ids_of(
+    connection: &Connection,
+    household_id: &str,
+) -> HouseholdResult<Vec<String>> {
+    fetch_all(
+        connection,
+        "SELECT id FROM notes WHERE household_id = ?1 ORDER BY rowid DESC",
+        params![household_id],
+        id_from_row,
+    )
+    .await
+}

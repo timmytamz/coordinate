@@ -37,16 +37,17 @@ pub async fn record_change(
     actor: &Actor,
     change: Change<'_>,
     happened_at: NaiveDateTime,
-) -> HouseholdResult<()> {
+) -> HouseholdResult<String> {
+    let change_id = new_id();
     let record_kind = serde_json::to_value(change.record_kind)?
         .as_str()
         .unwrap_or_default()
         .to_string();
     connection.execute(
         "INSERT INTO activity (id, household_id, member_id, agent, summary, record_kind, record_id, before_body, happened_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
-        params![new_id(), household_id, actor.member.id.as_str(), actor.agent.clone(), change.summary, record_kind, change.record_id, change.before_body, stored_time(happened_at)],
+        params![change_id.as_str(), household_id, actor.member.id.as_str(), actor.agent.clone(), change.summary, record_kind, change.record_id, change.before_body, stored_time(happened_at)],
     ).await?;
-    Ok(())
+    Ok(change_id)
 }
 
 pub async fn recent_entries(

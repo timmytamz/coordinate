@@ -5,7 +5,7 @@ import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 import { useSubmit } from "../ui/useSubmit";
-import { Sheet } from "./Sheet";
+import { Sheet } from "../ui/Sheet";
 import { centsFromTyped, dayParts } from "./tripWords";
 import type { TripControls } from "./useTrip";
 

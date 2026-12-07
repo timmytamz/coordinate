@@ -44,6 +44,7 @@ pub fn household_tools() -> Vec<Value> {
     tools.extend(super::reservation_tools::catalogue());
     tools.extend(super::backup_tools::catalogue());
     tools.extend(super::shopping_aisle_tools::catalogue());
+    tools.extend(super::clearing_tools::catalogue());
     tools.extend(super::household_catalogue::people_and_household_tools());
     tools.extend(super::household_catalogue::account_tools());
     tools.extend(super::trip_catalogue::household_trip_tools());
@@ -193,9 +194,12 @@ fn conversation_tools() -> Vec<Value> {
         ),
         tool(
             "undo_change",
-            "Undo one change from recent_changes.",
-            json!({ "change_id": { "type": "string" } }),
-            &["change_id"],
+            "Undo one change from recent_changes, or every change a clear or delete returned (pass its change_ids).",
+            json!({
+                "change_id": { "type": "string" },
+                "change_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+            }),
+            &[],
         ),
     ]
 }

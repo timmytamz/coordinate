@@ -7,7 +7,7 @@ import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 import { useSubmit } from "../ui/useSubmit";
-import { Sheet } from "./Sheet";
+import { Sheet } from "../ui/Sheet";
 import { centsFromTyped, dollars } from "./tripWords";
 import type { TripControls } from "./useTrip";
 

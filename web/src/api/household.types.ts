@@ -141,7 +141,7 @@ export interface ActivityEntry {
   member_name: string;
   agent: string | null;
   summary: string;
-  record_kind: "chore" | "item" | "shopping_entry";
+  record_kind: "chore" | "item" | "shopping_entry" | "meal_plan" | "trip" | "agent_note";
   record_id: string;
   happened_at: string;
   undone_at: string | null;

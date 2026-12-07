@@ -24,3 +24,21 @@ pub struct Change<'change> {
     pub record_id: &'change str,
     pub before_body: Option<String>,
 }
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct ChangeReceipt {
+    pub cleared: usize,
+    pub change_ids: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct NotUndone {
+    pub change_id: String,
+    pub reason: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct UndoReport {
+    pub undone: Vec<ActivityEntry>,
+    pub not_undone: Vec<NotUndone>,
+}

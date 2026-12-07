@@ -1,3 +1,4 @@
+use crate::platform::nullable::set_or_cleared;
 use chrono::NaiveDate;
 use serde::Deserialize;
 
@@ -20,7 +21,8 @@ pub struct TripChanges {
     pub name: Option<String>,
     pub place: Option<String>,
     pub starts_on: Option<NaiveDate>,
-    pub ends_on: Option<NaiveDate>,
+    #[serde(default, deserialize_with = "set_or_cleared")]
+    pub ends_on: Option<Option<NaiveDate>>,
     pub colour: Option<TripColour>,
 }
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { MealPlan, PlannedMeal } from "../api/mealPlans.types";
 import { localToday } from "../time/formatting";
 import { CookMode } from "./CookMode";
+import { CancelPlan } from "./CancelPlan";
 import { DayCard } from "./DayCard";
 import { DishSheet } from "./DishSheet";
 import { nextMealToCook } from "./mealPrepWords";
@@ -11,11 +12,12 @@ interface MealPrepPlanProps {
   plan: MealPlan;
   onCooked: (meal: PlannedMeal, from: Element | null) => void;
   onBought: (entryId: string) => void;
+  onCancelled: () => void;
 }
 
 type Open = { meal: PlannedMeal; isCooking: boolean } | null;
 
-export function MealPrepPlan({ plan, onCooked, onBought }: MealPrepPlanProps) {
+export function MealPrepPlan({ plan, onCooked, onBought, onCancelled }: MealPrepPlanProps) {
   const [open, setOpen] = useState<Open>(null);
   const nextId = nextMealToCook(plan, localToday());
   return (
@@ -32,6 +34,7 @@ export function MealPrepPlan({ plan, onCooked, onBought }: MealPrepPlanProps) {
       </div>
       <ToBuyForMealPrep plan={plan} onBought={onBought} />
       <AlreadyAtHome plan={plan} />
+      <div className="sheet-actions"><CancelPlan plan={plan} onCancelled={onCancelled} /></div>
       {open && !open.isCooking && <DishSheet meal={open.meal} onClose={() => setOpen(null)} onStartCooking={() => setOpen({ meal: open.meal, isCooking: true })} />}
       {open?.isCooking && <CookMode meal={open.meal} onClose={() => setOpen(null)} />}
     </div>

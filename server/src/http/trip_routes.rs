@@ -6,6 +6,7 @@ use axum::{Json, Router};
 use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
 use super::trip_access::OnTrip;
+use crate::activity::model::ChangeReceipt;
 use crate::coordinate::Coordinate;
 use crate::members::access::HouseholdAccess;
 use crate::trips::access::TripAccess;
@@ -82,9 +83,13 @@ async fn change(
 async fn forget(
     State(coordinate): State<Coordinate>,
     OnTrip(access): OnTrip,
-) -> Result<StatusCode, ApiError> {
-    coordinate.delete_trip(&access).await?;
-    Ok(StatusCode::NO_CONTENT)
+    in_household: Result<InHousehold, ApiError>,
+) -> ApiResult<ChangeReceipt> {
+    access.only_for_the_household()?;
+    let InHousehold(household_access) = in_household?;
+    Ok(Json(
+        coordinate.delete_trip(&access, &household_access).await?,
+    ))
 }
 
 async fn add_plan(

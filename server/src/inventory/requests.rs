@@ -3,6 +3,7 @@ use serde::Deserialize;
 
 use super::model::Place;
 use crate::meal_plans::amounts::amount_when_not_said;
+use crate::platform::nullable::set_or_cleared;
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct ItemDraft {
@@ -24,4 +25,21 @@ pub struct AmountChange {
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 pub struct PlaceFilter {
     pub place: Option<Place>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ItemChanges {
+    pub name: Option<String>,
+    pub place: Option<Place>,
+    pub unit: Option<String>,
+    #[serde(default, deserialize_with = "set_or_cleared")]
+    pub use_by: Option<Option<NaiveDate>>,
+    #[serde(default, deserialize_with = "set_or_cleared")]
+    pub low_at: Option<Option<f64>>,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+pub struct PlaceChoice {
+    pub place: Place,
 }

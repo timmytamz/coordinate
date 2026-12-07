@@ -94,7 +94,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "cancel_meal_plan",
-            "Cancel a meal plan: frees the saved food and takes its unbought meal prep shopping off the list. Bought things stay.",
+            "Cancel a meal plan: frees the saved food and takes its unbought meal prep shopping off the list. Bought things stay. Pass the change_ids it returns to undo_change to bring it all back.",
             json!({ "plan_id": { "type": "string" } }),
             &["plan_id"],
         ),
@@ -161,13 +161,11 @@ pub async fn call(
                     .await?,
             )
         }
-        "cancel_meal_plan" => {
-            household
+        "cancel_meal_plan" => as_text(
+            &household
                 .cancel_meal_plan(actor, &parse::<PlanChoice>(arguments)?.plan_id)
-                .await?;
-            "Cancelled. Saved food is free again and its unbought shopping is off the list."
-                .to_string()
-        }
+                .await?,
+        ),
         _ => return call_sending_tool(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))

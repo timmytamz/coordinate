@@ -6,6 +6,7 @@ import { AgentAddress } from "./AgentAddress";
 import { CostsTab } from "./CostsTab";
 import { IdeasTab } from "./IdeasTab";
 import { InviteSheet } from "./InviteSheet";
+import { EditTripSheet } from "./EditTripSheet";
 import { PackingTab } from "./PackingTab";
 import { PlanTab } from "./PlanTab";
 import { TripHero } from "./TripHero";
@@ -38,6 +39,7 @@ export function TripPage({ tripId, onBack }: TripPageProps) {
   const controls = useTrip(tripId);
   const [tab, setTab] = useState<TripTab>("Plan");
   const [isInviting, setIsInviting] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const { trip, problem } = controls;
   return (
     <div className="trip-page">
@@ -51,7 +53,7 @@ export function TripPage({ tripId, onBack }: TripPageProps) {
       {!trip && !problem && <LoadingPlaceholder label="Loading the trip" panels={2} rows={3} />}
       {trip && (
         <>
-          <TripHero trip={trip} onInvite={trip.you.is_guest ? null : () => setIsInviting(true)} />
+          <TripHero trip={trip} onInvite={trip.you.is_guest ? null : () => setIsInviting(true)} onEdit={trip.you.is_guest ? null : () => setIsEditing(true)} />
           {trip.agent_path && <AgentAddress tripId={trip.id} agentPath={trip.agent_path} />}
           <TripTabs current={tab} onChoose={setTab} />
           <div className="trip-panels">
@@ -64,6 +66,7 @@ export function TripPage({ tripId, onBack }: TripPageProps) {
               );
             })}
           </div>
+          {isEditing && <EditTripSheet trip={trip} onSaved={() => { setIsEditing(false); controls.reload(); }} onDeleted={() => onBack?.()} onClose={() => setIsEditing(false)} />}
           {isInviting && <InviteSheet trip={trip} controls={controls} onClose={() => setIsInviting(false)} />}
         </>
       )}

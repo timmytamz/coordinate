@@ -1,6 +1,7 @@
 import { clockTime, dayLabel } from "../time/formatting";
 import { toneClass } from "../ui/tones";
 import type { WeekGrid } from "./weekGrid.types";
+import { ChoreName } from "./ChoreName";
 
 export function WeekTable({ grid, today }: { grid: WeekGrid; today: string }) {
   return (
@@ -18,7 +19,7 @@ export function WeekTable({ grid, today }: { grid: WeekGrid; today: string }) {
             {row.days.map((box) => (
               <span role="gridcell" key={box.date} className="week-box">
                 {box.chores.map((chore) => (
-                  <span key={chore.id} className={`week-chore ${toneClass(row.colour)}`}>{chore.title} {chore.starts_at && clockTime(chore.starts_at)}</span>
+                  <span key={chore.id} className={`week-chore ${toneClass(row.colour)}`}><ChoreName chore={chore} /> {chore.starts_at && clockTime(chore.starts_at)}</span>
                 ))}
               </span>
             ))}

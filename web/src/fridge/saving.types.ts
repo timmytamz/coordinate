@@ -1,3 +1,4 @@
+import type { ItemChanges } from "../api/clearing.types";
 import type { ItemView, Member, SavedFor } from "../api/household.types";
 
 export interface SavingSheetProps {
@@ -9,6 +10,8 @@ export interface SavingSheetProps {
   onFreed: (item: ItemView, saving: SavedFor) => void;
   onSaved: () => void;
   onAddToShopping: (item: ItemView) => void;
+  onChange: (item: ItemView, changes: ItemChanges) => Promise<void>;
+  onRemove: (item: ItemView) => void;
 }
 
 export interface SaveSomeFormProps {

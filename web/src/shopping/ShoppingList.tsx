@@ -2,7 +2,7 @@ import type { AisleName, Member, ShoppingEntry } from "../api/household.types";
 import { EmptyNote } from "../ui/Note";
 import { aisleNameOf, groupedByAisle } from "./aisleGroups";
 import { aisleToneClass } from "./aisleTones";
-import type { ListOrder } from "./shopping.types";
+import type { ListOrder, ShoppingRowActions } from "./shopping.types";
 import { ShoppingRow } from "./ShoppingRow";
 
 interface ShoppingListProps {
@@ -12,16 +12,15 @@ interface ShoppingListProps {
   members: Member[];
   aisles: AisleName[];
   order: ListOrder;
-  onChangeAisle: (entry: ShoppingEntry) => void;
-  onBought: (entry: ShoppingEntry) => void;
+  actions: ShoppingRowActions;
 }
 
 const NOT_SURE_HINT = "Not sure where these go. Tap Aisle to sort them.";
 
-export function ShoppingList({ label, emptyText, entries, members, aisles, order, onChangeAisle, onBought }: ShoppingListProps) {
+export function ShoppingList({ label, emptyText, entries, members, aisles, order, actions }: ShoppingListProps) {
   const nameOf = (memberId: string) => members.find((member) => member.id === memberId)?.name ?? "someone";
   const rowFor = (entry: ShoppingEntry) => (
-    <ShoppingRow key={entry.id} entry={entry} addedBy={nameOf(entry.added_by)} aisleName={aisleNameOf(entry, aisles)} isAisleShown={order === "as_added"} onChangeAisle={onChangeAisle} onBought={onBought} />
+    <ShoppingRow key={entry.id} entry={entry} addedBy={nameOf(entry.added_by)} aisleName={aisleNameOf(entry, aisles)} isAisleShown={order === "as_added"} actions={actions} />
   );
   if (entries.length === 0) return <EmptyNote>{emptyText}</EmptyNote>;
   if (order === "as_added") return <ul aria-label={label} className="shopping-rows">{entries.map(rowFor)}</ul>;

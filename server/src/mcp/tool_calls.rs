@@ -135,11 +135,7 @@ async fn call_conversation_tool(
             "Posted to the dashboard inbox.".to_string()
         }
         "recent_changes" => as_text(&household.activity().await?),
-        "undo_change" => as_text(
-            &household
-                .undo(&parse::<UndoArguments>(arguments)?.change_id)
-                .await?,
-        ),
+        "undo_change" => undo_change(household, parse(arguments)?).await?,
         _ => {
             return super::people_and_feedback_tools::call(household, actor, tool_name, arguments)
                 .await;
@@ -225,4 +221,14 @@ pub fn parse<T: DeserializeOwned>(arguments: Value) -> HouseholdResult<T> {
 
 pub fn as_text<T: Serialize>(value: &T) -> String {
     serde_json::to_string_pretty(value).unwrap_or_default()
+}
+
+async fn undo_change(household: &Household, choice: UndoArguments) -> HouseholdResult<String> {
+    match (choice.change_id, choice.change_ids) {
+        (Some(change_id), None) => Ok(as_text(&household.undo(&change_id).await?)),
+        (None, Some(change_ids)) => Ok(as_text(&household.undo_changes(&change_ids).await?)),
+        _ => Err(HouseholdError::Invalid(
+            "Give change_id for one change, or change_ids for several".into(),
+        )),
+    }
 }

@@ -54,19 +54,23 @@ pub async fn trips_of(connection: &Connection, household_id: &str) -> HouseholdR
     .await
 }
 
-pub async fn forget_trip(connection: &Connection, trip_id: &str) -> HouseholdResult<()> {
-    for table_and_column in [
-        "trips WHERE id",
-        "trip_guests WHERE trip_id",
-        "trip_invites WHERE trip_id",
-    ] {
-        connection
-            .execute(
-                &format!("DELETE FROM {table_and_column} = ?1"),
-                params![trip_id],
-            )
-            .await?;
-    }
+pub async fn lock_everyone_out(
+    connection: &Connection,
+    trip_id: &str,
+    locked_at: &str,
+) -> HouseholdResult<()> {
+    connection
+        .execute(
+            "UPDATE trip_guests SET left_at = ?2 WHERE trip_id = ?1 AND left_at IS NULL",
+            params![trip_id, locked_at],
+        )
+        .await?;
+    connection
+        .execute(
+            "DELETE FROM trip_invites WHERE trip_id = ?1",
+            params![trip_id],
+        )
+        .await?;
     Ok(())
 }
 

@@ -86,14 +86,16 @@ impl Household {
             record_id: tracked.record_id,
             before_body,
         };
-        store::record_change(&connection, &self.id, actor, change, self.clock.now()).await
+        store::record_change(&connection, &self.id, actor, change, self.clock.now())
+            .await
+            .map(drop)
     }
 
     pub(crate) async fn delete_tracked(
         &self,
         actor: &Actor,
         tracked: TrackedRecord<'_>,
-    ) -> HouseholdResult<()> {
+    ) -> HouseholdResult<String> {
         let connection = self.database.lock().await;
         let before_body = load_body(
             &connection,

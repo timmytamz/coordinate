@@ -2,6 +2,7 @@ import { useState } from "react";
 import { trips } from "../api/trips";
 import type { TripSummary } from "../api/trips.types";
 import { useResource } from "../api/useResource";
+import { useHouseholdChanges } from "../quickAdd/QuickAddProvider";
 import { Button } from "../ui/Button";
 import { LoadingPlaceholder } from "../ui/LoadingPlaceholder";
 import { PageHeader } from "../ui/PageHeader";
@@ -32,7 +33,7 @@ function NoTripsYet() {
 }
 
 function TripList() {
-  const list = useResource(trips.list);
+  const list = useResource(trips.list, useHouseholdChanges());
   const [isStarting, setIsStarting] = useState(false);
   return (
     <>
