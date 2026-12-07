@@ -20,6 +20,7 @@ pub mod notification_routes;
 pub mod oauth_routes;
 pub mod privacy_routes;
 pub mod public_address;
+pub mod release_routes;
 pub mod reminders_on_each_visit;
 pub mod request_log;
 pub mod reservation_routes;

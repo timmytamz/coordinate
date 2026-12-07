@@ -17,6 +17,7 @@ use crate::coordinate::Coordinate;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::records::{RecordKind, load_everywhere};
 use crate::platform::rows::stored_time;
+use crate::releases::announcement_store::forget_old_update_notices;
 
 const LAST_CHECK_SETTING: &str = "reminders_checked_at";
 const NEVER: &str = "0";
@@ -29,6 +30,7 @@ impl Coordinate {
     }
 
     pub async fn send_due_reminders(&self) -> HouseholdResult<()> {
+        self.note_this_version().await?;
         let now = self.clock.now_utc();
         if !self.claim_this_check(now).await? {
             return Ok(());
@@ -46,6 +48,11 @@ impl Coordinate {
             &*self.database.lock().await,
             now - Duration::days(KEPT_FOR_DAYS),
             self.clock.now() - Duration::days(KEPT_FOR_DAYS),
+        )
+        .await?;
+        forget_old_update_notices(
+            &*self.database.lock().await,
+            now - Duration::days(KEPT_FOR_DAYS),
         )
         .await
     }

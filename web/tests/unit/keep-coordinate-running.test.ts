@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { addressesCalled, copyOnGitHub, keepCoordinateRunning, latestOnGitHub } from "./support/keep-running";
+import { releaseNotesAfterUpdating } from "./support/releases";
 import { latestCoordinate } from "./support/your-copy";
 
 const WORKFLOW = path.resolve(import.meta.dirname, "../../../.github/workflows/keep-coordinate-running.yml");
@@ -69,7 +70,7 @@ describe("keeping your copy of Coordinate running, with nothing to set up", () =
   });
 
   it("sends nothing to Vercel when your copy is already up to date", () => {
-    const target = copyOnGitHub({ "README.md": "same" });
+    const target = copyOnGitHub({ "README.md": "same", "release-notes.json": releaseNotesAfterUpdating() });
 
     keepCoordinateRunning(target, { source: latestCoordinate({ "README.md": "same" }), homepage: "https://coordinate-home.vercel.app" });
 

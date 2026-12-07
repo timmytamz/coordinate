@@ -23,6 +23,7 @@ export function inboxTitle(item: InboxItem): string {
 
 function whoFrom(item: InboxItem, myId: string): string {
   if (item.kind === "chore") return "Your chore";
+  if (item.kind === "update") return item.detail ?? "Coordinate";
   if (item.kind === "ping") return item.from_name ?? "Someone";
   return item.from_member_id === myId ? "Set by you" : `Set by ${item.from_name ?? "someone"}`;
 }

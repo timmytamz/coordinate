@@ -17,6 +17,8 @@ use crate::platform::errors::HouseholdResult;
 use crate::platform::passwords::PasswordGuard;
 use crate::platform::rows::fetch_optional;
 use crate::platform::secrets::{ServerSecret, random_token};
+use crate::releases::built_in::built_in_releases;
+use crate::releases::release::ProductReleases;
 use crate::team_feedback::admins::TeamInboxAdmins;
 
 const SECRET_SETTING: &str = "server_secret";
@@ -35,6 +37,8 @@ pub struct Coordinate {
     pub(crate) team_inbox_admins: TeamInboxAdmins,
     tunnel: Arc<Mutex<TunnelStatus>>,
     pub(crate) event_log_tidied: Arc<Mutex<Option<NaiveDateTime>>>,
+    pub(crate) releases: Arc<ProductReleases>,
+    pub(crate) version_noted: Arc<std::sync::atomic::AtomicBool>,
 }
 
 impl Coordinate {
@@ -63,6 +67,8 @@ impl Coordinate {
             passwords: PasswordGuard::default(),
             tunnel: Arc::default(),
             event_log_tidied: Arc::default(),
+            releases: Arc::new(built_in_releases()),
+            version_noted: Arc::default(),
         };
         coordinate.log_startup().await;
         Ok(coordinate)
@@ -101,6 +107,11 @@ impl Coordinate {
 
     pub fn now(&self) -> NaiveDateTime {
         self.clock.now_utc().naive_utc()
+    }
+
+    pub fn with_releases(mut self, releases: ProductReleases) -> Coordinate {
+        self.releases = Arc::new(releases);
+        self
     }
 
     pub fn with_push_transport(mut self, transport: Arc<dyn PushTransport>) -> Coordinate {

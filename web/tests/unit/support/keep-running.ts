@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
+import { IDEAS_RELEASE, TRIPS_RELEASE, releasesOnGitHub } from "./releases";
 import { SCRIPTS, gitIn, yourCopy } from "./your-copy";
 
 const KEEP_RUNNING_SCRIPT = path.join(SCRIPTS, "keep-coordinate-running.sh");
@@ -63,6 +64,7 @@ export function keepCoordinateRunning(target: CopyOnGitHub, settings: KeepRunnin
     PATH: `${tools}:${process.env.PATH}`,
     GITHUB_REPOSITORY: "timmytamz/coordinate-home",
     COORDINATE_SOURCE: settings.source,
+    COORDINATE_RELEASES: `file://${releasesOnGitHub([TRIPS_RELEASE, IDEAS_RELEASE])}`,
     COORDINATE_ADDRESS: settings.address ?? "",
     COORDINATE_AUTOMATIC_UPDATES: settings.automaticUpdates ?? "",
     GIT_AUTHOR_NAME: "timmytamz",

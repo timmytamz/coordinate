@@ -15,6 +15,8 @@ import { PeoplePage } from "../people/PeoplePage";
 import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
 import { IdeasBoardPage } from "../ideasBoard/IdeasBoardPage";
+import { UpdatingBanner } from "../releases/UpdatingBanner";
+import { WhatsNewPage } from "../releases/WhatsNewPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
@@ -43,6 +45,7 @@ const PAGES: Record<string, ComponentType> = {
   "/privacy": PrivacyPage,
   "/team-feedback": TeamFeedbackPage,
   "/ideas": IdeasBoardPage,
+  "/whats-new": WhatsNewPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
@@ -66,6 +69,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
+          <UpdatingBanner />
           <CurrentPage />
         </main>
         <TabBar currentPath={place.path} />

@@ -77,7 +77,7 @@ You never have to update anything. Within half an hour of each new version of Co
 
 Want it straight away? Open your copy on GitHub (it's called `coordinate-home`), tap **Actions**, then **Keep Coordinate running**, then **Run workflow**.
 
-Every version has a number like `1.4.2` (big change . new feature . bug fix). See what changed on the [Releases page](https://github.com/timmytamz/coordinate/releases).
+Every version has a number like `1.4.2` (big change . new feature . bug fix). Your version and what each one changed are in the app under your account menu › **What’s new**, and on the [Releases page](https://github.com/timmytamz/coordinate/releases). When a new version goes live, open pages say **Updating to the latest version** and reload themselves, and everyone gets one notice about it.
 
 ## Questions
 
