@@ -7,7 +7,7 @@ use crate::notifications::device_store::forget_household_notifications;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
-const HOUSEHOLD_DATA_TABLES: [&str; 18] = [
+const HOUSEHOLD_DATA_TABLES: [&str; 22] = [
     "chores",
     "items",
     "shopping",
@@ -26,6 +26,10 @@ const HOUSEHOLD_DATA_TABLES: [&str; 18] = [
     "agentic_households",
     "agentic_messages",
     "agentic_message_log",
+    "agent_seats",
+    "agent_seat_spending",
+    "agent_wakeups",
+    "agent_seat_replies",
 ];
 
 fn household_from_row(row: &Row) -> HouseholdResult<HouseholdRow> {

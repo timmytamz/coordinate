@@ -7,6 +7,7 @@ use super::conversation::{opening_message, system_prompt};
 use super::link_service::require_the_person;
 use super::model::{
     ChangeLine, Chat, ChatLine, ChatSummary, SaidDraft, Speaker, TalkReply, WaitingChange,
+    WhoCanTap,
 };
 use super::providers::ai_name;
 use super::tool_loop::{TurnPlan, run_turn};
@@ -133,6 +134,8 @@ impl Coordinate {
             context: &context,
             system: system_prompt(&access.actor.member.name, &now.date().to_string()),
             opening: opening_message(&earlier, &said),
+            who_can_tap: WhoCanTap::ThePersonTalking,
+            stop_by: None,
         })
         .await?;
         let changes = change_lines(

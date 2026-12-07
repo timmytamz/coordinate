@@ -2,6 +2,7 @@ use chrono::NaiveDateTime;
 
 use super::model::{MessagePost, MessageReply, StoredMessage, TaskView};
 use super::rules::{author_label, out_of_scope_lines, task_state};
+use crate::agent_seats::prices::in_us_dollars;
 
 pub fn reply_view(reply: &StoredMessage) -> MessageReply {
     MessageReply {
@@ -11,6 +12,7 @@ pub fn reply_view(reply: &StoredMessage) -> MessageReply {
         agent: reply.author.agent.clone(),
         text: reply.text.clone(),
         posted_at: reply.posted_at,
+        run_cost_us_dollars: reply.run_cost_micro_dollars.map(in_us_dollars),
     }
 }
 

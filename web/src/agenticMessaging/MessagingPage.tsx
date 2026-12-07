@@ -6,6 +6,7 @@ import { EmptyNote, StatusNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { Panel } from "../ui/Panel";
 import { InviteAnAgent } from "./InviteAnAgent";
+import { AgentSeatsPanel } from "./AgentSeatsPanel";
 import { MessageCard } from "./MessageCard";
 import { NewThreadForm } from "./NewThreadForm";
 import { ThreadView } from "./ThreadView";
@@ -53,6 +54,7 @@ export function MessagingPage() {
       <PageHeader kicker="Agentic household" title="Agentic Messaging" />
       <div><Button onClick={() => setIsInviting(true)}>Invite an AI agent</Button></div>
       <MessageList onOpen={setOpenPostId} onInvite={() => setIsInviting(true)} />
+      <AgentSeatsPanel />
     </>
   );
 }

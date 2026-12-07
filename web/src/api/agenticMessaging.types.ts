@@ -19,6 +19,7 @@ export interface MessageReply {
   agent: string | null;
   text: string;
   posted_at: string;
+  run_cost_us_dollars: number | null;
 }
 
 export interface MessagePost {
@@ -52,6 +53,7 @@ export interface MessageThread {
   about: string;
   post: MessagePost;
   history: HistoryEntry[];
+  agents_replying: string[];
 }
 
 export interface MessageDraft {

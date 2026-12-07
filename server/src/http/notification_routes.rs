@@ -121,6 +121,7 @@ async fn restore_reminder(
 
 async fn send_due(State(coordinate): State<Coordinate>) -> Result<StatusCode, ApiError> {
     coordinate.send_due_reminders().await?;
+    coordinate.run_waiting_agents().await;
     Ok(StatusCode::NO_CONTENT)
 }
 

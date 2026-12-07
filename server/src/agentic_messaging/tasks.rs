@@ -2,6 +2,7 @@ use super::model::{MessageThread, StoredMessage, TaskState};
 use super::rules::{author_label, is_same_agent, task_state};
 use super::service::{Refusal, author_of};
 use super::store::{delete_reply, delete_thread, give_ok, mark_done, message_with_id, pick_up};
+use crate::agent_seats::waking::Written;
 use crate::household::Household;
 use crate::households::management::require_dashboard;
 use crate::members::model::{Actor, Role};
@@ -106,6 +107,19 @@ impl Household {
         if task.ok_given_at.is_none() {
             give_ok(&connection, &task.id, &actor.member.id, self.clock.now()).await?;
             self.log(&connection, actor, Some(&task), "said OK").await?;
+            let ready = self.thread_with_id(&connection, post_id).await?;
+            let everything_written = format!(
+                "{}\n{}",
+                ready.title.as_deref().unwrap_or_default(),
+                ready.text
+            );
+            let written = Written {
+                thread: &ready,
+                writer: &ready.author,
+                text: &everything_written,
+                starts_the_thread: true,
+            };
+            self.wake_agents(&connection, written).await?;
         }
         Ok(())
     }

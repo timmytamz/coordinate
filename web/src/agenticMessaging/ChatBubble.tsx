@@ -12,9 +12,10 @@ interface ChatBubbleProps {
   message: ChatMessage;
   myId: string | undefined;
   children?: ReactNode;
+  footer?: ReactNode;
 }
 
-export function ChatBubble({ message, myId, children }: ChatBubbleProps) {
+export function ChatBubble({ message, myId, children, footer }: ChatBubbleProps) {
   const book = useAvatarBook();
   const actor = { member_id: message.member_id, agent: message.agent };
   const side = bubbleSide(actor, myId);
@@ -26,6 +27,7 @@ export function ChatBubble({ message, myId, children }: ChatBubbleProps) {
         <WhoAndWhen from={who} at={message.posted_at} />
         {children}
         <MessageText text={message.text} />
+        {footer}
       </article>
     </li>
   );

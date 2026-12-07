@@ -7,6 +7,7 @@ use super::rules::{
 };
 use super::secret_check::looks_like_a_secret;
 use super::store::{insert_message, is_agentic, message_with_id, reply_count};
+use crate::agent_seats::waking::Written;
 use crate::household::Household;
 use crate::members::model::{Access, Actor};
 use crate::platform::errors::{HouseholdError, HouseholdResult};
@@ -167,6 +168,14 @@ impl Household {
             _ => "posted it",
         };
         self.log(&connection, actor, Some(&posted), what).await?;
+        let everything_written = format!("{title}\n{}", draft.text);
+        let written = Written {
+            thread: &posted,
+            writer: &author,
+            text: &everything_written,
+            starts_the_thread: true,
+        };
+        self.wake_agents(&connection, written).await?;
         drop(connection);
         if needs_ok {
             let ask = format!("OK needed in Agentic Messaging: {title}");
@@ -206,7 +215,7 @@ impl Household {
             return Err(HouseholdError::TooMany(TOO_MANY_REPLIES.into()));
         }
         let author = author_of(actor);
-        insert_message(
+        let id = insert_message(
             connection,
             NewMessage {
                 household_id: &self.id,
@@ -221,7 +230,15 @@ impl Household {
                 posted_at: self.clock.now(),
             },
         )
-        .await
+        .await?;
+        let written = Written {
+            thread,
+            writer: &author,
+            text,
+            starts_the_thread: false,
+        };
+        self.wake_agents(connection, written).await?;
+        Ok(id)
     }
 }
 

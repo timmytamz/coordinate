@@ -109,6 +109,7 @@ fn keep_up_with_the_clock(coordinate: Coordinate, copies_folder: Option<PathBuf>
         loop {
             every_minute.tick().await;
             coordinate.send_due_reminders_or_say_why().await;
+            coordinate.run_waiting_agents().await;
             if let Some(folder) = &copies_folder
                 && let Err(problem) = coordinate.save_nightly_copy(folder).await
             {

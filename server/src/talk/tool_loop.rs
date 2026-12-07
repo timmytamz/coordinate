@@ -1,7 +1,11 @@
+use std::time::Instant;
+
 use serde_json::Value;
 
 use super::conversation::ask_ai;
-use super::model::{AiConnection, ToolCall, ToolResult, TurnOutcome, TurnTally, WaitingCall};
+use super::model::{
+    AiConnection, ToolCall, ToolResult, TurnOutcome, TurnTally, WaitingCall, WhoCanTap,
+};
 use super::providers::wire_for;
 use super::taps::{is_offered_in_talk, question_before, things_added_by};
 use super::transport::AiTransport;
@@ -17,6 +21,9 @@ const WAITING_FOR_A_TAP: &str = "Not done yet: this waits for the person to tap 
 const ALREADY_WAITING: &str = "Not done: another change is already waiting for the person's tap. Ask about one thing at a time.";
 const NOT_OFFERED_HERE: &str = "That tool isn't available when talking inside Coordinate.";
 const NOTHING_SAID: &str = "Done.";
+const NEEDS_A_PERSON: &str = "Not done: this needs a person's tap and nobody is here to tap. Use ask_person, or post a task with needs_ok, and stop.";
+pub const STOPPED_FOR_TIME: &str =
+    "I ran out of time, so I stopped here. Anything already done is in the household's history.";
 const STOPPED_PARTWAY: &str =
     "Your AI stopped answering partway. What it already did is listed with Undo.";
 
@@ -26,6 +33,8 @@ pub struct TurnPlan<'turn> {
     pub context: &'turn AgentContext,
     pub system: String,
     pub opening: String,
+    pub who_can_tap: WhoCanTap,
+    pub stop_by: Option<Instant>,
 }
 
 pub async fn talk_tools(context: &AgentContext) -> HouseholdResult<Vec<Value>> {
@@ -41,7 +50,14 @@ pub async fn run_turn(plan: TurnPlan<'_>) -> HouseholdResult<TurnOutcome> {
     let tools = talk_tools(plan.context).await?;
     let mut messages = vec![person_message(&plan.opening)];
     let mut tally = TurnTally::default();
-    for _round in 0..MOST_ROUNDS {
+    for round in 0..MOST_ROUNDS {
+        if round > 0
+            && plan
+                .stop_by
+                .is_some_and(|stop_by| Instant::now() >= stop_by)
+        {
+            return Ok(tally.outcome(STOPPED_FOR_TIME));
+        }
         let body = request_body(
             wire,
             &plan.connection.model,
@@ -54,7 +70,11 @@ pub async fn run_turn(plan: TurnPlan<'_>) -> HouseholdResult<TurnOutcome> {
             Err(problem) => Err(problem),
         };
         let turn = match turn {
-            Ok(turn) => turn,
+            Ok(turn) => {
+                tally.usage.read += turn.usage.read;
+                tally.usage.written += turn.usage.written;
+                turn
+            }
             Err(_) if tally.has_acted => return Ok(tally.outcome(STOPPED_PARTWAY)),
             Err(problem) => return Err(problem),
         };
@@ -69,7 +89,7 @@ pub async fn run_turn(plan: TurnPlan<'_>) -> HouseholdResult<TurnOutcome> {
         }
         let mut results = Vec::new();
         for call in turn.tool_calls {
-            results.push(result_for(plan.context, call, &mut tally).await);
+            results.push(result_for(&plan, call, &mut tally).await);
         }
         messages.extend(tool_results_messages(wire, &results));
     }
@@ -93,11 +113,15 @@ fn answered(call: &ToolCall, text: &str, is_problem: bool) -> ToolResult {
     }
 }
 
-async fn result_for(context: &AgentContext, call: ToolCall, tally: &mut TurnTally) -> ToolResult {
+async fn result_for(plan: &TurnPlan<'_>, call: ToolCall, tally: &mut TurnTally) -> ToolResult {
+    let context = plan.context;
     if !is_offered_in_talk(&call.name) {
         return answered(&call, NOT_OFFERED_HERE, true);
     }
     if let Some(question) = question_before(&call, tally.things_added) {
+        if plan.who_can_tap == WhoCanTap::NobodyHere {
+            return answered(&call, NEEDS_A_PERSON, true);
+        }
         if tally.waiting_call.is_some() {
             return answered(&call, ALREADY_WAITING, true);
         }

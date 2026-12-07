@@ -3,6 +3,7 @@ import { agenticMessaging } from "../api/agenticMessaging";
 import { Button } from "../ui/Button";
 import { clockTime } from "../time/formatting";
 import { MessageText } from "./MessageText";
+import { usDollars } from "./seatWording";
 import { SendTextForm } from "./SendTextForm";
 import { ChatBubble } from "./ChatBubble";
 import { foldedSummary } from "./chatBubbles";
@@ -52,7 +53,9 @@ export function Conversation({ post, myId }: { post: MessagePost; myId: string |
   return (
     <ol aria-label="Conversation" className="conversation">
       <ChatBubble message={post} myId={myId}><TaskChip task={post.task} /></ChatBubble>
-      {post.replies.map((reply) => <ChatBubble key={reply.id} message={reply} myId={myId} />)}
+      {post.replies.map((reply) => (
+        <ChatBubble key={reply.id} message={reply} myId={myId} footer={reply.run_cost_us_dollars !== null && <span className="run-cost">Run by Coordinate · {usDollars(reply.run_cost_us_dollars)}</span>} />
+      ))}
     </ol>
   );
 }

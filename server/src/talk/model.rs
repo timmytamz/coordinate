@@ -137,12 +137,27 @@ pub struct AiTurn {
     pub text: String,
     pub tool_calls: Vec<ToolCall>,
     pub said_as_sent: Value,
+    pub usage: TokenUsage,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct TokenUsage {
+    pub read: u64,
+    pub written: u64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WhoCanTap {
+    ThePersonTalking,
+    NobodyHere,
 }
 
 #[derive(Debug, Clone)]
 pub struct TurnOutcome {
     pub text: String,
     pub waiting_call: Option<WaitingCall>,
+    pub usage: TokenUsage,
+    pub has_acted: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -162,6 +177,7 @@ pub struct TurnTally {
     pub things_added: usize,
     pub has_acted: bool,
     pub waiting_call: Option<WaitingCall>,
+    pub usage: TokenUsage,
 }
 
 impl TurnTally {
@@ -169,6 +185,8 @@ impl TurnTally {
         TurnOutcome {
             text: text.to_string(),
             waiting_call: self.waiting_call,
+            usage: self.usage,
+            has_acted: self.has_acted,
         }
     }
 }

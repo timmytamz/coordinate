@@ -29,6 +29,7 @@ import "./theme/search.css";
 import "./theme/trips.css";
 import "./theme/releases.css";
 import "./theme/agenticMessaging.css";
+import "./theme/agentSeats.css";
 import "./theme/chatBubbles.css";
 
 rememberInviteFromAddress();

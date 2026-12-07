@@ -149,7 +149,7 @@ pub async fn call(
             household.remove_message(actor, &reference.post_id).await?;
             "Removed, with its replies. The log keeps a line about it.".to_string()
         }
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => return super::agent_seat_tools::call(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }
