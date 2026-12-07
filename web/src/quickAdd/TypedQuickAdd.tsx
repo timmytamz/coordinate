@@ -3,6 +3,7 @@ import { PLACE_NAMES, PLACES } from "../fridge/places";
 import { SECTION_NAMES, SHOPPING_SECTIONS } from "../shopping/sections";
 import { Button } from "../ui/Button";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
+import { HowManyField } from "../ui/HowManyField";
 import { ProblemNote } from "../ui/Note";
 import type { TypedKind } from "./quickAdd.types";
 import { QUICK_ADD_WORDS } from "./quickAddKinds";
@@ -41,6 +42,7 @@ export function TypedQuickAdd({ kind, people, myId }: TypedQuickAddProps) {
         {words.boxLabel}
         <input className="input" autoFocus value={quickAdd.typed} placeholder={words.placeholder} onChange={(event) => quickAdd.setTyped(event.target.value)} aria-invalid={saving.problem ? "true" : "false"} />
       </label>
+      {kind !== "chore" && <HowManyField howMany={saving.howMany} onChange={saving.setHowMany} isRefused={Boolean(saving.problem)} />}
       {kind === "chore" && <ChoiceGroup label="Who" choices={whoChoices(people, myId)} chosen={saving.assigneeId ?? ANYONE} onChoose={(value) => saving.setAssigneeId(value || null)} />}
       {kind === "item" && <ChoiceGroup label="Where" choices={WHERE_CHOICES} chosen={saving.place} onChoose={(value) => saving.setPlace(value as Place)} />}
       {kind === "shopping" && <ChoiceGroup label="Which list" choices={LIST_CHOICES} chosen={saving.section} onChoose={(value) => saving.setSection(value as ShoppingSection)} />}

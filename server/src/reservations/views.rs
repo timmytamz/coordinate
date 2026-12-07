@@ -30,7 +30,7 @@ pub struct SavingView {
     pub by_member_id: String,
     pub purpose: String,
     pub needed_by: Option<NaiveDate>,
-    pub amount: Option<String>,
+    pub amount: String,
     pub is_lapsed: bool,
 }
 
@@ -38,5 +38,4 @@ pub struct SavingView {
 pub struct SavingOutcome {
     pub saving: SavingView,
     pub short_by: Option<String>,
-    pub is_amount_unclear: bool,
 }

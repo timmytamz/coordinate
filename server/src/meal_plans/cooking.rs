@@ -9,8 +9,6 @@ use crate::members::model::Actor;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::shopping::model::ShoppingEntry;
 
-const ONE: f64 = 1.0;
-
 enum Direction {
     UseUp,
     PutBack,
@@ -110,7 +108,7 @@ impl Household {
                 ItemDraft {
                     name: entry.name.clone(),
                     place: entry.place_when_bought.unwrap_or(Place::Fridge),
-                    quantity: entry.quantity.unwrap_or(ONE),
+                    quantity: entry.quantity,
                     unit: entry.unit.clone(),
                     use_by: None,
                     low_at: None,

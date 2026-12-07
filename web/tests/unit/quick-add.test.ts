@@ -1,4 +1,6 @@
-import { addedToShopping, choreDraftFor, hasWords, itemDraftFor, kindToStartOn, QUICK_ADD_WORDS, shoppingDraftFor } from "../../src/quickAdd/quickAddKinds";
+import { START_WITH_ONE } from "../../src/ui/howMany";
+import { addedToShopping, choreDraftFor, hasWords, itemDraftFor, kindToStartOn, QUICK_ADD_WORDS } from "../../src/quickAdd/quickAddKinds";
+import { shoppingDraftFor } from "../../src/shopping/shoppingAmount";
 
 describe("which kind the Add sheet starts on", () => {
   it.each([
@@ -23,15 +25,23 @@ describe("what one tap adds", () => {
   });
 
   it("adds one of an item, in the place picked, with no use-by or warning", () => {
-    expect(itemDraftFor("Greek yoghurt", "fridge")).toEqual({ name: "Greek yoghurt", place: "fridge", quantity: 1, unit: "", use_by: null, low_at: null });
+    expect(itemDraftFor("Greek yoghurt", "fridge", START_WITH_ONE)).toEqual({ name: "Greek yoghurt", place: "fridge", quantity: 1, unit: "", use_by: null, low_at: null });
   });
 
-  it("puts the name on the shopping list without the spaces around it", () => {
-    expect(shoppingDraftFor(" Dishwasher tablets ", "everyday")).toEqual({ name: "Dishwasher tablets", section: "everyday" });
+  it("adds as many of an item as typed, in its unit", () => {
+    expect(itemDraftFor("Rice", "pantry", { typed: "500", unit: " g " })).toMatchObject({ quantity: 500, unit: "g" });
+  });
+
+  it("puts the name on the shopping list without the spaces around it, one of it to start", () => {
+    expect(shoppingDraftFor(" Dishwasher tablets ", "everyday", START_WITH_ONE)).toEqual({ name: "Dishwasher tablets", section: "everyday", quantity: 1, unit: "" });
+  });
+
+  it("puts how many to buy on the shopping list", () => {
+    expect(shoppingDraftFor("Milk", "everyday", { typed: "2", unit: "L" })).toMatchObject({ quantity: 2, unit: "L" });
   });
 
   it("puts meal prep shopping in the meal prep section", () => {
-    expect(shoppingDraftFor("Salmon fillets", "meal_prep").section).toBe("meal_prep");
+    expect(shoppingDraftFor("Salmon fillets", "meal_prep", START_WITH_ONE).section).toBe("meal_prep");
   });
 });
 

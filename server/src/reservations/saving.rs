@@ -7,7 +7,7 @@ use super::requests::SavingDraft;
 use super::views::{SavingOutcome, SavingView};
 use crate::household::Household;
 use crate::inventory::model::Item;
-use crate::meal_plans::amounts::{checked_amount, describe};
+use crate::meal_plans::amounts::{describe, required_amount};
 use crate::meal_plans::coverage::{Cover, Need, cover};
 use crate::meal_plans::names::is_same_food;
 use crate::members::model::Actor;
@@ -17,33 +17,65 @@ use crate::platform::ids::new_id;
 
 struct Taken {
     item_id: String,
-    quantity: Option<f64>,
+    quantity: f64,
     short_by: Option<f64>,
-    is_amount_unclear: bool,
 }
 
-fn taken_from(found: Cover) -> Option<Taken> {
-    let taken = |item_id, quantity, short_by, is_amount_unclear| {
-        Some(Taken {
-            item_id,
-            quantity,
-            short_by,
-            is_amount_unclear,
-        })
-    };
+fn taken_from(found: Cover, name: &str, held: &HeldStock) -> HouseholdResult<Taken> {
     match found {
         Cover::AtHome {
             item_id,
-            taken: quantity,
-        } => taken(item_id, quantity, None, false),
+            taken: Some(quantity),
+        } => Ok(Taken {
+            item_id,
+            quantity,
+            short_by: None,
+        }),
         Cover::PartlyAtHome {
             item_id,
-            taken: quantity,
+            taken,
             short_by,
-        } => taken(item_id, Some(quantity), Some(short_by), false),
-        Cover::AmountUnclear { item_id } => taken(item_id, None, None, true),
-        Cover::AskFirst { .. } | Cover::Missing { .. } => None,
+        } => Ok(Taken {
+            item_id,
+            quantity: taken,
+            short_by: Some(short_by),
+        }),
+        Cover::AmountUnclear { item_id } => Err(not_in_its_unit(name, &item_id, held)),
+        Cover::AtHome { taken: None, .. } | Cover::Missing { .. } => Err(already_saved(name, held)),
     }
+}
+
+fn how_much_to_save(name: &str, held: &HeldStock) -> HouseholdError {
+    let free: Vec<String> = held
+        .lines()
+        .iter()
+        .filter(|line| is_same_food(&line.name, name) && line.free() > 0.0)
+        .map(|line| describe(line.free(), &line.unit))
+        .collect();
+    if free.is_empty() {
+        return already_saved(name, held);
+    }
+    HouseholdError::Invalid(format!(
+        "Say how much {} to save: {} is free.",
+        name.trim(),
+        free.join(" and ")
+    ))
+}
+
+fn not_in_its_unit(name: &str, item_id: &str, held: &HeldStock) -> HouseholdError {
+    let unit = held
+        .items
+        .iter()
+        .find(|item| item.id == item_id)
+        .map(|item| item.unit.trim())
+        .unwrap_or_default();
+    HouseholdError::Invalid(match unit {
+        "" => format!("Say how many {} to save, as a number.", name.trim()),
+        unit => format!(
+            "Say how much {} to save in {unit}, the way it's counted here.",
+            name.trim()
+        ),
+    })
 }
 
 fn already_saved(name: &str, held: &HeldStock) -> HouseholdError {
@@ -71,10 +103,6 @@ impl Household {
         draft: SavingDraft,
     ) -> HouseholdResult<SavingOutcome> {
         let purpose = required_text(&draft.purpose, "Say what it's saved for")?;
-        checked_amount(draft.quantity)?;
-        if draft.quantity == Some(0.0) {
-            return invalid("Save more than zero, or leave the amount out");
-        }
         if draft
             .needed_by
             .is_some_and(|day| day < self.clock.now().date())
@@ -86,13 +114,15 @@ impl Household {
             None => actor.member.clone(),
         };
         let held = self.held_stock().await?;
+        let Some(quantity) = draft.quantity else {
+            return Err(how_much_to_save(&draft.name, &held));
+        };
         let need = Need {
             name: draft.name.clone(),
-            quantity: draft.quantity,
+            quantity: Some(required_amount(quantity)?),
             unit: draft.unit.clone(),
         };
-        let taken = taken_from(cover(&need, &mut held.lines()))
-            .ok_or_else(|| already_saved(&draft.name, &held))?;
+        let taken = taken_from(cover(&need, &mut held.lines()), &draft.name, &held)?;
         let mut item = self.item(&taken.item_id).await?;
         let reservation = Reservation {
             id: new_id(),
@@ -111,7 +141,6 @@ impl Household {
             short_by: taken
                 .short_by
                 .map(|quantity| describe(quantity, &draft.unit)),
-            is_amount_unclear: taken.is_amount_unclear,
         })
     }
 }
@@ -130,9 +159,7 @@ pub fn saving_view(
         by_member_id: reservation.member_id.clone(),
         purpose: reservation.purpose.clone(),
         needed_by: reservation.needed_by,
-        amount: reservation
-            .quantity
-            .map(|quantity| describe(quantity, &item.unit)),
+        amount: describe(reservation.quantity, &item.unit),
         is_lapsed: has_lapsed(&reservation.needed_by, today),
     }
 }

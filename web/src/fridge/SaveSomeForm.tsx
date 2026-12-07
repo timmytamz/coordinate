@@ -4,7 +4,9 @@ import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { Field } from "../ui/Field";
 import { FormActions } from "../ui/FormActions";
 import { ProblemNote } from "../ui/Note";
+import { amountToSend } from "../ui/howMany";
 import { useSubmit } from "../ui/useSubmit";
+import { freeNow, howMuchLabel } from "./savingWords";
 import type { SaveSomeFormProps } from "./saving.types";
 
 const FOR_ME = "";
@@ -14,10 +16,10 @@ export function SaveSomeForm({ item, members, myId, onSaved, onCancel }: SaveSom
   const others = members.filter((member) => member.id !== myId);
   const choices = [{ value: FOR_ME, label: "Me" }, ...others.map((member) => ({ value: member.name, label: member.name }))];
   const { submit, problem } = useSubmit(async (form) => {
-    const amount = String(form.get("quantity") ?? "");
+    const typed = String(form.get("quantity") ?? "");
     const outcome = await savings.save({
       name: item.name,
-      quantity: amount ? Number(amount) : null,
+      quantity: typed.trim() ? amountToSend(typed) : null,
       unit: item.unit,
       purpose: String(form.get("purpose") ?? ""),
       needed_by: String(form.get("neededBy") ?? "") || null,
@@ -27,7 +29,8 @@ export function SaveSomeForm({ item, members, myId, onSaved, onCancel }: SaveSom
   });
   return (
     <form className="form" aria-label={`Save some ${item.name}`} onSubmit={submit}>
-      <Field label="How much" name="quantity" type="number" min={0} step="any" placeholder={`up to ${item.free}`} />
+      <Field label={howMuchLabel(item.unit)} name="quantity" inputMode="decimal" />
+      <span className="muted">{freeNow(item)}</span>
       <Field label="What for" name="purpose" placeholder="e.g. lemon tart" />
       <Field label="When it’s needed" name="neededBy" type="date" />
       {others.length > 0 && <ChoiceGroup label="For" choices={choices} chosen={forPerson} onChoose={setForPerson} />}

@@ -56,3 +56,12 @@ export function savingDetails(saving: SavedFor): string {
 export function shortfallNote(name: string, shortBy: string): string {
   return `Only part was free. To have enough, buy ${amountWords(shortBy)} more ${name}.`;
 }
+
+export function howMuchLabel(unit: string): string {
+  return unit.trim() ? `How much to save (${unit.trim()})` : "How many to save";
+}
+
+export function freeNow(item: ItemView): string {
+  const free = [amountWords(tidy(item.free)), item.unit.trim()].filter(Boolean).join(" ");
+  return `${free} is free right now. Ask for more and it saves what’s free and tells you how much to buy.`;
+}

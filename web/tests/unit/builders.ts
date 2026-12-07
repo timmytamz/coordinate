@@ -42,5 +42,5 @@ export function item(name: string, overrides: Partial<ItemView> = {}): ItemView 
 }
 
 export function toBuy(name: string, aisle: string | null, overrides: Partial<ShoppingEntry> = {}): ShoppingEntry {
-  return { id: name.toLowerCase(), name, added_by: "alex", bought_at: null, section: "everyday", aisle, ...overrides };
+  return { id: name.toLowerCase(), name, added_by: "alex", bought_at: null, section: "everyday", quantity: 1, unit: "", aisle, ...overrides };
 }

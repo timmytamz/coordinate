@@ -95,9 +95,8 @@ export interface SavingDraft {
 }
 
 export interface SavingOutcome {
-  saving: { id: string; name: string; by: string; purpose: string; amount: string | null };
+  saving: { id: string; name: string; by: string; purpose: string; amount: string };
   short_by: string | null;
-  is_amount_unclear: boolean;
 }
 
 export interface ItemDraft {
@@ -114,6 +113,8 @@ export type ShoppingSection = "everyday" | "meal_prep";
 export interface ShoppingDraft {
   name: string;
   section: ShoppingSection;
+  quantity: number;
+  unit: string;
 }
 
 export interface ShoppingEntry {
@@ -122,6 +123,8 @@ export interface ShoppingEntry {
   added_by: string;
   bought_at: string | null;
   section: ShoppingSection;
+  quantity: number;
+  unit: string;
   meal_plan_id?: string;
   aisle?: string | null;
   aisle_chosen?: boolean;

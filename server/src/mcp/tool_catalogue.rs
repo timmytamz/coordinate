@@ -19,7 +19,7 @@ fn item_fields() -> Value {
     json!({
         "name": { "type": "string" },
         "place": { "type": "string", "enum": PLACES },
-        "quantity": { "type": "number", "minimum": 0, "description": "Defaults to 1" },
+        "quantity": { "type": "number", "exclusiveMinimum": 0, "description": "Defaults to 1. Must be above 0; 0.5 is half" },
         "unit": { "type": "string", "description": "Like L, kg, bag or pack" },
         "use_by": { "type": "string", "format": "date", "description": "Best-before or use-by date, YYYY-MM-DD" },
         "low_at": { "type": "number", "description": "Warn when the amount drops to this" }
@@ -160,8 +160,8 @@ fn inventory_tools() -> Vec<Value> {
         ),
         tool(
             "add_to_shopping_list",
-            "Add something to buy. Put ingredients for planned meals in the meal_prep section; everything else goes in everyday, the default. Coordinate picks its aisle (from what the household chose before, else a guess); give aisle only when you know better.",
-            json!({ "name": { "type": "string" }, "section": { "type": "string", "enum": SHOPPING_SECTIONS }, "aisle": { "type": "string", "enum": Aisle::CHOICES } }),
+            "Add something to buy. Put ingredients for planned meals in the meal_prep section; everything else goes in everyday, the default. Every entry has an amount: quantity defaults to 1 and must be above 0. Coordinate picks its aisle (from what the household chose before, else a guess); give aisle only when you know better.",
+            json!({ "name": { "type": "string" }, "quantity": { "type": "number", "exclusiveMinimum": 0, "description": "How many to buy. Defaults to 1; 0.5 is half" }, "unit": { "type": "string", "description": "Like g, kg, ml, L or pack. Leave empty for a count" }, "section": { "type": "string", "enum": SHOPPING_SECTIONS }, "aisle": { "type": "string", "enum": Aisle::CHOICES } }),
             &["name"],
         ),
         tool(

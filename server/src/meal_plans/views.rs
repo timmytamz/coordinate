@@ -61,7 +61,7 @@ pub struct RecipeView {
 pub struct ToBuyView {
     pub id: String,
     pub name: String,
-    pub amount: Option<String>,
+    pub amount: String,
     pub estimated_cost: Option<f64>,
     pub bought: bool,
     pub sent_to: Option<String>,
@@ -83,7 +83,6 @@ pub enum HomeCheck {
     AtHome,
     SomeAtHome,
     AmountUnclear,
-    AskFirst,
     SavedByYou,
     Missing,
 }

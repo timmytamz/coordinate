@@ -2,6 +2,7 @@ use super::aisle_sorting::{in_store_order, placed_in_aisle, remembered_aisles};
 use super::model::{ShoppingDetails, ShoppingDraft, ShoppingEntry, ShoppingSection};
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
+use crate::meal_plans::amounts::required_amount;
 use crate::members::model::Actor;
 use crate::members::service::required_text;
 use crate::platform::errors::{HouseholdError, HouseholdResult};
@@ -62,8 +63,8 @@ impl Household {
             added_by: actor.member.id.clone(),
             bought_at: None,
             section: draft.section,
-            quantity: details.quantity,
-            unit: details.unit.trim().to_string(),
+            quantity: required_amount(draft.quantity)?,
+            unit: draft.unit.trim().to_string(),
             estimated_cost: details.estimated_cost,
             meal_plan_id: details.meal_plan_id,
             place_when_bought: details.place_when_bought,

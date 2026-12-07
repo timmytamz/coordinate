@@ -1,6 +1,6 @@
 use chrono::NaiveDate;
 
-use super::amounts::{buyable, checked_amount, convert, rounded, unit_kind};
+use super::amounts::{AMOUNT_WHEN_NOT_SAID, checked_amount, convert, rounded, unit_kind};
 use super::coverage::{Cover, Need, StockLine, cover};
 use super::model::{BoughtFor, Ingredient, Meal, MealPlan, SavedFromHome};
 use super::money::checked_price;
@@ -30,9 +30,11 @@ impl ShoppingPlanner {
         if let Some(entry) = self.new_entries.iter_mut().find(|entry| {
             is_same_food(&entry.name, &need.name) && unit_kind(&entry.unit) == unit_kind(&need.unit)
         }) {
-            entry.quantity = entry.quantity.zip(short_by.quantity).map(|(sum, more)| {
-                rounded(sum + convert(more, &need.unit, &entry.unit).unwrap_or(more))
-            });
+            if let Some(more) = short_by.quantity {
+                entry.quantity = rounded(
+                    entry.quantity + convert(more, &need.unit, &entry.unit).unwrap_or(more),
+                );
+            }
             entry.estimated_cost = match (entry.estimated_cost, need.estimated_cost) {
                 (Some(sum), Some(more)) => Some(super::money::total_of([sum, more].into_iter())),
                 (sum, more) => sum.or(more),
@@ -57,7 +59,7 @@ impl ShoppingPlanner {
             name: need.name.trim().to_string(),
             added_by: String::new(),
             bought_at: None,
-            quantity: short_by.quantity,
+            quantity: short_by.quantity.unwrap_or(AMOUNT_WHEN_NOT_SAID),
             unit: need.unit.trim().to_string(),
             estimated_cost: need.estimated_cost,
             meal_plan_id: Some(plan_id.to_string()),
@@ -129,12 +131,6 @@ pub fn ingredient_from(
     match cover(&wanted, stock) {
         Cover::AtHome { item_id, taken } => {
             ingredient.saved.push(SavedFromHome::new(item_id, taken))
-        }
-        Cover::AskFirst { .. } => {
-            let short_by = Shortfall {
-                quantity: need.quantity.map(|quantity| buyable(quantity, &need.unit)),
-            };
-            ingredient.to_buy = Some(planner.entry_for(need, short_by, plan_id));
         }
         Cover::AmountUnclear { item_id } => {
             ingredient.is_amount_unclear = true;

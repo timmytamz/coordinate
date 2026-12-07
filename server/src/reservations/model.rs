@@ -6,7 +6,7 @@ pub struct Reservation {
     pub id: String,
     pub member_id: String,
     pub purpose: String,
-    pub quantity: Option<f64>,
+    pub quantity: f64,
     pub needed_by: Option<NaiveDate>,
     pub reserved_at: NaiveDateTime,
 }
@@ -25,10 +25,4 @@ pub struct Claim {
     pub day: Option<NaiveDate>,
     pub quantity: Option<f64>,
     pub source: ClaimSource,
-}
-
-impl Claim {
-    pub fn is_unknown_amount_held_by_a_person(&self) -> bool {
-        self.quantity.is_none() && matches!(self.source, ClaimSource::Reservation { .. })
-    }
 }

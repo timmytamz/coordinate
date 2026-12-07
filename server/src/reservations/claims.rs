@@ -18,7 +18,7 @@ pub fn active_claims(items: &[Item], plans: &[MealPlan], today: NaiveDate) -> Ve
             member_id: reservation.member_id.clone(),
             purpose: reservation.purpose.clone(),
             day: reservation.needed_by,
-            quantity: reservation.quantity,
+            quantity: Some(reservation.quantity),
             source: ClaimSource::Reservation {
                 reservation_id: reservation.id.clone(),
             },

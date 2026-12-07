@@ -160,9 +160,9 @@ async fn the_list_to_send_on_is_in_aisle_order_with_aisle_headings() {
         .await
         .json();
 
-    assert_eq!(to_send["lines"], json!(["Bananas", "Milk"]));
+    assert_eq!(to_send["lines"], json!(["Bananas, 1", "Milk, 1"]));
     assert_eq!(
         to_send["text"],
-        json!("Fruit & veg\nBananas\n\nDairy & eggs\nMilk")
+        json!("Fruit & veg\nBananas, 1\n\nDairy & eggs\nMilk, 1")
     );
 }

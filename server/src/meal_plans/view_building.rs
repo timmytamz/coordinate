@@ -142,9 +142,7 @@ fn to_buy_views(plan: &MealPlan, pantry: &Pantry) -> Vec<ToBuyView> {
             None => views.push(ToBuyView {
                 id: entry.id.clone(),
                 name: entry.name.clone(),
-                amount: entry
-                    .quantity
-                    .map(|quantity| describe(quantity, &entry.unit)),
+                amount: describe(entry.quantity, &entry.unit),
                 estimated_cost: entry.estimated_cost,
                 bought: entry.bought_at.is_some(),
                 sent_to: entry.sent_to.clone(),

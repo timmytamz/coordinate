@@ -54,7 +54,7 @@ pub fn catalogue() -> Vec<Value> {
     vec![
         tool(
             "check_what_we_have",
-            "Before adding to shopping or planning meals: checks each thing against the inventory (fridge, freezer, pantry, house), counting only what's free: food saved for planned meals or by people (reserve_item) is never offered. Says at_home, some_at_home (with how much to buy), amount_unclear (units can't be compared, ask the person), ask_first (someone saved some without saying how much), saved_by_you (the person already saved some: ask whether it's for this before buying more) or missing, plus saved_for (who saved it and what for, so people can sort it out) and whether it's already on the shopping list. Changes nothing.",
+            "Before adding to shopping or planning meals: checks each thing against the inventory (fridge, freezer, pantry, house), counting only what's free: food saved for planned meals or by people (reserve_item) is never offered. Says at_home, some_at_home (with how much to buy), amount_unclear (units can't be compared, ask the person), saved_by_you (the person already saved some: ask whether it's for this before buying more) or missing, plus saved_for (who saved it and what for, so people can sort it out) and whether it's already on the shopping list. Changes nothing.",
             needs_list(),
             &["needs"],
         ),

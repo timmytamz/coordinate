@@ -22,7 +22,7 @@ fn lemon_saved_until(needed_by: Option<&str>) -> Item {
             id: "saving".into(),
             member_id: "sam".into(),
             purpose: "lemon tart".into(),
-            quantity: Some(1.0),
+            quantity: 1.0,
             needed_by: needed_by.map(day),
             reserved_at: day("2026-12-01").and_hms_opt(9, 0, 0).expect("time"),
         }],

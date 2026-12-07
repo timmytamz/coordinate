@@ -5,6 +5,8 @@ const GRAMS: &str = "g";
 const MILLILITRES: &str = "ml";
 const COUNTED: &str = "";
 const ROUNDING: f64 = 1000.0;
+const NOT_AN_AMOUNT: &str = "Type an amount above 0, like 1 or 0.5 for half";
+pub const AMOUNT_WHEN_NOT_SAID: f64 = 1.0;
 
 struct Measure {
     kind: String,
@@ -73,4 +75,15 @@ pub fn checked_amount(quantity: Option<f64>) -> HouseholdResult<()> {
         }
         _ => Ok(()),
     }
+}
+
+pub fn amount_when_not_said() -> f64 {
+    AMOUNT_WHEN_NOT_SAID
+}
+
+pub fn required_amount(quantity: f64) -> HouseholdResult<f64> {
+    if quantity > 0.0 && quantity.is_finite() {
+        return Ok(quantity);
+    }
+    invalid(NOT_AN_AMOUNT)
 }

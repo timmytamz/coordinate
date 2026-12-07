@@ -1,4 +1,4 @@
-use super::amounts::{checked_amount, describe};
+use super::amounts::{AMOUNT_WHEN_NOT_SAID, checked_amount, describe};
 use super::coverage::{Cover, Need, StockLine, cover};
 use super::merging::merged_needs;
 use super::money::checked_price;
@@ -47,15 +47,13 @@ fn checked_need(need: &NeedDraft, stock: &mut [StockLine], asking: &Asking) -> C
     let item_id = match &found {
         Cover::AtHome { item_id, .. }
         | Cover::PartlyAtHome { item_id, .. }
-        | Cover::AmountUnclear { item_id }
-        | Cover::AskFirst { item_id } => Some(item_id.clone()),
+        | Cover::AmountUnclear { item_id } => Some(item_id.clone()),
         Cover::Missing { .. } => None,
     };
     let item = item_id.and_then(|id| asking.held.items.iter().find(|item| item.id == id));
     let (status, short_by) = match found {
         Cover::AtHome { .. } => (HomeCheck::AtHome, None),
         Cover::AmountUnclear { .. } => (HomeCheck::AmountUnclear, None),
-        Cover::AskFirst { .. } => (HomeCheck::AskFirst, None),
         Cover::PartlyAtHome { short_by, .. } => (HomeCheck::SomeAtHome, Some(Some(short_by))),
         Cover::Missing { short_by } => (HomeCheck::Missing, Some(short_by)),
     };
@@ -148,7 +146,7 @@ impl Household {
         {
             match (checked.report.status, checked.short_by) {
                 (HomeCheck::AtHome, _) => outcome.already_at_home.push(checked.report),
-                (HomeCheck::AmountUnclear | HomeCheck::AskFirst | HomeCheck::SavedByYou, _) => {
+                (HomeCheck::AmountUnclear | HomeCheck::SavedByYou, _) => {
                     outcome.check_amount.push(checked.report)
                 }
                 _ if checked.report.on_shopping_list => {
@@ -156,14 +154,14 @@ impl Household {
                 }
                 (_, short_by) => {
                     let details = ShoppingDetails {
-                        quantity: short_by.flatten(),
-                        unit: need.unit.clone(),
                         estimated_cost: checked_price(need.estimated_cost)?,
                         meal_plan_id: None,
                         place_when_bought: need.place,
                     };
                     let draft = ShoppingDraft {
                         name: need.name.clone(),
+                        quantity: short_by.flatten().unwrap_or(AMOUNT_WHEN_NOT_SAID),
+                        unit: need.unit.clone(),
                         section,
                         aisle: None,
                     };

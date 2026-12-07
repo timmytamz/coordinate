@@ -185,6 +185,8 @@ pub fn plan_restore(backup: &Backup, current: &CurrentLists) -> HouseholdResult<
             .iter()
             .map(|entry| ShoppingDraft {
                 name: entry.name.clone(),
+                quantity: entry.quantity,
+                unit: entry.unit.clone(),
                 section: entry.section,
                 aisle: entry.aisle.filter(|_| entry.aisle_chosen),
             })
