@@ -1,6 +1,6 @@
 import { isReachableByOthers } from "../households/invite/inviteMessage";
 import { CopyButton } from "../ui/CopyButton";
-import { connectApps } from "../agenticMessaging/inviteAnAgent";
+import { connectApps } from "../agenticMessaging/connectSteps";
 import { mcpAddress } from "./agentSetup";
 
 const MUSE_STEPS = { app: "Muse", steps: "Ask Muse to add a custom connector › paste › sign in. If it asks for a key, make one on People & agents and type it in Muse's secure key box, never the chat. US only for now." };

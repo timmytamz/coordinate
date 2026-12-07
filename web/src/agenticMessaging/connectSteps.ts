@@ -1,5 +1,5 @@
 import connectSteps from "../../../server/src/agents/connect_apps.json";
-import type { ConnectApp, SomeoneElsesAiInvite } from "./inviteAnAgent.types";
+import type { ConnectApp, SomeoneElsesAiInvite } from "./connectSteps.types";
 
 export const SAY_IN_CHAT = connectSteps.say_in_chat;
 export const SETTINGS_NOT_CHAT = connectSteps.note;

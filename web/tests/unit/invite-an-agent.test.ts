@@ -1,4 +1,4 @@
-import { connectApps, inviteForSomeoneElsesAi, SAY_IN_CHAT } from "../../src/agenticMessaging/inviteAnAgent";
+import { connectApps, inviteForSomeoneElsesAi, SAY_IN_CHAT } from "../../src/agenticMessaging/connectSteps";
 
 const HOSTED = "https://coordinate-home.vercel.app";
 const LINK = `${HOSTED}/i/3f9c2a7be1d04c6a8b5e9f0d1c2b3a4e`;

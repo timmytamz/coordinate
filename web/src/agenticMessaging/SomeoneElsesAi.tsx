@@ -2,8 +2,8 @@ import { invitePageLink } from "../households/invite/inviteMessage";
 import { useInviteLink } from "../households/invite/useInviteLink";
 import { CopyButton } from "../ui/CopyButton";
 import { StatusNote } from "../ui/Note";
-import { inviteForSomeoneElsesAi } from "./inviteAnAgent";
-import type { SomeoneElsesAiProps } from "./inviteAnAgent.types";
+import { inviteForSomeoneElsesAi } from "./connectSteps";
+import type { SomeoneElsesAiProps } from "./connectSteps.types";
 
 export function SomeoneElsesAi({ householdName, invitedBy }: SomeoneElsesAiProps) {
   const { link } = useInviteLink();

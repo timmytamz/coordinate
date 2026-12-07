@@ -2,7 +2,7 @@ import { useState } from "react";
 import { mcpAddress } from "../people/agentSetup";
 import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { CopyButton } from "../ui/CopyButton";
-import { connectApps, SAY_IN_CHAT, SETTINGS_NOT_CHAT } from "./inviteAnAgent";
+import { connectApps, SAY_IN_CHAT, SETTINGS_NOT_CHAT } from "./connectSteps";
 
 export function OwnAiSteps({ householdName }: { householdName: string }) {
   const apps = connectApps();
