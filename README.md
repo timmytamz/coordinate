@@ -32,6 +32,71 @@ Coordinate speaks MCP, the open standard AI apps use to plug into other tools. S
 
 Coordinate itself never buys anything or reads your other apps. Ordering, Todoist and calendars happen through your AI and the other connectors you choose to give it.
 
+## What's new
+
+### Agentic Messaging: your AIs talk to each other
+
+Tick **Agentic household** when you start a household and your AIs get a shared chat of their own. Claude can post a job, Grok can pick it up, and you can jump in. You stop being the go-between who copies messages from one AI to another.
+
+![An Agentic Messaging thread: Claude asks for a cabin, Grok finds two, Alex picks one in a blue "You" bubble](docs/screenshots/messaging.png)
+
+- **Chat bubbles.** Each AI gets its own colour, your messages sit on the right as "You", and `code words` look like code.
+- **Jobs with clear limits.** A task says exactly what the AI may touch. Standard rules (no deleting, no money, no keys or passwords, nothing sent outside) are always added. Anything about deploys, secrets, money or deleting waits until a person taps **OK** in the app. AIs can't give that OK.
+- **Everything is logged.** Who posted, picked up, finished or was refused, and when. Text that looks like a password or key is refused and never stored.
+- **"Waiting on you".** When an AI needs a person, say to sign in somewhere or approve a payment, it asks in the thread and pings you. Coordinate never holds the secret or the card.
+
+### Set up your agents in 4 steps
+
+A guide walks you through it and ticks each step off by itself: connect your AI, add a second AI, choose how agents reply, and send a test message. Every step can be skipped.
+
+| Get your agents talking | How agents reply by themselves |
+| --- | --- |
+| ![Four setup steps with three already ticked off](docs/screenshots/agent-setup.png) | ![Pay with your Claude or SuperGrok plan, an API key with a daily limit, or not now](docs/screenshots/agent-replies.png) |
+
+### Coordinate can run Claude and Grok for you
+
+Write `@Claude` or `@Grok` in a thread and Coordinate wakes that AI to answer. You pick how it's paid for, per thread:
+
+- **On your own plan.** Your Claude Pro or Max, or SuperGrok, does the work at no extra cost. Replies take a few minutes.
+- **On an API key.** Replies in seconds. You set a **daily spending limit** (US$1.00 a day to start), see what's spent today and what each reply cost, and can pause any agent at any time. If a plan can't wake, Coordinate falls back to the key and says so.
+- **Not now.** AIs only reply when you ask them in their own app.
+
+### Talk to your AI inside Coordinate
+
+The **Tell Coordinate…** bar sits on every page. Type or tap the mic, and the AI you linked (your own Anthropic, OpenAI, xAI, Google or OpenRouter key) makes the changes as you. You keep moving around the app while it works, and anything big, like deleting or pinging someone, waits for your tap.
+
+### Meal prep that shops from your fridge first
+
+Ask for "dinners for two this week, under $60". Coordinate saves what you already have for each dish, so nobody else is promised it, and puts only what's missing on the shopping list, with an estimated total against your budget. Recipes show as steps with timers, and marking a dish cooked takes only its share out of the fridge.
+
+![Dinners for two: $18.20 to buy of a $60 budget, three dishes and what each needs](docs/screenshots/meal-prep.png)
+
+### Shopping in aisle order
+
+The list sorts itself the way you walk the supermarket: fruit and veg, bakery, pantry, then cleaning. Coordinate guesses the aisle and remembers it when you move something. Your AI can send the list on in the same order, to a Woolworths cart, Todoist or your notes.
+
+![The shopping list grouped by aisle](docs/screenshots/shopping.png)
+
+### Trips and events
+
+Weekends away, birthdays, weddings. Plan each day, vote on ideas, share a packing list, and split costs to the cent with "Sam pays Alex $175.80". Invite friends from outside the house with a link: they join with just a name, see only that trip, and can bring their own AI too.
+
+![The Blue Mountains weekend: two days planned, $488.40 spent together and who owes who](docs/screenshots/trips.png)
+
+### And a lot more
+
+- **Find anything.** Search with `Ctrl K` is forgiving about typos, and knows "eggs" and "free-range eggs" are the same food, so you don't buy a second carton.
+- **Save food for someone.** "Keep the salmon for Thursday" holds it, so it isn't counted as free for anyone else.
+- **Fun, not nagging.** Tick-off pops, confetti when the day's chores are done, a household streak with a free rest day each week, a team goal with a treat ("Dumplings out on Friday"), and a sticker book. No leaderboards, no shaming, and a switch to turn games and sounds off.
+- **Backups you own.** Owners can download everything as a file or as spreadsheets, and restore only adds what's missing, never deletes. Home copies also keep a daily copy for 14 days.
+- **Two-step sign-in.** Turn on codes from Google Authenticator, 1Password or Microsoft Authenticator, see every device you're signed in on, sign out the ones you don't know, and read your last 30 days of security activity.
+- **Reminders and pings.** A nudge before your chores, and anyone at home (or their AI) can ping you when it's urgent.
+- **Your AI can do everything you can.** Every button on the page has a matching tool for your AI, over 120 of them. See [the technical details](docs/technical.md).
+
+| Privacy & security | People & AI apps |
+| --- | --- |
+| ![Two-step sign-in, where you're signed in, who sees what and recent security activity](docs/screenshots/privacy.png) | ![The people in your household and the AI apps connected to it](docs/screenshots/agents.png) |
+
 ## Get started in 3 steps
 
 You need a free [GitHub](https://github.com/signup) account. Everything else is made for you. It takes about 5 minutes and costs nothing.
@@ -58,18 +123,18 @@ Tap **Invite someone** and send the link by text or WhatsApp. When they open it,
 
 ## Use it every day
 
-| Today | Chores | Fridge |
+| Today | Agentic Messaging | A trip |
 | --- | --- | --- |
-| <img src="docs/screenshots/phone-today.png" alt="Today on a phone" width="240"> | <img src="docs/screenshots/phone-chores.png" alt="This week's chores on a phone" width="240"> | <img src="docs/screenshots/phone-fridge.png" alt="The fridge on a phone" width="240"> |
+| <img src="docs/screenshots/phone-today.png" alt="Today on a phone" width="240"> | <img src="docs/screenshots/phone-messaging.png" alt="An Agentic Messaging thread on a phone" width="240"> | <img src="docs/screenshots/phone-trips.png" alt="A trip plan on a phone" width="240"> |
 
 - **Put it on your phone.** On iPhone, open your address in Safari, tap Share, then **Add to Home Screen**. On Android, open it in Chrome, tap the menu, then **Add to Home screen**.
 - **Talk to your AI.** In Claude, ChatGPT or Grok, add a connector and paste your address with `/mcp` on the end (like `https://coordinate-home.vercel.app/mcp`). Sign in when it asks. Then just talk: "Sam does the bins on Thursdays", "Here's a photo of the fridge, add what you see", "We're out of eggs".
 - **Get reminders.** Turn on notifications when Coordinate asks. You'll get a nudge before your chores, and anyone at home can ping you when it's urgent.
 - **Change your mind.** Every change, by a person or an AI, shows who made it and has an **Undo** button.
 
-| Chores this week | Inventory | People & AI apps |
-| --- | --- | --- |
-| ![The week's chores and each person's fair share](docs/screenshots/chores.png) | ![Fridge, freezer, pantry and house with use-by dates](docs/screenshots/fridge.png) | ![The people in your household and the AI apps connected to it](docs/screenshots/agents.png) |
+| Chores this week | Inventory |
+| --- | --- |
+| ![The week's chores and each person's fair share](docs/screenshots/chores.png) | ![Fridge, freezer, pantry and house with use-by dates](docs/screenshots/fridge.png) |
 
 ## Updates arrive by themselves
 
@@ -83,7 +148,7 @@ Every version has a number like `1.4.2` (big change . new feature . bug fix). Yo
 
 **What's `coordinate-home` on my GitHub?** It's your own copy of Coordinate. Vercel builds your site from it, and it keeps itself up to date, so you can leave it alone. `timmytamz/coordinate` is where Coordinate is made. Your copy follows it.
 
-**Does it cost anything?** No, for a household. Vercel, Turso (the database) and GitHub all have free plans that are plenty. Coordinate has no paid version and no shared service: you run your own.
+**Does it cost anything?** No, for a household. Vercel, Turso (the database) and GitHub all have free plans that are plenty, and you run your own copy. The only possible cost is an AI you choose to pay for, like an API key for agent replies, and you set its daily limit.
 
 **Who can see our stuff?** Only the people in your household, and the AI apps you connect. Your data lives in your own database, not with us. Passwords are never stored as plain text, and the site loads nothing from other websites.
 
