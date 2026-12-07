@@ -1,4 +1,5 @@
 import type { ActivityEntry, ChoreDraft, Place } from "./household.types";
+import type { NewTrip } from "./trips.types";
 
 export interface ChangeReceipt {
   cleared: number;
@@ -19,3 +20,5 @@ export interface ItemChanges {
 }
 
 export type ChoreChanges = Partial<ChoreDraft>;
+
+export type TripChanges = Partial<Omit<NewTrip, "ends_on">> & { ends_on?: string | null };

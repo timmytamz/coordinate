@@ -155,7 +155,7 @@ impl Coordinate {
                     trip.place = optional_detail(changes.place)?;
                 }
                 trip.starts_on = changes.starts_on.unwrap_or(trip.starts_on);
-                trip.ends_on = changes.ends_on.or(trip.ends_on);
+                trip.ends_on = changes.ends_on.unwrap_or(trip.ends_on);
                 trip.colour = changes.colour.unwrap_or(trip.colour);
                 dates_in_order(trip)
             })

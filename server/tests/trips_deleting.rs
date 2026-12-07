@@ -49,3 +49,27 @@ async fn a_guest_cannot_delete_the_trip() {
             && home.alex_sees_trip(&trip_id).await["name"] == json!(BYRON)
     );
 }
+
+#[tokio::test]
+async fn a_trip_can_lose_its_end_date_to_become_a_one_day_event() {
+    let home = TestHome::set_up().await;
+    let trip_id = home.alex_starts_byron().await;
+
+    let changed = home
+        .alex_on_trip(&trip_id, "PATCH", "", Some(json!({"ends_on": null})))
+        .await;
+
+    assert_eq!(changed.body["ends_on"], json!(null));
+}
+
+#[tokio::test]
+async fn leaving_the_end_date_out_keeps_it() {
+    let home = TestHome::set_up().await;
+    let trip_id = home.alex_starts_byron().await;
+
+    let changed = home
+        .alex_on_trip(&trip_id, "PATCH", "", Some(json!({"name": "Byron"})))
+        .await;
+
+    assert_eq!(changed.body["ends_on"], json!("2027-01-18"));
+}

@@ -20,7 +20,7 @@ interface EditTripSheetProps {
 
 function changesFrom(form: FormData) {
   const typed = (name: string) => String(form.get(name) ?? "").trim();
-  return { name: typed("name"), place: typed("place"), starts_on: typed("starts_on"), ...(typed("ends_on") ? { ends_on: typed("ends_on") } : {}) };
+  return { name: typed("name"), place: typed("place"), starts_on: typed("starts_on"), ends_on: typed("ends_on") || null };
 }
 
 export function EditTripSheet({ trip, onSaved, onDeleted, onClose }: EditTripSheetProps) {
@@ -32,8 +32,12 @@ export function EditTripSheet({ trip, onSaved, onDeleted, onClose }: EditTripShe
   });
   const guests = trip.people.filter((person) => person.is_guest && !person.has_left).length;
   const deleteTrip = () => {
-    onDeleted();
-    void runUndoable({ act: () => trips.forget(trip.id), doneWords: `Deleted ${trip.name}. Undo here, or later from What changed.`, failedWords: `Couldn’t delete ${trip.name}. It’s still there.` });
+    const act = async () => {
+      const receipt = await trips.forget(trip.id);
+      onDeleted();
+      return receipt;
+    };
+    void runUndoable({ act, doneWords: `Deleted ${trip.name}. Undo here, or later from What changed.`, failedWords: `Couldn’t delete ${trip.name}. It’s still there.` });
   };
   if (isAsking) return <ConfirmSheet {...deleteTripQuestion(trip.name, guests)} keepLabel="Keep the trip" onConfirm={deleteTrip} onKeep={() => setIsAsking(false)} />;
   return (

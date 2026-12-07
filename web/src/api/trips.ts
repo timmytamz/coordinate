@@ -1,4 +1,4 @@
-import type { ChangeReceipt } from "./clearing.types";
+import type { ChangeReceipt, TripChanges } from "./clearing.types";
 import { request } from "./client";
 import type { InvitePreview, JoinedTrip, NewCost, NewPlan, NewTrip, RemovedEntry, Trip, TripListName, TripSummary } from "./trips.types";
 
@@ -9,7 +9,7 @@ export const trips = {
   start: (trip: NewTrip) => request<Trip>("POST", "/api/trips", trip),
   open: (tripId: string) => request<Trip>("GET", tripPath(tripId)),
   forget: (tripId: string) => request<ChangeReceipt>("DELETE", tripPath(tripId)),
-  change: (tripId: string, changes: Partial<NewTrip>) => request<Trip>("PATCH", tripPath(tripId), changes),
+  change: (tripId: string, changes: TripChanges) => request<Trip>("PATCH", tripPath(tripId), changes),
   addPlan: (tripId: string, plan: NewPlan) => request<Trip>("POST", tripPath(tripId, "/plans"), plan),
   book: (tripId: string, planId: string, isBooked: boolean) => request<Trip>("PUT", tripPath(tripId, `/plans/${planId}/booked`), { is_booked: isBooked }),
   addCost: (tripId: string, cost: NewCost) => request<Trip>("POST", tripPath(tripId, "/costs"), cost),

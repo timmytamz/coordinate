@@ -17,6 +17,8 @@ impl Household {
             .await?
             .filter(|stored| stored.household_id == self.id)
             .ok_or_else(|| HouseholdError::NotFound("That trip".into()))?;
+        let locked_at = stored_time(self.clock.now());
+        lock_everyone_out(&*self.database.lock().await, trip_id, &locked_at).await?;
         let change_id = self
             .delete_tracked(
                 actor,
@@ -27,8 +29,6 @@ impl Household {
                 },
             )
             .await?;
-        let locked_at = stored_time(self.clock.now());
-        lock_everyone_out(&*self.database.lock().await, trip_id, &locked_at).await?;
         Ok(ChangeReceipt::of(vec![change_id]))
     }
 }
