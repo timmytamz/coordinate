@@ -1,14 +1,14 @@
 import { isReachableByOthers } from "../households/invite/inviteMessage";
 import { CopyButton } from "../ui/CopyButton";
+import { connectApps } from "../agenticMessaging/inviteAnAgent";
 import { mcpAddress } from "./agentSetup";
 
-const APP_STEPS = [
-  { app: "Claude", steps: "Settings › Connectors › Add custom connector › paste › Connect" },
-  { app: "Grok", steps: "grok.com › Connectors › New connector › Custom › paste › sign in" },
-  { app: "Muse", steps: "Ask Muse to add a custom connector › paste › sign in. If it asks for a key, make one on People & agents and type it in Muse's secure key box, never the chat. US only for now." },
-  { app: "ChatGPT", steps: "Settings › Apps › Advanced › Developer mode › Create app › paste" },
-  { app: "Something else", steps: "Any app that takes an MCP server address works the same way." },
-];
+const MUSE_STEPS = { app: "Muse", steps: "Ask Muse to add a custom connector › paste › sign in. If it asks for a key, make one on People & agents and type it in Muse's secure key box, never the chat. US only for now." };
+
+const APP_STEPS = connectApps().flatMap((app) => {
+  const row = { app: app.app === "Other" ? "Something else" : app.app, steps: `${app.where} › ${app.then}` };
+  return app.app === "Other" ? [MUSE_STEPS, row] : [row];
+});
 
 export function AppSteps({ origin }: { origin: string }) {
   const address = mcpAddress(origin);
