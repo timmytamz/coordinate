@@ -23,7 +23,7 @@ pub struct ShoppingEntry {
     pub section: ShoppingSection,
     #[serde(default = "amount_when_not_said")]
     pub quantity: f64,
-    #[serde(default, skip_serializing_if = "String::is_empty")]
+    #[serde(default)]
     pub unit: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub estimated_cost: Option<f64>,

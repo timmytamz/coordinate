@@ -17,6 +17,15 @@ async fn shopping_added_without_an_amount_is_one() {
 }
 
 #[tokio::test]
+async fn shopping_without_a_unit_says_so_with_an_empty_unit() {
+    let home = TestHome::set_up().await;
+
+    let entry = agent(&home, "add_to_shopping_list", json!({"name": "Spoon"})).await;
+
+    assert_eq!(entry.json()["unit"], json!(""));
+}
+
+#[tokio::test]
 async fn shopping_keeps_the_amount_and_unit_an_agent_gives() {
     let home = TestHome::set_up().await;
 

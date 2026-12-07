@@ -4,7 +4,7 @@ import { amountToSend } from "../ui/howMany";
 import type { HowMany } from "../ui/ui.types";
 
 export function shoppingAmount(entry: Pick<ShoppingEntry, "quantity" | "unit">): string {
-  return amountWords(`${entry.quantity} ${entry.unit}`.trim());
+  return amountWords([entry.quantity, entry.unit?.trim()].filter(Boolean).join(" "));
 }
 
 export function shoppingDraftFor(name: string, section: ShoppingSection, howMany: HowMany): ShoppingDraft {
