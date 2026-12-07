@@ -9,10 +9,6 @@ pub fn saving(name: &str, quantity: f64, purpose: &str) -> Value {
     json!({"name": name, "quantity": quantity, "unit": "", "purpose": purpose})
 }
 
-pub fn saving_some(name: &str, purpose: &str) -> Value {
-    json!({"name": name, "purpose": purpose})
-}
-
 pub fn lemons(count: f64) -> Value {
     json!({"name": "Lemon", "place": "fridge", "quantity": count})
 }

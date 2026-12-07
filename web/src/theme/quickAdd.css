@@ -23,3 +23,8 @@
   .tab-add svg { stroke: var(--page); }
 }
 .quick-add-form .input { font-weight: 400; }
+.how-many { display: flex; gap: 10px; align-items: flex-end; }
+.how-many-stepper { display: flex; align-items: center; gap: 6px; }
+.how-many-stepper .button { min-width: 52px; min-height: 52px; font-size: 20px; }
+.quick-add-form .how-many-number { width: 72px; text-align: center; font-family: var(--mono); }
+.how-many-unit { flex: 1; min-width: 0; }

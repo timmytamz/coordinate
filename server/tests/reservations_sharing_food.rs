@@ -85,17 +85,6 @@ async fn adding_missing_things_to_shopping_buys_a_lemon_someone_else_saved() {
 }
 
 #[tokio::test]
-async fn saving_some_without_an_amount_tells_others_to_ask_first() {
-    let shared = SharedHome::with_alex_and_sam().await;
-    shared.has(lemons(1.0)).await;
-    shared.alex_saves(saving_some("Lemon", "a drink")).await;
-
-    let found = shared.sam_checks("Lemon", 0.5).await;
-
-    assert_eq!(found["status"], json!("ask_first"));
-}
-
-#[tokio::test]
 async fn a_person_asking_again_is_shown_their_own_saving() {
     let shared = SharedHome::with_alex_and_sam().await;
     shared.has(lemons(1.0)).await;
@@ -151,27 +140,6 @@ async fn food_a_meal_plan_saved_cannot_be_saved_again_by_a_person() {
         .await;
 
     assert!(answer.is_error && answer.text.contains("Chicken & spinach stir-fry"));
-}
-
-#[tokio::test]
-async fn a_meal_plan_buys_food_someone_saved_without_an_amount() {
-    let shared = SharedHome::with_alex_and_sam().await;
-    shared.has(lemons(1.0)).await;
-    shared.alex_saves(saving_some("Lemon", "a drink")).await;
-
-    let plan = shared
-        .home
-        .plans_the_week(week_of(
-            50.0,
-            vec![dinner(
-                MONDAY,
-                "Lemon chicken",
-                vec![needed("Lemon", 1.0, "")],
-            )],
-        ))
-        .await;
-
-    assert_eq!(plan["to_buy"][0]["name"], json!("Lemon"));
 }
 
 #[tokio::test]

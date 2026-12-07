@@ -11,18 +11,13 @@ fn line_for(entry: &ShoppingEntry) -> LineToSend {
     LineToSend {
         entry_id: entry.id.clone(),
         name: entry.name.clone(),
-        amount: entry
-            .quantity
-            .map(|quantity| describe(quantity, &entry.unit)),
+        amount: describe(entry.quantity, &entry.unit),
         estimated_cost: entry.estimated_cost,
     }
 }
 
 fn written(line: &LineToSend) -> String {
-    let named = match &line.amount {
-        Some(amount) => format!("{}, {amount}", line.name),
-        None => line.name.clone(),
-    };
+    let named = format!("{}, {}", line.name, line.amount);
     match line.estimated_cost {
         Some(cost) => format!("{named} (about {})", price_label(cost)),
         None => named,

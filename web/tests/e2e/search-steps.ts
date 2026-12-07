@@ -15,6 +15,8 @@ export async function setUpHomeWithLemons(page: Page, address: string): Promise<
 
 export async function openSearchWithKeys(page: Page, keys: string): Promise<void> {
   await expect(page.getByRole("navigation", { name: "Main" }).getByRole("button", { name: /Search/ })).toBeVisible();
-  await page.keyboard.press(keys);
-  await expect(searchBox(page)).toBeFocused();
+  await expect(async () => {
+    if (!(await searchSheet(page).isVisible())) await page.keyboard.press(keys);
+    await expect(searchBox(page)).toBeFocused({ timeout: 1000 });
+  }).toPass();
 }

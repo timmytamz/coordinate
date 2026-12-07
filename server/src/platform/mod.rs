@@ -4,6 +4,7 @@ pub mod errors;
 pub mod ids;
 pub mod location;
 pub mod migrations;
+pub mod missing_amounts;
 pub mod passwords;
 pub mod records;
 pub mod rows;

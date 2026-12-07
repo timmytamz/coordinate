@@ -11,7 +11,7 @@ pub fn catalogue() -> Vec<Value> {
     vec![
         tool(
             "reserve_item",
-            "Save some of an inventory item for a person and a purpose, so nobody else is told it's free (\"1 lemon for Sam's lemon tart on Saturday\"). Only what isn't already saved can be taken: if part is free it saves that and says short_by (how much to buy); if none is free it's refused and names who saved it, so the people can sort it out. Leave quantity out only if the person can't say how much: others are then told to ask first.",
+            "Save some of an inventory item for a person and a purpose, so nobody else is told it's free (\"1 lemon for Sam's lemon tart on Saturday\"). Only what isn't already saved can be taken: if part is free it saves that and says short_by (how much to buy); if none is free it's refused and names who saved it, so the people can sort it out. quantity is required: if the person didn't say how much, ask them (a refusal says how much is free). Give it in the item's unit; a unit that can't be compared is refused.",
             json!({
                 "name": { "type": "string" },
                 "quantity": { "type": "number", "exclusiveMinimum": 0, "description": "Halves are fine, like 0.5 for half a lemon" },
@@ -20,7 +20,7 @@ pub fn catalogue() -> Vec<Value> {
                 "needed_by": { "type": "string", "format": "date", "description": "Optional YYYY-MM-DD. After this day it stops being saved" },
                 "for_person": { "type": "string", "description": "Optional. Someone else in the household; defaults to the person you act for" }
             }),
-            &["name", "purpose"],
+            &["name", "quantity", "purpose"],
         ),
         tool(
             "list_reservations",

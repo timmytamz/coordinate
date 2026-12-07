@@ -1,5 +1,6 @@
 import type { ShoppingEntry } from "../api/household.types";
 import { Button } from "../ui/Button";
+import { shoppingAmount } from "./shoppingAmount";
 
 interface ShoppingRowProps {
   entry: ShoppingEntry;
@@ -13,6 +14,7 @@ interface ShoppingRowProps {
 export function ShoppingRow({ entry, addedBy, aisleName, isAisleShown, onChangeAisle, onBought }: ShoppingRowProps) {
   return (
     <li className="shopping-row" data-found-id={entry.id} data-found-name={entry.name}>
+      <span className="shopping-amount" aria-label={`${shoppingAmount(entry)} to buy`}>{shoppingAmount(entry)}</span>
       <div className="shopping-row-text">
         <strong>{entry.name}</strong>
         <span className="muted">Added by {addedBy}{isAisleShown && ` · ${aisleName}`}</span>

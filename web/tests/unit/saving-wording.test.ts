@@ -1,5 +1,5 @@
 import type { SavedFor } from "../../src/api/household.types";
-import { amountWords, savedChip, savedSummary, savingDetails, savingTitle, shortfallNote } from "../../src/fridge/savingWords";
+import { amountWords, freeNow, howMuchLabel, savedChip, savedSummary, savingDetails, savingTitle, shortfallNote } from "../../src/fridge/savingWords";
 import { item } from "./builders";
 
 function savedBy(by: string, purpose: string, overrides: Partial<SavedFor> = {}): SavedFor {
@@ -45,5 +45,15 @@ describe("how saved food reads in Inventory", () => {
 
   it("tells you what to buy when only part could be saved", () => {
     expect(shortfallNote("Lemon", "1")).toBe("Only part was free. To have enough, buy 1 more Lemon.");
+  });
+});
+
+describe("asking how much to save", () => {
+  it("names the unit the food is counted in", () => {
+    expect([howMuchLabel("g"), howMuchLabel("")]).toEqual(["How much to save (g)", "How many to save"]);
+  });
+
+  it("says how much is free right now", () => {
+    expect(freeNow(item("Rice", { quantity: 500, free: 500, unit: "g" }))).toMatch(/^500 g is free right now\./);
   });
 });

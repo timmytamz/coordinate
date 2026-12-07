@@ -13,3 +13,4 @@
 .aisle-choice { min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-radius: 12px; cursor: pointer; }
 .aisle-choice:has(input:checked) { background: var(--plain-panel); font-weight: 600; }
 .aisle-choice input { width: 18px; height: 18px; accent-color: var(--ink); }
+.shopping-amount { flex: none; min-width: 56px; padding: 4px 6px; border-radius: var(--radius-small); background: var(--pink-edge); font: 400 13px var(--mono); text-align: center; white-space: nowrap; }

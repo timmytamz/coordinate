@@ -1,3 +1,5 @@
+import { shoppingDraftFor } from "../shopping/shoppingAmount";
+import { START_WITH_ONE } from "../ui/howMany";
 import { useState } from "react";
 import { household, undoLatestChangeTo } from "../api/household";
 import type { ItemView, Place, SavedFor } from "../api/household.types";
@@ -33,7 +35,7 @@ export function useFridge() {
   const addToShopping = async (item: ItemView) => {
     const isListed = (fridge.value?.shopping ?? []).some((entry) => entry.bought_at === null && entry.name.toLowerCase() === item.name.toLowerCase());
     if (isListed) return toast.show({ text: `${item.name} is already on the shopping list` });
-    await household.addToShopping({ name: item.name, section: "everyday" });
+    await household.addToShopping(shoppingDraftFor(item.name, "everyday", START_WITH_ONE));
     fridge.reload();
     toast.show({ text: `${item.name} is on the shopping list` });
   };

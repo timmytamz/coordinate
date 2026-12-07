@@ -3,10 +3,11 @@ use super::model::{Freshness, Item, ItemView};
 use super::requests::{AmountChange, ItemDraft, PlaceFilter};
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
+use crate::meal_plans::amounts::required_amount;
 use crate::meal_plans::coverage::StockLine;
 use crate::members::model::Actor;
 use crate::members::service::required_text;
-use crate::platform::errors::{HouseholdError, HouseholdResult, invalid};
+use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::ids::new_id;
 use crate::platform::records::{RecordKind, load, load_all};
 use crate::reservations::holding::HeldStock;
@@ -144,11 +145,7 @@ impl Household {
         let line = StockLine::new(&item, held.claims_on(&item.id).to_vec());
         ItemView {
             saved_for: held.saved_for(&item),
-            free: if line.is_held_without_amount {
-                0.0
-            } else {
-                line.free()
-            },
+            free: line.free(),
             is_over_saved: line.saved > item.quantity,
             ..self.view_of(item)
         }
@@ -170,14 +167,11 @@ impl Household {
 
 fn new_item(actor: &Actor, draft: ItemDraft) -> HouseholdResult<Item> {
     let name = required_text(&draft.name, "Give the item a name")?;
-    if draft.quantity < 0.0 {
-        return invalid("An amount can't be below zero");
-    }
     Ok(Item {
         id: new_id(),
         name,
         place: draft.place,
-        quantity: draft.quantity,
+        quantity: required_amount(draft.quantity)?,
         unit: draft.unit.trim().to_string(),
         use_by: draft.use_by,
         low_at: draft.low_at,

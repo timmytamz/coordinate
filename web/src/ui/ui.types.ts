@@ -28,3 +28,8 @@ export interface ChoiceGroupProps {
   chosen: string | null;
   onChoose: (value: string) => void;
 }
+
+export interface HowMany {
+  typed: string;
+  unit: string;
+}

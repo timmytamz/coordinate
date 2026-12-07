@@ -1,4 +1,6 @@
-import type { ChoreDraft, ItemDraft, Place, ShoppingDraft, ShoppingSection } from "../api/household.types";
+import type { ChoreDraft, ItemDraft, Place, ShoppingSection } from "../api/household.types";
+import { amountToSend } from "../ui/howMany";
+import type { HowMany } from "../ui/ui.types";
 import type { QuickAddKind, QuickAddWords, TypedKind } from "./quickAdd.types";
 
 export const QUICK_ADD_KINDS: QuickAddKind[] = ["chore", "item", "shopping", "ping"];
@@ -18,7 +20,7 @@ export const QUICK_ADD_WORDS: Record<TypedKind, QuickAddWords> = {
     kindLabel: KIND_LABELS.item,
     boxLabel: "What",
     placeholder: "Greek yoghurt",
-    hint: "Added as 1.",
+    hint: "Starts at 1. Leave the unit empty for things you count.",
     nothingTyped: "Type what to add first.",
     added: (name) => `${name} is in Inventory.`,
   },
@@ -26,7 +28,7 @@ export const QUICK_ADD_WORDS: Record<TypedKind, QuickAddWords> = {
     kindLabel: KIND_LABELS.shopping,
     boxLabel: "What to buy",
     placeholder: "Dishwasher tablets",
-    hint: "Goes on the shared shopping list for everyone.",
+    hint: "Starts at 1. Leave the unit empty for things you count, or type g, kg, ml, L, pack.",
     nothingTyped: "Type what to buy first.",
     added: (name) => `${name} is on the shopping list.`,
   },
@@ -46,12 +48,8 @@ export function choreDraftFor(title: string, assigneeId: string | null): ChoreDr
   return { title: title.trim(), assignee_id: assigneeId, cadence: "once", starts_at: null };
 }
 
-export function itemDraftFor(name: string, place: Place): ItemDraft {
-  return { name: name.trim(), place, quantity: 1, unit: "", use_by: null, low_at: null };
-}
-
-export function shoppingDraftFor(name: string, section: ShoppingSection): ShoppingDraft {
-  return { name: name.trim(), section };
+export function itemDraftFor(name: string, place: Place, howMany: HowMany): ItemDraft {
+  return { name: name.trim(), place, quantity: amountToSend(howMany.typed), unit: howMany.unit.trim(), use_by: null, low_at: null };
 }
 
 export function addedToShopping(name: string, section: ShoppingSection): string {

@@ -2,6 +2,7 @@ use libsql::{Connection, Row, params};
 
 use super::errors::HouseholdResult;
 use super::ids::new_id;
+use super::missing_amounts::fill_in_missing_amounts;
 use super::rows::{fetch_all, fetch_optional};
 use super::secrets::fingerprint;
 
@@ -71,6 +72,7 @@ async fn schema_version(connection: &Connection) -> HouseholdResult<i64> {
 pub async fn bring_up_to_date(connection: &Connection, now: &str) -> HouseholdResult<()> {
     bring_accounts_up_to_date(connection, now).await?;
     connection.execute_batch(&later_tables()).await?;
+    fill_in_missing_amounts(connection).await?;
     if sessions_have_devices(connection).await? {
         return Ok(());
     }

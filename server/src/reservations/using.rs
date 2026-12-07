@@ -50,10 +50,7 @@ impl Household {
         let (mut item, index) = self.item_holding(&used.reservation_id).await?;
         let reservation = &mut item.reservations[index];
         let summary = format!("Used {} for {}", item.name, reservation.purpose);
-        let Some(amount_used) = used.quantity.or(reservation.quantity) else {
-            item.reservations.remove(index);
-            return self.store_item(actor, &item, summary).await;
-        };
+        let amount_used = used.quantity.unwrap_or(reservation.quantity);
         if amount_used <= 0.0 {
             return invalid("Say how much was used");
         }
@@ -74,10 +71,7 @@ impl Household {
 }
 
 fn keeps_the_rest(reservation: &mut Reservation, amount_used: f64) -> bool {
-    let Some(saved) = reservation.quantity else {
-        return false;
-    };
-    let left = rounded(saved - amount_used);
-    reservation.quantity = Some(left);
+    let left = rounded(reservation.quantity - amount_used);
+    reservation.quantity = left;
     left > 0.0
 }

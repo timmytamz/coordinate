@@ -21,6 +21,10 @@ INSERT INTO notes VALUES ('note-id', 'sam-id', 'Claude', 'Sam does the bins on T
 "#;
 
 pub async fn app_on_home_from_version_0_1() -> (Router, tempfile::TempDir) {
+    app_on_home_from_version_0_1_with("").await
+}
+
+pub async fn app_on_home_from_version_0_1_with(more_rows: &str) -> (Router, tempfile::TempDir) {
     let folder = tempfile::tempdir().expect("folder");
     let file = folder.path().join("household.db");
     let old_file = libsql::Builder::new_local(&file)
@@ -30,7 +34,7 @@ pub async fn app_on_home_from_version_0_1() -> (Router, tempfile::TempDir) {
     old_file
         .connect()
         .expect("connection")
-        .execute_batch(HOME_FROM_VERSION_0_1)
+        .execute_batch(&format!("{HOME_FROM_VERSION_0_1}{more_rows}"))
         .await
         .expect("old home");
     let database = Database::open(&DatabaseLocation::LocalFile(file))

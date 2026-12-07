@@ -16,7 +16,7 @@ async function openEggs(page: Page): Promise<void> {
 
 async function saveEggs(page: Page, howMany: string, purpose: string): Promise<void> {
   await page.getByRole("button", { name: "Save some" }).click();
-  await page.getByLabel("How much").fill(howMany);
+  await page.getByLabel("How many to save").fill(howMany);
   await page.getByLabel("What for").fill(purpose);
   await page.getByRole("button", { name: "Save", exact: true }).click();
 }
