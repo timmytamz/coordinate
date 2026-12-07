@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { ChangeLine, ChatLine } from "../api/talk.types";
 import { ApiProblem } from "../api/problems";
 import { talkApi } from "../api/talk";
-import { linesAfterReply } from "./chatLines";
+import { linesAfterReply } from "./talkLines";
 import type { Talking } from "./talkViews.types";
 
 const SOMETHING_WENT_WRONG = new ApiProblem("refused", "That didn't work. Try again.");

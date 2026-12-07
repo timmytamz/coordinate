@@ -2,7 +2,7 @@ import { openRouterCodeIn, withoutOpenRouterCode } from "../../src/talk/openRout
 import { problemWording, keyStepsFor, KEY_PROVIDERS } from "../../src/talk/talkWording";
 import { chooseVoice, voiceToUse } from "../../src/talk/voiceChoice";
 import { listeningEngine } from "../../src/talk/listeningEngine";
-import { linesAfterReply } from "../../src/talk/chatLines";
+import { linesAfterReply } from "../../src/talk/talkLines";
 import type { ChatLine } from "../../src/api/talk.types";
 
 describe("coming back from signing in with OpenRouter", () => {

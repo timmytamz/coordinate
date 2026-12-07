@@ -28,7 +28,24 @@ function problemsIn(file) {
   return problems;
 }
 
-const problems = SCANNED_FOLDERS.flatMap(filesIn).flatMap(problemsIn);
+function importNameOf(file) {
+  return file.slice(0, file.length - path.extname(file).length).toLowerCase();
+}
+
+function caseOnlyClashes(files) {
+  const firstWithName = new Map();
+  return files.flatMap((file) => {
+    const earlier = firstWithName.get(importNameOf(file));
+    if (earlier === undefined) {
+      firstWithName.set(importNameOf(file), file);
+      return [];
+    }
+    return [`${file}: clashes with ${earlier} on Mac and Windows disks (same name apart from capitals or extension); rename one`];
+  });
+}
+
+const scannedFiles = SCANNED_FOLDERS.flatMap(filesIn);
+const problems = [...caseOnlyClashes(scannedFiles), ...scannedFiles.flatMap(problemsIn)];
 problems.forEach((problem) => console.log(problem));
 console.log(problems.length === 0 ? "quality: ok" : `quality: ${problems.length} problems`);
 process.exit(problems.length === 0 ? 0 : 1);
