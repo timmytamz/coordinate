@@ -136,7 +136,7 @@ test("notes from agents can be cleared one at a time or all at once, with Undo",
   const useTool = await connectAgent(page, household.address, "Claude");
   await useTool("post_conversation_note", { transcript: "Bins on Tuesdays from now on" });
   await useTool("post_conversation_note", { transcript: "We bought eggs" });
-  await page.getByRole("link", { name: "Today" }).click();
+  await page.reload();
   const notes = page.getByRole("region", { name: "From your agents" });
 
   await walkFlow(page, "clear-agent-notes", [
