@@ -139,3 +139,72 @@ impl SeatsHome {
             .collect()
     }
 }
+
+pub const CLAUDE_FIRE_ADDRESS: &str =
+    "https://api.anthropic.com/v1/claude_code/routines/trig_01TimsCoordinateRoutine/fire";
+pub const GROK_WATCHES: &str = "tim.grok.inbox@example.com";
+
+pub fn claude_fire_token() -> String {
+    ["sk-ant-oat01", "tims-routine-token-0001"].join("-")
+}
+
+pub fn resend_key() -> String {
+    ["re", "TimsResendKey0001"].join("_")
+}
+
+pub fn a_claude_wake_link() -> Value {
+    json!({"fire_address": CLAUDE_FIRE_ADDRESS, "fire_token": claude_fire_token()})
+}
+
+pub fn a_grok_wake_email() -> Value {
+    json!({"email_to": GROK_WATCHES, "resend_key": resend_key()})
+}
+
+impl SeatsHome {
+    pub async fn with_claude_plan() -> SeatsHome {
+        let home = SeatsHome::set_up().await;
+        home.tim_sets_up_subscription("claude", a_claude_wake_link())
+            .await;
+        home
+    }
+
+    pub async fn with_claude_plan_and_key() -> SeatsHome {
+        let home = SeatsHome::with_claude_seat().await;
+        home.tim_sets_up_subscription("claude", a_claude_wake_link())
+            .await;
+        home
+    }
+
+    pub async fn tim_sets_up_subscription(&self, seat: &str, wake: Value) -> Reply {
+        self.ai.will_answer(200, json!({"ok": true}));
+        self.board
+            .tim_sends(
+                "PUT",
+                &format!("/api/agent-seats/{seat}/subscription"),
+                Some(wake),
+            )
+            .await
+    }
+
+    pub async fn tim_posts_running_on(&self, title: &str, text: &str, runs_on: &str) -> String {
+        let posted = self
+            .board
+            .tim_sends(
+                "POST",
+                "/api/messages",
+                Some(json!({"title": title, "text": text, "agents_run_on": runs_on})),
+            )
+            .await;
+        text_at(&posted.body, &["id"])
+    }
+
+    pub async fn subscription(&self, name: &str) -> Value {
+        self.seats().await["subscriptions"]
+            .as_array()
+            .expect("subscriptions")
+            .iter()
+            .find(|subscription| subscription["name"] == json!(name))
+            .cloned()
+            .unwrap_or(Value::Null)
+    }
+}

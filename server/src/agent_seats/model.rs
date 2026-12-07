@@ -91,6 +91,7 @@ pub struct ModelChoices {
 #[derive(Debug, Clone, Serialize)]
 pub struct SeatsOverview {
     pub seats: Vec<SeatView>,
+    pub subscriptions: Vec<super::plan_model::PlanView>,
     pub spent_today_us_dollars: f64,
     pub daily_limit_us_dollars: f64,
     pub most_agent_replies_in_a_row: usize,

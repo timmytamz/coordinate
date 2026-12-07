@@ -1,8 +1,15 @@
+pub mod choosing;
 pub mod model;
+pub mod plan_model;
+pub mod plan_rules;
+pub mod plan_store;
+pub mod plans;
 pub mod prices;
 pub mod prompt;
+pub mod ringing;
 pub mod rules;
 pub mod running;
 pub mod setting_up;
 pub mod store;
+pub mod thread_running;
 pub mod waking;

@@ -34,3 +34,28 @@ CREATE TABLE IF NOT EXISTS agent_seat_replies (
     household_id TEXT NOT NULL,
     cost_micro_dollars INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS agent_plans (
+    household_id TEXT NOT NULL,
+    seat TEXT NOT NULL,
+    member_id TEXT NOT NULL,
+    way TEXT NOT NULL,
+    address TEXT NOT NULL,
+    sealed_secret TEXT NOT NULL,
+    stopped_working INTEGER NOT NULL DEFAULT 0,
+    added_at TEXT NOT NULL,
+    PRIMARY KEY (household_id, seat)
+);
+CREATE TABLE IF NOT EXISTS agent_thread_runs (
+    thread_id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    runs_on TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS agent_plan_wakes (
+    id TEXT PRIMARY KEY,
+    household_id TEXT NOT NULL,
+    seat TEXT NOT NULL,
+    thread_id TEXT NOT NULL,
+    woken_at TEXT NOT NULL,
+    is_answered INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS agent_plan_wakes_by_seat ON agent_plan_wakes (household_id, seat, woken_at);

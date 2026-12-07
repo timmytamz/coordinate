@@ -50,7 +50,8 @@ pub fn catalogue() -> Vec<Value> {
                 "is_task": { "type": "boolean" },
                 "in_scope": { "type": "string", "description": "Tasks: exactly what may be touched" },
                 "out_of_scope": { "type": "string", "description": "Anything else to keep away from, one per line. The standard rules are added anyway." },
-                "needs_ok": { "type": "boolean", "description": "true when any step touches privacy, security, money or can't be undone" }
+                "needs_ok": { "type": "boolean", "description": "true when any step touches privacy, security, money or can't be undone" },
+                "agents_run_on": { "type": "string", "enum": ["subscription", "api_key"], "description": "Agents Coordinate runs: subscription wakes them on their owner's plan at no API cost but takes a few minutes; api_key answers in seconds and costs from the daily limit. Leave out for the household's default." }
             }),
             &["title", "text"],
         ),
