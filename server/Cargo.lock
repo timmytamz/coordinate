@@ -522,6 +522,7 @@ checksum = "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b"
 name = "coordinate"
 version = "0.1.0"
 dependencies = [
+ "aes-gcm 0.10.3",
  "argon2",
  "axum",
  "base64ct",
@@ -529,6 +530,7 @@ dependencies = [
  "chrono",
  "chrono-tz",
  "hex",
+ "hkdf 0.12.4",
  "hmac 0.12.1",
  "http 1.6.0",
  "http-body-util",

@@ -12,6 +12,7 @@ use crate::mcp::agent_context::AgentContext;
 use crate::mcp::tool_calls::ToolOutcome;
 use crate::members::model::Actor;
 use crate::platform::errors::HouseholdResult;
+use crate::releases::release::ProductReleases;
 
 pub type AddOnFuture<'call, T> = Pin<Box<dyn Future<Output = HouseholdResult<T>> + Send + 'call>>;
 
@@ -36,6 +37,10 @@ pub trait AddOn: Send + Sync {
 
     fn tools(&self) -> Vec<Value> {
         Vec::new()
+    }
+
+    fn releases(&self) -> Option<ProductReleases> {
+        None
     }
 
     fn call_tool<'call>(

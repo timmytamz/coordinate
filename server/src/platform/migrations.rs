@@ -18,8 +18,10 @@ const GAMES_SCHEMA: &str = include_str!("schema_games.sql");
 const BACKUPS_SCHEMA: &str = include_str!("schema_backups.sql");
 const MEAL_PLANS_SCHEMA: &str = include_str!("schema_meal_plans.sql");
 const FEEDBACK_SHARING_SCHEMA: &str = include_str!("schema_feedback_sharing.sql");
+const TALK_SCHEMA: &str = include_str!("schema_talk.sql");
 const TWO_STEP_SCHEMA: &str = include_str!("schema_two_step.sql");
 const TRIPS_SCHEMA: &str = include_str!("schema_trips.sql");
+const RELEASES_SCHEMA: &str = include_str!("schema_releases.sql");
 const SESSION_DEVICE_COLUMN: &str =
     "ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unknown device'";
 const VERSION_WITH_ACCOUNTS: i64 = 2;
@@ -109,6 +111,8 @@ fn later_tables() -> String {
         TWO_STEP_SCHEMA,
         TRIPS_SCHEMA,
         FEEDBACK_SHARING_SCHEMA,
+        RELEASES_SCHEMA,
+        TALK_SCHEMA,
     ]
     .join("\n")
 }

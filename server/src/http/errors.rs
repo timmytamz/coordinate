@@ -6,7 +6,9 @@ use serde_json::json;
 
 use crate::event_log::labels::problem_label;
 use crate::event_log::model::ProblemLabel;
-use crate::platform::errors::HouseholdError;
+use crate::platform::errors::{
+    AI_DID_NOT_ANSWER, AI_LINK_BROKEN, AI_OUT_OF_CREDIT, HouseholdError,
+};
 
 const SERVER_TROUBLE: &str = "Something went wrong on the server. Try again in a moment.";
 
@@ -29,9 +31,19 @@ pub fn status_for(problem: &HouseholdError) -> StatusCode {
         HouseholdError::Forbidden(_) | HouseholdError::NotInHousehold => StatusCode::FORBIDDEN,
         HouseholdError::TooMany(_) | HouseholdError::Paused { .. } => StatusCode::TOO_MANY_REQUESTS,
         HouseholdError::Unavailable(_) => StatusCode::SERVICE_UNAVAILABLE,
+        HouseholdError::AiTrouble { code, .. } => status_for_ai_trouble(code),
         HouseholdError::Storage(_) | HouseholdError::Data(_) | HouseholdError::Corrupt(_) => {
             StatusCode::INTERNAL_SERVER_ERROR
         }
+    }
+}
+
+fn status_for_ai_trouble(code: &str) -> StatusCode {
+    match code {
+        AI_OUT_OF_CREDIT => StatusCode::PAYMENT_REQUIRED,
+        AI_DID_NOT_ANSWER => StatusCode::SERVICE_UNAVAILABLE,
+        AI_LINK_BROKEN => StatusCode::BAD_GATEWAY,
+        _ => StatusCode::CONFLICT,
     }
 }
 
@@ -56,7 +68,8 @@ fn response_for(problem: HouseholdError) -> Response {
                 Json(json!({ "error": message, "retry_after_seconds": retry_after_seconds })),
             )
                 .into_response(),
-            HouseholdError::Unusable { code, message } => {
+            HouseholdError::Unusable { code, message }
+            | HouseholdError::AiTrouble { code, message } => {
                 (status, Json(json!({ "error": message, "code": code }))).into_response()
             }
             HouseholdError::NotInHousehold => (

@@ -1,16 +1,22 @@
 import type { Member } from "../api/household.types";
 import type { InboxItem, InboxKind } from "../api/notifications.types";
+import { WHATS_NEW_PLACE } from "../navigation/places";
+import { PlaceLink } from "../navigation/PlaceLink";
 import { Button } from "../ui/Button";
 import { inboxDays, inboxLine, inboxTitle } from "./inboxWording";
 
-const KIND_NAMES: Record<InboxKind, string> = { ping: "Ping", reminder: "Reminder", chore: "Chore" };
-const KIND_TONES: Record<InboxKind, string> = { ping: "tone-pink", reminder: "tone-butter", chore: "tone-sky" };
+const KIND_NAMES: Record<InboxKind, string> = { ping: "Ping", reminder: "Reminder", chore: "Chore", update: "Update" };
+const KIND_TONES: Record<InboxKind, string> = { ping: "tone-pink", reminder: "tone-butter", chore: "tone-sky", update: "tone-salmon" };
 
 interface InboxListProps {
   items: InboxItem[];
   myId: string;
   people: Member[];
   onPingBack: (person: Member) => void;
+}
+
+function SeeWhatsNew({ item }: { item: InboxItem }) {
+  return item.kind === "update" ? <PlaceLink path={WHATS_NEW_PLACE.path} className="button">See what’s new</PlaceLink> : null;
 }
 
 function PingBack({ item, people, onPingBack }: { item: InboxItem; people: Member[]; onPingBack: (person: Member) => void }) {
@@ -31,6 +37,7 @@ export function InboxList({ items, myId, people, onPingBack }: InboxListProps) {
             <strong>{inboxTitle(item)}</strong>
           </span>
           <PingBack item={item} people={people} onPingBack={onPingBack} />
+          <SeeWhatsNew item={item} />
         </div>
       ))}
     </section>

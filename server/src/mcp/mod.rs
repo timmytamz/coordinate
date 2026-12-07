@@ -22,3 +22,4 @@ pub mod tool_catalogue;
 pub mod trip_catalogue;
 pub mod trip_guest_route;
 pub mod trip_tool_calls;
+pub mod version_tools;

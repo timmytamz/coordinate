@@ -12,6 +12,7 @@ fn item_from_row(kind: InboxKind, row: &Row) -> HouseholdResult<InboxItem> {
         kind,
         id: row.get(0)?,
         title: row.get(1)?,
+        detail: None,
         from_member_id: row.get(2)?,
         from_name: row.get(3)?,
         starts_at: optional_time_column(row, 4)?,

@@ -6,6 +6,7 @@ const NO_CONTENT = 204;
 const SERVER_TROUBLE = 500;
 const SOMEONE_ELSE_UNAVAILABLE = 503;
 const NOT_IN_HOUSEHOLD = "not_in_household";
+const TALK_PROBLEMS = new Set(["link_your_ai", "ai_out_of_credit", "ai_did_not_answer", "ai_link_broken", "ai_has_no_voice"]);
 const STOPPED_MESSAGE = "Can't reach Coordinate. If it runs on your computer, start it again. Then refresh this page.";
 
 function headers(): Record<string, string> {
@@ -33,6 +34,7 @@ async function problemFrom(response: Response): Promise<ApiProblem> {
   const reply = await response.json().catch(() => ({ error: STOPPED_MESSAGE }));
   if (response.status === UNAUTHORISED) return new ApiProblem("signed_out", reply.error ?? "You're signed out.");
   if (reply.code === NOT_IN_HOUSEHOLD) return new ApiProblem("not_in_household", reply.error);
+  if (TALK_PROBLEMS.has(reply.code)) return new ApiProblem("refused", reply.error, reply.code);
   if (response.status === SOMEONE_ELSE_UNAVAILABLE && reply.error) return new ApiProblem("refused", reply.error);
   return new ApiProblem(response.status >= SERVER_TROUBLE ? "stopped" : "refused", reply.error ?? "That didn't work.");
 }
@@ -51,6 +53,11 @@ async function answered(sending: Promise<Response>): Promise<Response> {
 export async function request<Reply>(method: string, path: string, body?: unknown): Promise<Reply> {
   const response = await answered(send(method, path, body));
   return (response.status === NO_CONTENT || response.headers.get("content-length") === "0" ? undefined : await response.json()) as Reply;
+}
+
+export async function requestAudio(path: string, body: unknown): Promise<Blob> {
+  const response = await answered(send("POST", path, body));
+  return response.blob();
 }
 
 export async function sendFile<Reply>(path: string, fileText: string): Promise<Reply> {

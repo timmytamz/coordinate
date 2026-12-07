@@ -5,6 +5,8 @@ use super::model::Notice;
 const TODAY_PAGE: &str = "/";
 const CHORES_PAGE: &str = "/chores";
 const NOTIFICATIONS_PAGE: &str = "/notifications";
+const WHATS_NEW_PAGE: &str = "/whats-new";
+pub const UPDATING_TITLE: &str = "Updating to the latest version";
 pub const TOO_MANY_PINGS_THIS_HOUR: &str =
     "That’s a lot of pings this hour. You can send more in a little while.";
 
@@ -65,4 +67,14 @@ pub fn too_many_pings_to(name: &str) -> String {
     format!(
         "{name}’s had a few pings in the last 10 minutes. You can send again in a few minutes, or give them a call."
     )
+}
+
+pub fn update_notice(announcement: &str, how_many: usize) -> Notice {
+    let verb = if how_many == 1 { "is" } else { "are" };
+    Notice {
+        title: UPDATING_TITLE.to_string(),
+        body: format!("{announcement} {verb} ready. Tap to see what’s new."),
+        url: WHATS_NEW_PAGE.to_string(),
+        tag: format!("update-{announcement}"),
+    }
 }

@@ -15,7 +15,12 @@ import { PeoplePage } from "../people/PeoplePage";
 import { PrivacyPage } from "../privacy/PrivacyPage";
 import { TeamFeedbackPage } from "../teamFeedback/TeamFeedbackPage";
 import { IdeasBoardPage } from "../ideasBoard/IdeasBoardPage";
+import { UpdatingBanner } from "../releases/UpdatingBanner";
+import { WhatsNewPage } from "../releases/WhatsNewPage";
 import { HouseholdSwitcher } from "../households/HouseholdSwitcher";
+import { TalkPage } from "../talk/TalkPage";
+import { TalkDock } from "../talk/TalkDock";
+import { TalkProvider } from "../talk/TalkProvider";
 import { AvatarBookProvider } from "../avatars/AvatarBookProvider";
 import { QuickAddProvider } from "../quickAdd/QuickAddProvider";
 import { QuickAddSheetWhenOpen } from "../quickAdd/QuickAddSheetWhenOpen";
@@ -41,8 +46,10 @@ const PAGES: Record<string, ComponentType> = {
   "/notifications": NotificationsPage,
   "/inbox": InboxPage,
   "/privacy": PrivacyPage,
+  "/talk": TalkPage,
   "/team-feedback": TeamFeedbackPage,
   "/ideas": IdeasBoardPage,
+  "/whats-new": WhatsNewPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
@@ -57,6 +64,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
       <AvatarBookProvider reloadWhen={place.path}>
       <QuickAddProvider>
       <SearchProvider>
+      <TalkProvider>
       <div className="shell">
         <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
@@ -66,13 +74,16 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
           <ProblemBanner />
+          <UpdatingBanner />
           <CurrentPage />
         </main>
+        <TalkDock currentPath={place.path} />
         <TabBar currentPath={place.path} />
         <QuickAddSheetWhenOpen currentPath={place.path} />
         <SearchSheetWhenOpen><SearchSheet /></SearchSheetWhenOpen>
         <FoundAnnouncer />
       </div>
+      </TalkProvider>
       </SearchProvider>
       </QuickAddProvider>
       </AvatarBookProvider>

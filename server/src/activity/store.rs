@@ -109,3 +109,37 @@ pub async fn has_newer_live_change(
     .ok_or_else(|| HouseholdError::Corrupt("count returned no row".into()))?;
     Ok(newer > 0)
 }
+
+pub async fn newest_position(connection: &Connection, household_id: &str) -> HouseholdResult<i64> {
+    Ok(fetch_optional(
+        connection,
+        "SELECT COALESCE(MAX(rowid), 0) FROM activity WHERE household_id = ?1",
+        params![household_id],
+        count_from_row,
+    )
+    .await?
+    .unwrap_or(0))
+}
+
+pub async fn changes_after(
+    connection: &Connection,
+    household_id: &str,
+    actor: &Actor,
+    after_position: i64,
+) -> HouseholdResult<Vec<ActivityEntry>> {
+    let statement = format!(
+        "{ENTRY_QUERY} WHERE activity.household_id = ?1 AND activity.member_id = ?2 AND activity.agent IS ?3 AND activity.rowid > ?4 ORDER BY activity.rowid"
+    );
+    fetch_all(
+        connection,
+        &statement,
+        params![
+            household_id,
+            actor.member.id.as_str(),
+            actor.agent.clone(),
+            after_position
+        ],
+        entry_from_row,
+    )
+    .await
+}

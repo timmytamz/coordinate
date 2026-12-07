@@ -13,8 +13,12 @@ export const LeafIcon = () => <Icon><path d="M5 19c0-9 6-14 14-14 0 8-5 14-14 14
 export const BagIcon = () => <Icon><path d="M5 8h14l-1 12H6z" /><path d="M9 8a3 3 0 016 0" /></Icon>;
 export const SparkIcon = () => <Icon><path d="M12 3v6M12 15v6M3 12h6M15 12h6" /></Icon>;
 export const BellIcon = () => <Icon><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z" /><path d="M10 20a2 2 0 004 0" /></Icon>;
+export const MicIcon = () => <Icon><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0014 0M12 18v3" /></Icon>;
+export const ChevronDownIcon = () => <Icon><path d="M6 9l6 6 6-6" /></Icon>;
+export const ChevronUpIcon = () => <Icon><path d="M6 15l6-6 6 6" /></Icon>;
 export const SuitcaseIcon = () => <Icon><rect x="4" y="8" width="16" height="12" rx="2" /><path d="M9 8V5h6v3M9 12v4M15 12v4" /></Icon>;
 export const HouseIcon = () => <Icon><path d="M3 11l9-7 9 7v9H3z" /></Icon>;
+export const RefreshIcon = () => <Icon><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 4v5h-5" /></Icon>;
 export const LockIcon = () => <Icon><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></Icon>;
 
 export function HouseDoodle() {

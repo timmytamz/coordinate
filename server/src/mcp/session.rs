@@ -95,7 +95,7 @@ async fn outcome(
     }
 }
 
-async fn offered_tools(context: &AgentContext) -> HouseholdResult<Vec<Value>> {
+pub async fn offered_tools(context: &AgentContext) -> HouseholdResult<Vec<Value>> {
     let mut tools = household_tools();
     tools.extend(context.coordinate.add_ons().tools());
     tools.extend(team_feedback_tools::offered_to(context).await?);
@@ -119,7 +119,7 @@ fn outcome_label(result: &HouseholdResult<ToolOutcome>) -> &'static str {
     }
 }
 
-async fn logged_outcome(
+pub async fn logged_outcome(
     context: &AgentContext,
     tool_name: &str,
     arguments: Value,

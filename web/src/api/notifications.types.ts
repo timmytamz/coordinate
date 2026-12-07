@@ -56,12 +56,13 @@ export interface DeviceSubscription {
   time_zone: string;
 }
 
-export type InboxKind = "ping" | "reminder" | "chore";
+export type InboxKind = "ping" | "reminder" | "chore" | "update";
 
 export interface InboxItem {
   kind: InboxKind;
   id: string;
   title: string;
+  detail?: string;
   from_member_id: string | null;
   from_name: string | null;
   starts_at: string | null;

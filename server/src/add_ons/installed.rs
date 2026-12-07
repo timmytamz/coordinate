@@ -9,6 +9,7 @@ use crate::mcp::agent_context::AgentContext;
 use crate::mcp::tool_calls::ToolOutcome;
 use crate::members::model::Actor;
 use crate::platform::errors::HouseholdResult;
+use crate::releases::release::ProductReleases;
 
 #[derive(Clone, Default)]
 pub struct AddOns(Vec<Arc<dyn AddOn>>);
@@ -27,6 +28,13 @@ impl AddOns {
 
     pub fn tools(&self) -> Vec<Value> {
         self.0.iter().flat_map(|add_on| add_on.tools()).collect()
+    }
+
+    pub fn releases(&self) -> Vec<ProductReleases> {
+        self.0
+            .iter()
+            .filter_map(|add_on| add_on.releases())
+            .collect()
     }
 
     pub async fn call_tool(
