@@ -46,4 +46,9 @@ describe("how much a shopping entry says to buy", () => {
   ])("%d %s reads as %s", (quantity, unit, words) => {
     expect(shoppingAmount(toBuy("Milk", null, { quantity, unit }))).toBe(words);
   });
+
+  it("never shows a missing unit as words like undefined", () => {
+    const fromAnOlderServer = { quantity: 1 } as Parameters<typeof shoppingAmount>[0];
+    expect(shoppingAmount(fromAnOlderServer)).toBe("1");
+  });
 });
