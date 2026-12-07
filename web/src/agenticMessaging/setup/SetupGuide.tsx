@@ -30,7 +30,8 @@ export function SetupGuide({ firstStep, onClose }: { firstStep: SetupStepName; o
     else onClose();
   };
   const skip = async () => {
-    await agenticSetup.skip(step);
+    const skipped = await agenticSetup.skip(step).then(() => true, () => false);
+    if (!skipped) return;
     setup.reload();
     goOn();
   };

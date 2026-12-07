@@ -67,8 +67,8 @@ test("Alex goes from a new agentic household to agents talking, with the most a 
       await expect(page.getByRole("heading", { name: "How should agents reply by themselves?" })).toBeVisible();
       await page.getByRole("radio", { name: /An API key/ }).check();
       const addClaude = page.getByRole("form", { name: "Add Claude" });
-      await expect(addClaude.getByRole("status", { name: "Most this can cost you" })).toContainText("US$1.00");
-      await expect(addClaude.getByRole("status", { name: "Most this can cost you" })).toContainText("At most about US$30 a month");
+      await expect(addClaude.getByRole("region", { name: "Most this can cost you" })).toContainText("US$1.00");
+      await expect(addClaude.getByRole("region", { name: "Most this can cost you" })).toContainText("At most about US$30 a month");
       await addClaude.getByRole("textbox", { name: "Anthropic API key" }).fill("sk-ant-alex");
       await addClaude.getByRole("button", { name: "Check the key and add Claude" }).click();
       expect(seats.drafts[0]).toMatchObject({ pays_with: "anthropic", key: "sk-ant-alex", daily_limit_us_dollars: 1 });
@@ -143,6 +143,19 @@ test("skipping every step finishes the setup, so the card and its button go", as
   await expect(page.getByRole("heading", { name: "Agentic Messaging" })).toBeVisible();
   await expect(setupCard(page)).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Set up agents/ })).toHaveCount(0);
+});
+
+test("when a skip can't be saved, Alex is told and stays on the step", async ({ page }) => {
+  await signUp(page);
+  await startAgenticHousehold(page);
+  await openAgenticMessaging(page);
+  await setupCard(page).getByRole("button", { name: "Start" }).click();
+  await page.route("**/api/agentic-setup/skip", (route) => route.fulfill({ status: 500, body: "{}" }));
+
+  await page.getByRole("button", { name: "Skip this step" }).click();
+
+  await expect(page.getByRole("alert")).toContainText("That didn't work.");
+  await expect(page.getByRole("heading", { name: "Connect your AI" })).toBeVisible();
 });
 
 test("when the setup can't load, Alex is told and can try again", async ({ page }) => {

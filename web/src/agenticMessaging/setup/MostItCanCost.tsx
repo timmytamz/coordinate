@@ -12,7 +12,7 @@ export function MostItCanCostBox({ agent, seat, limit, overview }: MostItCanCost
   const otherAgents = overview.seats.filter((other) => other.name !== seat).map((other) => ({ agent: other.agent, limit: other.daily_limit_us_dollars }));
   const most = mostItCanCost(Number(limit), otherAgents);
   return (
-    <section role="status" aria-label="Most this can cost you" className="most-it-can-cost">
+    <section aria-label="Most this can cost you" aria-live="polite" className="most-it-can-cost">
       <b>Most this can cost you</b>
       <span><span className="spend-big">{most.perDay}</span> a day</span>
       <span>{most.perMonth} Coordinate stops {agent} for the day at the limit.</span>
