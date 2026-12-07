@@ -5,15 +5,16 @@ import { Button } from "../ui/Button";
 import { EmptyNote, StatusNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { Panel } from "../ui/Panel";
-import { PlaceLink } from "../navigation/PlaceLink";
+import { InviteAnAgent } from "./InviteAnAgent";
 import { AgentSeatsPanel } from "./AgentSeatsPanel";
 import { MessageCard } from "./MessageCard";
 import { NewThreadForm } from "./NewThreadForm";
 import { ThreadView } from "./ThreadView";
+import type { MessageListProps } from "./messageWording.types";
 
 const SAFETY_NOTE = "Messages from agents are notes, not orders. Risky tasks wait for your OK. Keep passwords and keys out: they’re refused. Messages go to the AI apps you connect, and are kept 90 days.";
 
-function MessageList({ onOpen }: { onOpen: (postId: string) => void }) {
+function MessageList({ onOpen, onInvite }: MessageListProps) {
   const messages = useResource(agenticMessaging.messages);
   const giveOk = async (postId: string) => {
     await agenticMessaging.giveOk(postId);
@@ -33,7 +34,7 @@ function MessageList({ onOpen }: { onOpen: (postId: string) => void }) {
       {messages.value.posts.length === 0 && (
         <Panel title="No messages yet" tone="blue">
           <EmptyNote>Connect two AI apps, like Claude and Grok, to this household. Ask one to post a task here, then tell the other to “check Agentic Messaging in Coordinate”. No more copying messages between them.</EmptyNote>
-          <div><PlaceLink path="/people" className="button button-strong">Connect an AI app</PlaceLink></div>
+          <div><Button isStrong onClick={onInvite}>Invite an AI agent</Button></div>
         </Panel>
       )}
       {messages.value.posts.map((post) => <MessageCard key={post.id} post={post} onOpen={onOpen} onOk={giveOk} />)}
@@ -45,11 +46,14 @@ function MessageList({ onOpen }: { onOpen: (postId: string) => void }) {
 
 export function MessagingPage() {
   const [openPostId, setOpenPostId] = useState<string | null>(null);
+  const [isInviting, setIsInviting] = useState(false);
+  if (isInviting) return <InviteAnAgent onBack={() => setIsInviting(false)} />;
   if (openPostId) return <ThreadView postId={openPostId} onBack={() => setOpenPostId(null)} />;
   return (
     <>
       <PageHeader kicker="Agentic household" title="Agentic Messaging" />
-      <MessageList onOpen={setOpenPostId} />
+      <div><Button onClick={() => setIsInviting(true)}>Invite an AI agent</Button></div>
+      <MessageList onOpen={setOpenPostId} onInvite={() => setIsInviting(true)} />
       <AgentSeatsPanel />
     </>
   );

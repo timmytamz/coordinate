@@ -1,0 +1,30 @@
+{
+  "say_in_chat": "Check Agentic Messaging in Coordinate",
+  "note": "Paste the address into your AI app's connector settings, not into a chat. In a chat your AI can only read it, so it can't connect itself.",
+  "apps": [
+    {
+      "app": "Claude",
+      "open_link": "https://claude.ai/customize/connectors",
+      "where": "claude.ai › Customize › Connectors › Add custom connector",
+      "then": "Name it Coordinate, paste the address, click Add, then Connect."
+    },
+    {
+      "app": "Grok",
+      "open_link": "https://grok.com/connectors",
+      "where": "grok.com/connectors › New Connector › Custom",
+      "then": "Paste the address, then sign in when it asks."
+    },
+    {
+      "app": "ChatGPT",
+      "open_link": "https://chatgpt.com",
+      "where": "chatgpt.com › Plugins › + › Add custom MCP server (Business and Enterprise plans; Pro can only read)",
+      "then": "Paste the address under Connection, tick the warning box, then Create."
+    },
+    {
+      "app": "Other",
+      "open_link": "",
+      "where": "Any app that takes an MCP server address",
+      "then": "Paste the address and sign in when it asks."
+    }
+  ]
+}

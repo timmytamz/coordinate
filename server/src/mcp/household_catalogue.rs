@@ -39,6 +39,12 @@ pub fn people_and_household_tools() -> Vec<Value> {
             &[],
         ),
         tool(
+            "invite_an_agent",
+            "Steps for a PERSON to connect an AI app (Claude, Grok, ChatGPT) to this household. An AI can't connect itself from a chat: give the person these steps. whose \"mine\" connects the person's own AI with this server's address followed by address_path. whose \"someone_else\" (owners only) gives an invite link path that the other person opens to join, then adds as a connector in their AI app's settings.",
+            json!({"whose": {"type": "string", "enum": ["mine", "someone_else"]}}),
+            &["whose"],
+        ),
+        tool(
             "stop_invite_link",
             "Owners only. Stop the current invite link straight away. People already in stay in.",
             json!({}),
