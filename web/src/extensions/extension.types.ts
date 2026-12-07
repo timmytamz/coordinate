@@ -16,4 +16,5 @@ export interface Extensions {
   todayNotices: ComponentType[];
   panelsOn: Record<string, ComponentType[]>;
   brandBadge?: ComponentType;
+  frame?: ComponentType;
 }
