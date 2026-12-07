@@ -25,8 +25,12 @@ pub fn require_the_person(actor: &Actor) -> HouseholdResult<()> {
 }
 
 fn cleaned_key(draft: &AiLinkDraft) -> HouseholdResult<String> {
-    let key = draft.key.as_deref().unwrap_or_default().trim().to_string();
-    if needs_a_key(draft.provider) && key.is_empty() {
+    cleaned_pasted_key(draft.key.as_deref(), needs_a_key(draft.provider))
+}
+
+pub fn cleaned_pasted_key(pasted: Option<&str>, is_needed: bool) -> HouseholdResult<String> {
+    let key = pasted.unwrap_or_default().trim().to_string();
+    if is_needed && key.is_empty() {
         return Err(HouseholdError::Invalid("Paste your key first.".into()));
     }
     if key.len() > LONGEST_KEY || key.chars().any(char::is_whitespace) {
@@ -109,14 +113,7 @@ impl Coordinate {
         access: &HouseholdAccess,
         connection: AiConnection,
     ) -> HouseholdResult<AiLinkStatus> {
-        let body = request_body(
-            wire_for(connection.provider),
-            &connection.model,
-            LINK_CHECK_SYSTEM,
-            &[],
-            &[person_message(LINK_CHECK_MESSAGE)],
-        );
-        check_link(&*self.ai, &connection, &body).await?;
+        self.check_ai_answers(&connection).await?;
         let member_id = &access.actor.member.id;
         let link = StoredLink {
             provider: connection.provider,
@@ -127,6 +124,17 @@ impl Coordinate {
         };
         save_link(&*self.database.lock().await, member_id, &link).await?;
         self.ai_link_status(access).await
+    }
+
+    pub(crate) async fn check_ai_answers(&self, connection: &AiConnection) -> HouseholdResult<()> {
+        let body = request_body(
+            wire_for(connection.provider),
+            &connection.model,
+            LINK_CHECK_SYSTEM,
+            &[],
+            &[person_message(LINK_CHECK_MESSAGE)],
+        );
+        check_link(&*self.ai, connection, &body).await
     }
 
     pub async fn unlink_ai(&self, access: &HouseholdAccess) -> HouseholdResult<()> {

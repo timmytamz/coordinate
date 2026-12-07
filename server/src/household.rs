@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use std::sync::atomic::AtomicBool;
 
 use crate::feedback::team_delivery::TeamDelivery;
 use crate::notifications::push::Push;
@@ -14,6 +15,7 @@ pub struct Household {
     pub(crate) id: String,
     pub(crate) push: Push,
     pub(crate) team_delivery: TeamDelivery,
+    pub(crate) agents_waiting: Arc<AtomicBool>,
 }
 
 impl Household {

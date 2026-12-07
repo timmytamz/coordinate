@@ -10,6 +10,7 @@ use super::rules::{
 };
 use super::store::{delete_thread, is_agentic, messages_in};
 use super::views::post_view;
+use crate::agent_seats::store::seats_replying_in;
 use crate::household::Household;
 use crate::platform::errors::HouseholdResult;
 
@@ -44,6 +45,7 @@ impl Household {
             about: ABOUT_MESSAGES,
             post: post_view(&thread, &replies, replies.len(), self.clock.now()),
             history: thread_log(&connection, &self.id, &thread.id).await?,
+            agents_replying: seats_replying_in(&connection, &self.id, &thread.id).await?,
         })
     }
 
@@ -68,6 +70,17 @@ impl Household {
         }
         forget_log_before(connection, &self.id, cutoff).await
     }
+    pub(crate) async fn log_about_thread(
+        &self,
+        actor: &crate::members::model::Actor,
+        post_id: &str,
+        what: &str,
+    ) -> HouseholdResult<()> {
+        let connection = self.agentic_connection().await?;
+        let thread = self.thread_with_id(&connection, post_id).await?;
+        self.log(&connection, actor, Some(&thread), what).await
+    }
+
     pub async fn is_agentic(&self) -> HouseholdResult<bool> {
         is_agentic(&*self.database.lock().await, &self.id).await
     }

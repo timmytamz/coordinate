@@ -52,3 +52,21 @@ pub async fn agent_uses(app: &Router, key: &str, tool: &str, arguments: Value) -
         text: tool_text(&reply.body),
     }
 }
+
+pub async fn tool_names_listed(app: &Router, key: &str) -> Vec<String> {
+    let reply = send(
+        app,
+        "POST",
+        "/mcp",
+        Some(key),
+        Some(rpc("tools/list", json!({}))),
+    )
+    .await;
+    reply.body["result"]["tools"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .iter()
+        .map(|tool| tool["name"].as_str().unwrap_or_default().to_string())
+        .collect()
+}

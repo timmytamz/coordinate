@@ -9,6 +9,7 @@ import { SendTextForm } from "./SendTextForm";
 import { TaskChip } from "./TaskChip";
 import { HistoryLog, Replies, ScopePanels, WaitingOnPanel } from "./ThreadParts";
 import { WhoAndWhen } from "./WhoAndWhen";
+import { AgentsReplying } from "./AgentsReplying";
 
 export function ThreadView({ postId, onBack }: { postId: string; onBack: () => void }) {
   const thread = useResource(() => agenticMessaging.thread(postId), postId);
@@ -30,6 +31,8 @@ export function ThreadView({ postId, onBack }: { postId: string; onBack: () => v
       <HistoryLog history={history} />
       <h2 className="panel-title">{replyCountText(post.reply_count)}</h2>
       <Replies replies={post.replies} />
+      <AgentsReplying seats={thread.value.agents_replying} onCheckAgain={thread.reload} />
+      <p className="muted">Write <code>@Claude</code> or <code>@Grok</code> to ask an agent Coordinate runs.</p>
       <SendTextForm label="Reply" submitLabel="Send" onSend={reply} />
     </>
   );

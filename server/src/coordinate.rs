@@ -41,6 +41,14 @@ pub struct Coordinate {
     pub(crate) event_log_tidied: Arc<Mutex<Option<NaiveDateTime>>>,
     pub(crate) releases: Arc<ProductReleases>,
     pub(crate) version_noted: Arc<std::sync::atomic::AtomicBool>,
+    pub(crate) agents_waiting: Arc<std::sync::atomic::AtomicBool>,
+    pub(crate) agent_timing: AgentTiming,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AgentTiming {
+    AfterTheAnswer,
+    BeforeTheAnswer,
 }
 
 impl Coordinate {
@@ -72,6 +80,8 @@ impl Coordinate {
             event_log_tidied: Arc::default(),
             releases: Arc::new(built_in_releases()),
             version_noted: Arc::default(),
+            agents_waiting: Arc::default(),
+            agent_timing: AgentTiming::AfterTheAnswer,
         };
         coordinate.log_startup().await;
         Ok(coordinate)
@@ -122,6 +132,11 @@ impl Coordinate {
         self
     }
 
+    pub fn with_agents_run_before_answering(mut self) -> Coordinate {
+        self.agent_timing = AgentTiming::BeforeTheAnswer;
+        self
+    }
+
     pub fn with_push_transport(mut self, transport: Arc<dyn PushTransport>) -> Coordinate {
         self.push.transport = transport;
         self
@@ -143,6 +158,7 @@ impl Coordinate {
             id: household_id.to_string(),
             push: self.push.clone(),
             team_delivery: self.team_delivery.clone(),
+            agents_waiting: self.agents_waiting.clone(),
         }
     }
 

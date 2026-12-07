@@ -8,7 +8,7 @@ use crate::platform::rows::{
     count_of, fetch_all, fetch_optional, optional_time_column, stored_time, time_column,
 };
 
-const MESSAGE_COLUMNS: &str = "SELECT messages.id, messages.reply_to, messages.member_id, author.name, messages.agent, messages.title, messages.text, messages.in_scope, messages.out_of_scope, messages.is_task, messages.needs_ok, ok_giver.name, messages.ok_given_at, messages.picked_up_by_member_id, picker.name, messages.picked_up_agent, messages.picked_up_at, messages.done_at, messages.posted_at, messages.waiting_on_member_id, waiting.name, messages.waiting_question, messages.asked_at FROM agentic_messages AS messages JOIN members AS author ON author.id = messages.member_id LEFT JOIN members AS ok_giver ON ok_giver.id = messages.ok_given_by_member_id LEFT JOIN members AS picker ON picker.id = messages.picked_up_by_member_id LEFT JOIN members AS waiting ON waiting.id = messages.waiting_on_member_id";
+const MESSAGE_COLUMNS: &str = "SELECT messages.id, messages.reply_to, messages.member_id, author.name, messages.agent, messages.title, messages.text, messages.in_scope, messages.out_of_scope, messages.is_task, messages.needs_ok, ok_giver.name, messages.ok_given_at, messages.picked_up_by_member_id, picker.name, messages.picked_up_agent, messages.picked_up_at, messages.done_at, messages.posted_at, messages.waiting_on_member_id, waiting.name, messages.waiting_question, messages.asked_at, seat_reply.cost_micro_dollars FROM agentic_messages AS messages JOIN members AS author ON author.id = messages.member_id LEFT JOIN members AS ok_giver ON ok_giver.id = messages.ok_given_by_member_id LEFT JOIN members AS picker ON picker.id = messages.picked_up_by_member_id LEFT JOIN members AS waiting ON waiting.id = messages.waiting_on_member_id LEFT JOIN agent_seat_replies AS seat_reply ON seat_reply.message_id = messages.id";
 
 fn picker_from_row(row: &Row) -> HouseholdResult<Option<Author>> {
     let member_id: Option<String> = row.get(13)?;
@@ -58,6 +58,7 @@ fn message_from_row(row: &Row) -> HouseholdResult<StoredMessage> {
         done_at: optional_time_column(row, 17)?,
         posted_at: time_column(row, 18)?,
         waiting_on: waiting_from_row(row)?,
+        run_cost_micro_dollars: row.get(23)?,
     })
 }
 

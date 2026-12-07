@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::model::{AiTurn, ToolCall, ToolResult, Wire};
+use super::model::{AiTurn, TokenUsage, ToolCall, ToolResult, Wire};
 
 const LONGEST_REPLY_TOKENS: u32 = 4096;
 
@@ -83,6 +83,7 @@ fn read_anthropic_reply(body: &Value) -> Option<AiTurn> {
         text,
         tool_calls,
         said_as_sent: json!({"role": "assistant", "content": content}),
+        usage: usage_from(&body["usage"], "input_tokens", "output_tokens"),
     })
 }
 
@@ -96,7 +97,15 @@ fn read_chat_completions_reply(body: &Value) -> Option<AiTurn> {
         text: message["content"].as_str().unwrap_or_default().to_string(),
         tool_calls,
         said_as_sent: message.clone(),
+        usage: usage_from(&body["usage"], "prompt_tokens", "completion_tokens"),
     })
+}
+
+fn usage_from(usage: &Value, read_field: &str, written_field: &str) -> TokenUsage {
+    TokenUsage {
+        read: usage[read_field].as_u64().unwrap_or_default(),
+        written: usage[written_field].as_u64().unwrap_or_default(),
+    }
 }
 
 fn chat_completions_call(call: &Value) -> ToolCall {

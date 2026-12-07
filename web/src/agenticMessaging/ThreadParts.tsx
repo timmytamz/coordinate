@@ -3,6 +3,7 @@ import { agenticMessaging } from "../api/agenticMessaging";
 import { Button } from "../ui/Button";
 import { clockTime } from "../time/formatting";
 import { MessageText } from "./MessageText";
+import { usDollars } from "./seatWording";
 import { SendTextForm } from "./SendTextForm";
 import { WhoAndWhen } from "./WhoAndWhen";
 
@@ -54,6 +55,7 @@ export function Replies({ replies }: { replies: MessageReply[] }) {
         <li key={reply.id} className="reply">
           <WhoAndWhen from={reply.from} at={reply.posted_at} />
           <MessageText text={reply.text} />
+          {reply.run_cost_us_dollars !== null && <span className="run-cost">Run by Coordinate · {usDollars(reply.run_cost_us_dollars)}</span>}
         </li>
       ))}
     </ol>

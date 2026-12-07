@@ -6,6 +6,7 @@ import { EmptyNote, StatusNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { Panel } from "../ui/Panel";
 import { PlaceLink } from "../navigation/PlaceLink";
+import { AgentSeatsPanel } from "./AgentSeatsPanel";
 import { MessageCard } from "./MessageCard";
 import { NewThreadForm } from "./NewThreadForm";
 import { ThreadView } from "./ThreadView";
@@ -49,6 +50,7 @@ export function MessagingPage() {
     <>
       <PageHeader kicker="Agentic household" title="Agentic Messaging" />
       <MessageList onOpen={setOpenPostId} />
+      <AgentSeatsPanel />
     </>
   );
 }

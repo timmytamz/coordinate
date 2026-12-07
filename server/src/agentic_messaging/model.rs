@@ -35,6 +35,7 @@ pub struct StoredMessage {
     pub done_at: Option<NaiveDateTime>,
     pub posted_at: NaiveDateTime,
     pub waiting_on: Option<WaitingOn>,
+    pub run_cost_micro_dollars: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -68,6 +69,7 @@ pub struct MessageReply {
     pub agent: Option<String>,
     pub text: String,
     pub posted_at: NaiveDateTime,
+    pub run_cost_us_dollars: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -156,6 +158,7 @@ pub struct MessageThread {
     pub about: &'static str,
     pub post: MessagePost,
     pub history: Vec<HistoryEntry>,
+    pub agents_replying: Vec<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
