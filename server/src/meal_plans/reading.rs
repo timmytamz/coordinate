@@ -1,6 +1,7 @@
 use super::model::MealPlan;
 use super::view_building::{Pantry, build_view};
 use super::views::MealPlanView;
+use crate::activity::model::ChangeReceipt;
 use crate::activity::service::TrackedRecord;
 use crate::household::Household;
 use crate::members::model::Actor;
@@ -63,7 +64,11 @@ impl Household {
         .await
     }
 
-    pub async fn cancel_meal_plan(&self, actor: &Actor, plan_id: &str) -> HouseholdResult<()> {
+    pub async fn cancel_meal_plan(
+        &self,
+        actor: &Actor,
+        plan_id: &str,
+    ) -> HouseholdResult<ChangeReceipt> {
         let plan = self.meal_plan(plan_id).await?;
         let needed_elsewhere: Vec<String> = self
             .every_meal_plan()
@@ -81,25 +86,31 @@ impl Household {
         let unbought_for_plan = self.shopping_list().await?.into_iter().filter(|entry| {
             entry.meal_plan_id.as_deref() == Some(plan_id) && !needed_elsewhere.contains(&entry.id)
         });
+        let mut change_ids = Vec::new();
         for entry in unbought_for_plan {
-            self.delete_tracked(
+            let change_id = self
+                .delete_tracked(
+                    actor,
+                    TrackedRecord {
+                        record_kind: RecordKind::ShoppingEntry,
+                        record_id: &entry.id,
+                        summary: format!("Took {} off the shopping list", entry.name),
+                    },
+                )
+                .await?;
+            change_ids.push(change_id);
+        }
+        let plan_change_id = self
+            .delete_tracked(
                 actor,
                 TrackedRecord {
-                    record_kind: RecordKind::ShoppingEntry,
-                    record_id: &entry.id,
-                    summary: format!("Took {} off the shopping list", entry.name),
+                    record_kind: RecordKind::MealPlan,
+                    record_id: plan_id,
+                    summary: format!("Cancelled the meal plan: {}", plan.title),
                 },
             )
             .await?;
-        }
-        self.delete_tracked(
-            actor,
-            TrackedRecord {
-                record_kind: RecordKind::MealPlan,
-                record_id: plan_id,
-                summary: format!("Cancelled the meal plan: {}", plan.title),
-            },
-        )
-        .await
+        change_ids.push(plan_change_id);
+        Ok(ChangeReceipt::of(change_ids))
     }
 }

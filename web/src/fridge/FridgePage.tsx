@@ -13,6 +13,8 @@ import { ItemsTable } from "./ItemsTable";
 import { SavingSheet } from "./SavingSheet";
 import { PLACE_NAMES, PLACES } from "./places";
 import { useFridge } from "./useFridge";
+import { useItemEditing } from "./useItemEditing";
+import { ClearPlace } from "./ClearPlace";
 
 export function FridgePage() {
   const today = localToday();
@@ -20,6 +22,7 @@ export function FridgePage() {
   const shown = useFridge();
   const { fridge, everything, members, place } = shown;
   const here = everything.filter((item) => item.place === place);
+  const editing = useItemEditing(fridge.reload, () => shown.openSavings(null));
   return (
     <>
       <PageHeader kicker="What we have" title="Inventory" art={<HouseDoodle />} />
@@ -34,6 +37,7 @@ export function FridgePage() {
         </div>
         <span className="spacer" />
         <AddButton label="Add item" onClick={() => setIsAdding(!isAdding)} />
+        <ClearPlace place={place} items={here} onCleared={fridge.reload} />
       </div>
       {isAdding && <AddItemForm place={place} onAdded={() => { setIsAdding(false); fridge.reload(); }} onCancel={() => setIsAdding(false)} />}
       {fridge.isLoading && <LoadingPlaceholder label="Loading inventory" rows={5} />}
@@ -43,7 +47,7 @@ export function FridgePage() {
       {here.length > 0 && <ItemsTable items={here} members={members} today={today} onChangeAmount={shown.changeAmount} onOpen={(item) => shown.openSavings(item.id)} />}
       {here.length > 0 && <ItemRows placeName={PLACE_NAMES[place]} items={here} members={members} today={today} onChangeAmount={shown.changeAmount} onOpen={(item) => shown.openSavings(item.id)} />}
       {shown.openItem && (
-        <SavingSheet item={shown.openItem} members={members} myId={shown.myId} onClose={() => shown.openSavings(null)} onUsed={shown.markUsed} onFreed={shown.free} onSaved={() => fridge.reload()} onAddToShopping={shown.addToShopping} />
+        <SavingSheet item={shown.openItem} members={members} myId={shown.myId} onClose={() => shown.openSavings(null)} onUsed={shown.markUsed} onFreed={shown.free} onSaved={() => fridge.reload()} onAddToShopping={shown.addToShopping} onChange={editing.change} onRemove={editing.remove} />
       )}
     </>
   );

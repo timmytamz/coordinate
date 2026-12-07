@@ -3,6 +3,7 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
 use super::errors::HouseholdResult;
+use super::record_statements::{load_statement, save_statement};
 use super::rows::{fetch_all, fetch_optional};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -12,15 +13,19 @@ pub enum RecordKind {
     Item,
     ShoppingEntry,
     MealPlan,
+    Trip,
+    AgentNote,
 }
 
 impl RecordKind {
-    fn table(self) -> &'static str {
+    pub(super) fn table(self) -> &'static str {
         match self {
             RecordKind::Chore => "chores",
             RecordKind::Item => "items",
             RecordKind::ShoppingEntry => "shopping",
             RecordKind::MealPlan => "meal_plans",
+            RecordKind::Trip => "trips",
+            RecordKind::AgentNote => "notes",
         }
     }
 }
@@ -32,12 +37,8 @@ pub async fn save_body(
     id: &str,
     body: &str,
 ) -> HouseholdResult<()> {
-    let statement = format!(
-        "INSERT INTO {table} (id, household_id, body) VALUES (?1, ?2, ?3) ON CONFLICT(id) DO UPDATE SET body = excluded.body WHERE {table}.household_id = excluded.household_id",
-        table = kind.table()
-    );
     connection
-        .execute(&statement, params![id, household_id, body])
+        .execute(&save_statement(kind), params![id, household_id, body])
         .await?;
     Ok(())
 }
@@ -52,13 +53,9 @@ pub async fn load_body(
     kind: RecordKind,
     id: &str,
 ) -> HouseholdResult<Option<String>> {
-    let statement = format!(
-        "SELECT body FROM {} WHERE id = ?1 AND household_id = ?2",
-        kind.table()
-    );
     fetch_optional(
         connection,
-        &statement,
+        &load_statement(kind),
         params![id, household_id],
         body_from_row,
     )

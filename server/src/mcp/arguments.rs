@@ -73,7 +73,8 @@ pub struct NoteArguments {
 
 #[derive(Debug, Deserialize)]
 pub struct UndoArguments {
-    pub change_id: String,
+    pub change_id: Option<String>,
+    pub change_ids: Option<Vec<String>>,
 }
 
 #[derive(Debug, Deserialize)]

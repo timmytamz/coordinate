@@ -19,7 +19,7 @@ export function MealPrepSection({ otherMealPrepShopping, onBought }: MealPrepSec
   if (!current) return otherMealPrepShopping ?? <MealPrepFirstRun />;
   return (
     <>
-      <MealPrepPlan plan={current} onCooked={(meal, from) => cook(current, meal, from)} onBought={buyThenRefresh} />
+      <MealPrepPlan plan={current} onCooked={(meal, from) => cook(current, meal, from)} onBought={buyThenRefresh} onCancelled={plans.reload} />
       {otherMealPrepShopping}
     </>
   );

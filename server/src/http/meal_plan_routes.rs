@@ -1,10 +1,10 @@
+use crate::activity::model::ChangeReceipt;
 use axum::extract::Path;
-use axum::http::StatusCode;
 use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 
 use super::auth::InHousehold;
-use super::errors::{ApiError, ApiResult};
+use super::errors::ApiResult;
 use crate::coordinate::Coordinate;
 use crate::meal_plans::views::MealPlanView;
 use crate::members::access::HouseholdAccess;
@@ -30,9 +30,8 @@ async fn list(
 async fn cancel(
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
     Path(plan_id): Path<String>,
-) -> Result<StatusCode, ApiError> {
-    household.cancel_meal_plan(&actor, &plan_id).await?;
-    Ok(StatusCode::NO_CONTENT)
+) -> ApiResult<ChangeReceipt> {
+    Ok(Json(household.cancel_meal_plan(&actor, &plan_id).await?))
 }
 
 async fn cooked(

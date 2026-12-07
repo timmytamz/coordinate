@@ -31,7 +31,7 @@ pub async fn call(
     arguments: Value,
 ) -> HouseholdResult<ToolOutcome> {
     if tool_name != "set_shopping_aisle" {
-        return Ok(ToolOutcome::UnknownTool);
+        return super::clearing_tools::call(household, actor, tool_name, arguments).await;
     }
     let request: AisleArguments = parse(arguments)?;
     let change = AisleChange {

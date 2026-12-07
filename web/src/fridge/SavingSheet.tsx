@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from "react";
 import type { SavedFor } from "../api/household.types";
 import { Button } from "../ui/Button";
 import { StatusNote } from "../ui/Note";
+import { EditItemForm } from "./EditItemForm";
 import { amountLabel } from "./fridgeLabels";
 import { SaveSomeForm } from "./SaveSomeForm";
 import type { SavingSheetProps } from "./saving.types";
@@ -37,9 +38,26 @@ function NoneFree({ props }: { props: SavingSheetProps }) {
   );
 }
 
+function ItemSheetActions({ props, isSaving, onSaveSome, onEdit }: { props: SavingSheetProps; isSaving: boolean; onSaveSome: () => void; onEdit: () => void }) {
+  const { item } = props;
+  return (
+    <>
+      <div className="sheet-actions">
+        {!isSaving && item.free > 0 && <Button isStrong isPill onClick={onSaveSome}>Save some</Button>}
+        <Button isPill onClick={onEdit}>Edit</Button>
+        <Button isPill onClick={props.onClose}>Close</Button>
+      </div>
+      <div className="sheet-actions sheet-actions-apart">
+        <Button isPill isDanger onClick={() => props.onRemove(item)}>Remove {item.name}</Button>
+      </div>
+    </>
+  );
+}
+
 export function SavingSheet(props: SavingSheetProps) {
   const { item, onClose } = props;
   const [isSaving, setIsSaving] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
   const [shortBy, setShortBy] = useState<string | null>(null);
   const saved = item.saved_for ?? [];
   const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
@@ -59,10 +77,8 @@ export function SavingSheet(props: SavingSheetProps) {
         )}
         {item.free <= 0 && saved.length > 0 && <NoneFree props={props} />}
         {isSaving && <SaveSomeForm item={item} members={props.members} myId={props.myId} onSaved={afterSaving} onCancel={() => setIsSaving(false)} />}
-        <div className="dish-actions">
-          {!isSaving && item.free > 0 && <Button isStrong isPill onClick={() => setIsSaving(true)}>Save some</Button>}
-          <Button isPill onClick={onClose}>Close</Button>
-        </div>
+        {isEditing && <EditItemForm item={item} onSave={async (changes) => { await props.onChange(item, changes); setIsEditing(false); }} onCancel={() => setIsEditing(false)} />}
+        {!isEditing && <ItemSheetActions props={props} isSaving={isSaving} onSaveSome={() => setIsSaving(true)} onEdit={() => setIsEditing(true)} />}
       </section>
     </>
   );

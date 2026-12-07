@@ -5,9 +5,10 @@ use super::checks::{dates_in_order, optional_detail, short_text};
 use super::editing::Editor;
 use super::model::{StoredTrip, Trip};
 use super::requests::{NewTrip, TripChanges};
-use super::store::{forget_trip, guests_on, load_trip, save_trip, trips_of};
+use super::store::{guests_on, load_trip, save_trip, trips_of};
 use super::view_building::{ViewContext, build_view, summarise};
 use super::views::{InviteView, TripSummary, TripView, Viewer};
+use crate::activity::model::ChangeReceipt;
 use crate::coordinate::Coordinate;
 use crate::members::access::HouseholdAccess;
 use crate::members::store::members_of;
@@ -162,8 +163,15 @@ impl Coordinate {
         Ok(view)
     }
 
-    pub async fn delete_trip(&self, access: &TripAccess) -> HouseholdResult<()> {
+    pub async fn delete_trip(
+        &self,
+        access: &TripAccess,
+        household_access: &HouseholdAccess,
+    ) -> HouseholdResult<ChangeReceipt> {
         access.only_for_the_household()?;
-        forget_trip(&*self.database.lock().await, &access.trip_id).await
+        household_access
+            .household
+            .delete_trip(&household_access.actor, &access.trip_id)
+            .await
     }
 }

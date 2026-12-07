@@ -89,17 +89,9 @@ impl Household {
         Ok(self.view_held(item, &held))
     }
 
-    pub async fn remove_item(&self, actor: &Actor, item_id: &str) -> HouseholdResult<()> {
+    pub async fn remove_item(&self, actor: &Actor, item_id: &str) -> HouseholdResult<String> {
         let item = self.item(item_id).await?;
-        self.delete_tracked(
-            actor,
-            TrackedRecord {
-                record_kind: RecordKind::Item,
-                record_id: item_id,
-                summary: format!("Removed {}", item.name),
-            },
-        )
-        .await
+        self.take_out(actor, &item).await
     }
 
     pub async fn item_named(&self, name: &str) -> HouseholdResult<Item> {

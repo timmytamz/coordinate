@@ -4,6 +4,8 @@ import type { ShoppingEntry, ShoppingSection } from "../api/household.types";
 import { useResource } from "../api/useResource";
 import { useHouseholdChanges } from "../quickAdd/QuickAddProvider";
 import { useToast } from "../ui/Toast";
+import { clearing } from "../api/clearing";
+import { useUndoableChange } from "../undo/useUndoableChange";
 import { chooseListOrder, listOrderOnThisDevice } from "./listOrder";
 import type { ListOrder } from "./shopping.types";
 import { useAisleMoving } from "./useAisleMoving";
@@ -25,6 +27,12 @@ export function useShopping() {
     shopping.reload();
     toast.show({ text: `Bought ${entry.name}`, undo: async () => { await undoLatestChangeTo(entry.id); shopping.reload(); } });
   };
+  const runUndoable = useUndoableChange(shopping.reload);
+  const takeOff = (entry: ShoppingEntry) => runUndoable({
+    act: () => clearing.takeOffShopping(entry.id),
+    doneWords: `Took ${entry.name} off the list.`,
+    failedWords: `Couldn’t take ${entry.name} off. It’s still on the list.`,
+  });
   const chooseOrder = (next: ListOrder) => {
     chooseListOrder(next);
     setOrder(next);
@@ -40,5 +48,6 @@ export function useShopping() {
     section,
     showSection: setSection,
     bought,
+    takeOff,
   };
 }

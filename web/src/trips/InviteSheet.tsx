@@ -4,7 +4,7 @@ import type { Trip } from "../api/trips.types";
 import { Button } from "../ui/Button";
 import { CopyButton } from "../ui/CopyButton";
 import { PersonFace } from "./People";
-import { Sheet } from "./Sheet";
+import { Sheet } from "../ui/Sheet";
 import type { TripControls } from "./useTrip";
 
 interface InviteSheetProps {

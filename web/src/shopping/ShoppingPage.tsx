@@ -8,13 +8,14 @@ import { AisleSheet } from "./AisleSheet";
 import { ListOrderSwitch } from "./ListOrderSwitch";
 import { entriesIn, NOTHING_IN_SECTION, SECTION_NAMES, SHOPPING_SECTIONS } from "./sections";
 import { ShoppingList } from "./ShoppingList";
+import { ClearShopping } from "./ClearShopping";
 import { useShopping } from "./useShopping";
 
 export function ShoppingPage() {
   const shown = useShopping();
   const { shopping, entries, section, aisles, aisleMoving } = shown;
   const listOf = (shownEntries: typeof entries) => (
-    <ShoppingList label={SECTION_NAMES[section]} emptyText={NOTHING_IN_SECTION[section]} entries={shownEntries} members={shown.members} aisles={aisles} order={shown.order} onChangeAisle={aisleMoving.startMoving} onBought={shown.bought} />
+    <ShoppingList label={SECTION_NAMES[section]} emptyText={NOTHING_IN_SECTION[section]} entries={shownEntries} members={shown.members} aisles={aisles} order={shown.order} actions={{ changeAisle: aisleMoving.startMoving, bought: shown.bought, takeOff: shown.takeOff }} />
   );
   const looseMealPrep = entriesIn(entries, "meal_prep").filter((entry) => !entry.meal_plan_id);
   const buyFromPlan = async (entryId: string) => {
@@ -30,6 +31,8 @@ export function ShoppingPage() {
             {SECTION_NAMES[option]} · {entriesIn(entries, option).length}
           </Button>
         ))}
+        <span className="spacer" />
+        <ClearShopping section={section} entries={entries} onCleared={shopping.reload} />
       </div>
       {shopping.value && entries.length > 0 && <ListOrderSwitch order={shown.order} onChoose={shown.chooseOrder} />}
       {shopping.isLoading && <LoadingPlaceholder label="Loading the shopping list" rows={4} />}

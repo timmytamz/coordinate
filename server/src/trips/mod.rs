@@ -1,5 +1,6 @@
 pub mod access;
 pub mod checks;
+pub mod deleting;
 pub mod editing;
 pub mod guests;
 pub mod invite_store;

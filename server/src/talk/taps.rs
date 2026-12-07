@@ -56,6 +56,13 @@ pub fn question_before(call: &ToolCall, added_this_turn: usize) -> Option<String
         )),
         "remove_chore" => Some("Remove that chore for everyone?".into()),
         "cancel_meal_plan" => Some("Cancel that meal plan?".into()),
+        "clear_place" => Some(format!(
+            "Clear everything in the {}?",
+            text_of(arguments, "place")
+        )),
+        "clear_shopping_list" => Some("Clear the shopping list?".into()),
+        "remove_from_shopping_list" => Some("Take that off the shopping list?".into()),
+        "clear_agent_notes" => Some("Clear notes from your agents?".into()),
         "cancel_reminder" => Some("Cancel that reminder?".into()),
         "ping_someone" => Some(format!(
             "Ping {} now: “{}”?",

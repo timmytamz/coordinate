@@ -7,3 +7,9 @@ export interface AisleGroup {
   name: string;
   entries: ShoppingEntry[];
 }
+
+export interface ShoppingRowActions {
+  changeAisle: (entry: ShoppingEntry) => void;
+  bought: (entry: ShoppingEntry) => void;
+  takeOff: (entry: ShoppingEntry) => void;
+}

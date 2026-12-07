@@ -76,5 +76,11 @@ async fn a_person_can_cancel_a_plan_from_the_dashboard() {
         )
         .await;
 
-    assert_eq!(cancelled.status, StatusCode::NO_CONTENT);
+    assert_eq!(
+        (
+            cancelled.status,
+            cancelled.body["change_ids"].as_array().map(Vec::len)
+        ),
+        (StatusCode::OK, Some(3))
+    );
 }

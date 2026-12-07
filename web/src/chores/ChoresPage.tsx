@@ -16,6 +16,9 @@ import { buildWeekGrid } from "./weekGrid";
 import { WeekTable } from "./WeekTable";
 import { ChoreDayCards } from "./ChoreDayCards";
 import { AddButton } from "../ui/AddButton";
+import { ChoreOpening } from "./choreOpening";
+import { EditChoreSheet } from "./EditChoreSheet";
+import { useChoreEditing } from "./useChoreEditing";
 
 async function loadWeek(monday: string) {
   const days = weekDays(monday);
@@ -31,12 +34,13 @@ export function ChoresPage() {
   const week = useResource(() => loadWeek(monday), `${monday}:${changes}`);
   const members = useResource(household.members);
   const progress = useProgress();
+  const editing = useChoreEditing(week.reload);
   const added = () => {
     setIsAdding(false);
     week.reload();
   };
   return (
-    <>
+    <ChoreOpening.Provider value={editing.open}>
       <PageHeader kicker={`Week of ${dayAndMonth(monday)}`} title="Chores" />
       <div className="toolbar">
         <Button aria-label="Previous week" onClick={() => setMonday(shiftWeek(monday, -1))}>‹</Button>
@@ -57,6 +61,7 @@ export function ChoresPage() {
           {progress.value?.games_shown && <TeamGoalPanel goal={progress.value.team_goal} onChanged={progress.reload} />}
         </div>
       )}
-    </>
+      {editing.openChore && <EditChoreSheet chore={editing.openChore} members={members.value ?? []} editing={editing} />}
+    </ChoreOpening.Provider>
   );
 }

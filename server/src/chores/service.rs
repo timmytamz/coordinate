@@ -120,6 +120,7 @@ impl Household {
             },
         )
         .await
+        .map(drop)
     }
 
     async fn chore(&self, chore_id: &str) -> HouseholdResult<Chore> {
