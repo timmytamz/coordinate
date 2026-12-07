@@ -103,3 +103,15 @@ pub struct DeleteHouseholdArguments {
 pub struct JoinArguments {
     pub code: String,
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum WhoseAgent {
+    Mine,
+    SomeoneElse,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct WhoseAgentArguments {
+    pub whose: WhoseAgent,
+}
