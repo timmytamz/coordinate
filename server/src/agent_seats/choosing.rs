@@ -24,7 +24,11 @@ enum PlanWake {
 }
 
 impl Coordinate {
-    pub(super) async fn run_wakeup(&self, wakeup: &Wakeup, stop_by: std::time::Instant) -> HouseholdResult<()> {
+    pub(super) async fn run_wakeup(
+        &self,
+        wakeup: &Wakeup,
+        stop_by: std::time::Instant,
+    ) -> HouseholdResult<()> {
         let connection = self.database.lock().await;
         let plan = plan_named(&connection, &wakeup.household_id, wakeup.seat)
             .await?
@@ -52,7 +56,9 @@ impl Coordinate {
                     "was woken on {}. It usually answers within a few minutes",
                     plan_name(plan.way, &plan.member_name)
                 );
-                return household.log_about_thread(&actor, &wakeup.thread_id, &note).await;
+                return household
+                    .log_about_thread(&actor, &wakeup.thread_id, &note)
+                    .await;
             }
         };
         let note = if has_key {
@@ -60,7 +66,9 @@ impl Coordinate {
         } else {
             format!("didn't answer: {why_not}. Check its plan in Agents Coordinate runs")
         };
-        household.log_about_thread(&actor, &wakeup.thread_id, &note).await?;
+        household
+            .log_about_thread(&actor, &wakeup.thread_id, &note)
+            .await?;
         if has_key {
             return self.run_seat(wakeup, stop_by).await;
         }
@@ -77,7 +85,10 @@ impl Coordinate {
     }
 
     async fn is_wanted_now(&self, wakeup: &Wakeup) -> HouseholdResult<bool> {
-        let thread = self.household(&wakeup.household_id).message_thread(&wakeup.thread_id).await?;
+        let thread = self
+            .household(&wakeup.household_id)
+            .message_thread(&wakeup.thread_id)
+            .await?;
         Ok(match thread.post.task.map(|task| task.state) {
             None => true,
             Some(TaskState::WaitingForOk) => false,
@@ -98,7 +109,13 @@ impl Coordinate {
         }
         let now = self.clock.now();
         let hour_ago = now - chrono::Duration::hours(1);
-        let wakes = plan_wakes_since(&*self.database.lock().await, &plan.household_id, plan.seat, hour_ago).await?;
+        let wakes = plan_wakes_since(
+            &*self.database.lock().await,
+            &plan.household_id,
+            plan.seat,
+            hour_ago,
+        )
+        .await?;
         if wakes >= MOST_PLAN_WAKES_AN_HOUR {
             return Ok(PlanWake::NotWoken(TOO_MANY_WAKES));
         }
@@ -111,11 +128,23 @@ impl Coordinate {
             way: plan.way,
             address: &plan.address,
             secret: &secret,
-            text: wake_text(agent_name(plan.seat), &plan.household_id, &wakeup.thread_id, wakeup.reason),
+            text: wake_text(
+                agent_name(plan.seat),
+                &plan.household_id,
+                &wakeup.thread_id,
+                wakeup.reason,
+            ),
         };
         match self.send_wake(call).await {
             Some(status) if is_through(status) => {
-                note_plan_wake(&*self.database.lock().await, &plan.household_id, plan.seat, &wakeup.thread_id, now).await?;
+                note_plan_wake(
+                    &*self.database.lock().await,
+                    &plan.household_id,
+                    plan.seat,
+                    &wakeup.thread_id,
+                    now,
+                )
+                .await?;
                 Ok(PlanWake::Woken)
             }
             Some(401 | 403) => {

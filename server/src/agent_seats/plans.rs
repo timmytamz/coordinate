@@ -13,8 +13,7 @@ use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::talk::key_lock::seal_key;
 use crate::talk::link_service::require_the_person;
 
-const TEST_WAKE_FAILED: &str =
-    "The test wake didn't go through. Check the link or address and the token or key, then try again.";
+const TEST_WAKE_FAILED: &str = "The test wake didn't go through. Check the link or address and the token or key, then try again.";
 
 pub fn is_through(status: u16) -> bool {
     (200..300).contains(&status)
@@ -26,7 +25,10 @@ pub fn plan_lock_label(household_id: &str, seat: SeatName) -> String {
 
 impl Coordinate {
     pub(crate) async fn send_wake(&self, call: WakeCall<'_>) -> Option<u16> {
-        self.ai.ask(wake_ask(call)).await.map(|answer| answer.status)
+        self.ai
+            .ask(wake_ask(call))
+            .await
+            .map(|answer| answer.status)
     }
 
     pub async fn set_up_agent_plan(
@@ -37,7 +39,8 @@ impl Coordinate {
     ) -> HouseholdResult<super::model::SeatsOverview> {
         require_the_person(&access.actor)?;
         let household_id = &access.household.id;
-        if let Some(existing) = plan_named(&*self.database.lock().await, household_id, seat).await? {
+        if let Some(existing) = plan_named(&*self.database.lock().await, household_id, seat).await?
+        {
             may_change_plan(&access.actor, &existing)?;
         }
         let checked = checked_plan(seat, &draft)?;
@@ -56,7 +59,11 @@ impl Coordinate {
             member_id: access.actor.member.id.clone(),
             member_name: access.actor.member.name.clone(),
             way: checked.way,
-            sealed_secret: seal_key(&self.secret, &plan_lock_label(household_id, seat), &checked.secret),
+            sealed_secret: seal_key(
+                &self.secret,
+                &plan_lock_label(household_id, seat),
+                &checked.secret,
+            ),
             address: checked.address,
             stopped_working: false,
             added_at: self.clock.now(),
@@ -65,7 +72,11 @@ impl Coordinate {
         self.agent_seats(access).await
     }
 
-    pub async fn remove_agent_plan(&self, access: &HouseholdAccess, seat: SeatName) -> HouseholdResult<()> {
+    pub async fn remove_agent_plan(
+        &self,
+        access: &HouseholdAccess,
+        seat: SeatName,
+    ) -> HouseholdResult<()> {
         require_the_person(&access.actor)?;
         let connection = self.database.lock().await;
         let stored = plan_named(&connection, &access.household.id, seat)
@@ -90,7 +101,8 @@ impl Household {
                 wakes: what_it_wakes(plan.way, &plan.address),
                 owner: plan.member_name,
                 stopped_working: plan.stopped_working,
-                wakes_this_hour: plan_wakes_since(&connection, &self.id, plan.seat, hour_ago).await?,
+                wakes_this_hour: plan_wakes_since(&connection, &self.id, plan.seat, hour_ago)
+                    .await?,
                 most_wakes_an_hour: MOST_PLAN_WAKES_AN_HOUR,
                 added_at: plan.added_at,
             });

@@ -45,7 +45,10 @@ pub async fn save_plan(connection: &Connection, plan: &StoredPlan) -> HouseholdR
     Ok(())
 }
 
-pub async fn plans_in(connection: &Connection, household_id: &str) -> HouseholdResult<Vec<StoredPlan>> {
+pub async fn plans_in(
+    connection: &Connection,
+    household_id: &str,
+) -> HouseholdResult<Vec<StoredPlan>> {
     fetch_all(
         connection,
         &format!("{PLAN_COLUMNS} WHERE plans.household_id = ?1 ORDER BY plans.seat"),
@@ -69,7 +72,11 @@ pub async fn plan_named(
     .await
 }
 
-pub async fn forget_plan(connection: &Connection, household_id: &str, seat: SeatName) -> HouseholdResult<()> {
+pub async fn forget_plan(
+    connection: &Connection,
+    household_id: &str,
+    seat: SeatName,
+) -> HouseholdResult<()> {
     connection
         .execute(
             "DELETE FROM agent_plans WHERE household_id = ?1 AND seat = ?2",
@@ -182,6 +189,8 @@ pub async fn seats_on_their_way(
     .await?;
     seats
         .into_iter()
-        .map(|seat| from_text::<SeatName>(seat).map(|seat| super::prices::agent_name(seat).to_string()))
+        .map(|seat| {
+            from_text::<SeatName>(seat).map(|seat| super::prices::agent_name(seat).to_string())
+        })
         .collect()
 }

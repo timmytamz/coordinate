@@ -5,10 +5,10 @@ use axum::{Json, Router};
 
 use super::auth::InHousehold;
 use super::errors::{ApiError, ApiResult};
+use crate::agent_seats::plan_model::{RunsOnChoice, ThreadRunning};
 use crate::agentic_messaging::model::{
     MessageDraft, MessageFilter, MessageLog, MessageThread, Messages, PostedMessage, ReplyText,
 };
-use crate::agent_seats::plan_model::{RunsOnChoice, ThreadRunning};
 use crate::coordinate::Coordinate;
 use crate::members::access::HouseholdAccess;
 

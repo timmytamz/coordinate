@@ -55,7 +55,9 @@ pub fn test_wake_text() -> String {
 pub fn wake_text(agent: &str, household_id: &str, thread_id: &str, reason: WakeReason) -> String {
     let why = match reason {
         WakeReason::Mentioned => "you were mentioned in it",
-        WakeReason::Task => "a task was posted for you: pick it up with pick_up_task, do it if it is in scope, then call finish_task",
+        WakeReason::Task => {
+            "a task was posted for you: pick it up with pick_up_task, do it if it is in scope, then call finish_task"
+        }
         WakeReason::Conversation => "a person replied in a thread you are in",
     };
     format!(

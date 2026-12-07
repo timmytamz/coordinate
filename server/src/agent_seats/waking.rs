@@ -3,9 +3,9 @@ use std::sync::atomic::Ordering;
 use libsql::Connection;
 
 use super::model::{SeatName, StoredSeat, WakeReason};
+use super::plan_store::{mark_plan_wakes_answered, plans_in};
 use super::prices::agent_name;
 use super::rules::{MOST_AGENT_REPLIES_IN_A_ROW, mentions_of};
-use super::plan_store::{mark_plan_wakes_answered, plans_in};
 use super::store::{queue_wakeup, seats_in};
 use crate::agentic_messaging::log_store::write_log_entry;
 use crate::agentic_messaging::model::{Author, LogEntry, StoredMessage, TaskState};

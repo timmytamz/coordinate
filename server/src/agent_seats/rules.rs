@@ -1,5 +1,5 @@
-use super::plan_model::StoredPlan;
 use super::model::{SeatChange, StoredSeat};
+use super::plan_model::StoredPlan;
 use crate::members::model::{Actor, Role};
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 

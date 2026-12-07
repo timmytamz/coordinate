@@ -35,7 +35,10 @@ async fn the_plan_shows_as_set_up_but_its_token_is_never_shown_again() {
     let subscription = home.subscription("claude").await;
 
     assert_eq!(
-        (subscription["way"].clone(), subscription["is_yours"].clone()),
+        (
+            subscription["way"].clone(),
+            subscription["is_yours"].clone()
+        ),
         (json!("claude_plan"), json!(true))
     );
     assert!(!seats.to_string().contains(&claude_fire_token()));

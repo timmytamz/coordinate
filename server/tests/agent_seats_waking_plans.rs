@@ -9,7 +9,10 @@ async fn mentioning_claude_wakes_its_scheduled_task_instead_of_paying_for_a_repl
 
     let post_id = home.tim_posts("Dinner", "@Claude what can we cook?").await;
     let ask = home.ai.last_ask();
-    let woken_with = home.ai.last_body()["text"].as_str().unwrap_or_default().to_string();
+    let woken_with = home.ai.last_body()["text"]
+        .as_str()
+        .unwrap_or_default()
+        .to_string();
 
     assert_eq!(ask.address, CLAUDE_FIRE_ADDRESS);
     assert!(woken_with.contains(&post_id));
@@ -45,7 +48,10 @@ async fn once_claude_replies_it_is_no_longer_on_its_way() {
         )
         .await;
 
-    assert_eq!(home.thread(&post_id).await["agents_on_their_way"], json!([]));
+    assert_eq!(
+        home.thread(&post_id).await["agents_on_their_way"],
+        json!([])
+    );
 }
 
 #[tokio::test]
@@ -134,7 +140,10 @@ async fn a_wake_link_whose_token_is_refused_is_marked_as_stopped_working() {
         home.subscription("claude").await["stopped_working"],
         json!(true)
     );
-    assert_eq!(home.thread(&post_id).await["agents_on_their_way"], json!([]));
+    assert_eq!(
+        home.thread(&post_id).await["agents_on_their_way"],
+        json!([])
+    );
 }
 
 #[tokio::test]

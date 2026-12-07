@@ -28,7 +28,9 @@ fn checked_routine(address: &str) -> HouseholdResult<String> {
         .and_then(|rest| rest.strip_suffix(ROUTINE_END))
         .ok_or_else(|| invalid(NOT_A_ROUTINE))?;
     let is_plain = !trigger.is_empty()
-        && trigger.chars().all(|letter| letter.is_ascii_alphanumeric() || letter == '_');
+        && trigger
+            .chars()
+            .all(|letter| letter.is_ascii_alphanumeric() || letter == '_');
     if !is_plain || address.len() > LONGEST_ADDRESS {
         return Err(invalid(NOT_A_ROUTINE));
     }
