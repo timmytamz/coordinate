@@ -32,8 +32,13 @@
 .talk-listening { margin: 0 8px; font-size: 12px; }
 .talk-chats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .talk-chat-link { display: flex; justify-content: space-between; gap: 12px; min-height: 56px; align-items: center; padding: 8px 14px; border-radius: 12px; background: var(--plain-panel); border: 1px solid transparent; color: var(--ink); text-decoration: none; box-shadow: var(--shadow-raised); }
-.tell-coordinate { font: inherit; cursor: pointer; position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); bottom: 24px; width: min(440px, calc(100% - 32px)); display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 52px; padding: 6px 6px 6px 20px; border: 1px solid transparent; border-radius: 999px; background: var(--raised); color: var(--muted); text-decoration: none; box-shadow: var(--shadow-floating); }
+.tell-coordinate { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); bottom: 24px; width: min(440px, calc(100% - 32px)); display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: var(--raised); box-shadow: var(--shadow-floating); }
+.tell-coordinate-open { font: inherit; cursor: pointer; flex: 1; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--touch); padding: 0 2px 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); }
 .tell-coordinate-mic { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 999px; background: var(--salmon); color: var(--ink); }
+.tell-coordinate-shrink { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--touch); height: var(--touch); padding: 0; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.tell-coordinate-shrink svg { width: 18px; height: 18px; }
+.tell-coordinate-small { position: fixed; z-index: 9; right: 24px; bottom: 24px; display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 999px; background: var(--salmon); color: var(--ink); box-shadow: var(--shadow-floating); cursor: pointer; }
+.tell-coordinate-small svg { width: 20px; height: 20px; }
 .tell-coordinate-mic svg { width: 18px; height: 18px; }
 
 .toast { z-index: 11; bottom: 92px; }
@@ -45,6 +50,7 @@
 
 @media (max-width: 720px) {
   .tell-coordinate { bottom: calc(88px + env(safe-area-inset-bottom)); }
+  .tell-coordinate-small { right: 16px; bottom: calc(88px + env(safe-area-inset-bottom)); }
   .toast { bottom: calc(152px + env(safe-area-inset-bottom)); }
   .talk-line { max-width: 94%; }
   .talk-header, .talk-link > .page-title { padding-right: 104px; }
