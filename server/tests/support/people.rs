@@ -100,6 +100,20 @@ impl Person {
         }
     }
 
+    pub async fn starts_agentic_household(&self, name: &str) -> StartedHousehold {
+        let reply = self
+            .send(
+                "POST",
+                "/api/households",
+                Some(json!({"name": name, "is_agentic_household": true})),
+            )
+            .await;
+        StartedHousehold {
+            id: text_at(&reply.body, &["household", "id"]),
+            join_code: text_at(&reply.body, &["join_code"]),
+        }
+    }
+
     pub async fn joins_with(&self, code: &str) -> Reply {
         self.send("POST", "/api/households/join", Some(json!({"code": code})))
             .await

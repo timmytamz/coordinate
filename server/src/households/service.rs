@@ -4,12 +4,15 @@ use super::invite_store::household_with_invite;
 use super::invite_tokens::invite_token_in;
 use super::invites::LINK_NOT_WORKING;
 use super::join_codes::{JOIN_CODE_DIGITS, tidy_join_code};
-use super::model::{HouseholdName, HouseholdRow, JoinedHousehold, NewJoinCode, StartedHousehold};
+use super::model::{
+    HouseholdName, HouseholdNaming, HouseholdRow, JoinedHousehold, NewJoinCode, StartedHousehold,
+};
 use super::store::{
     JoinCodeRow, household_with_code, households_for_account, insert_household, replace_join_code,
 };
 use crate::accounts::model::Account;
 use crate::accounts::rules::tidy_name;
+use crate::agentic_messaging::store::mark_agentic;
 use crate::attempts::limits::{
     EVERYONE, WRONG_CODES_BY_ACCOUNT, WRONG_CODES_BY_NETWORK, WRONG_CODES_EVERYWHERE,
 };
@@ -33,9 +36,9 @@ impl Coordinate {
     pub async fn start_household(
         &self,
         account: &Account,
-        name: &str,
+        naming: &HouseholdNaming,
     ) -> HouseholdResult<StartedHousehold> {
-        let name = tidy_name(name, "Give your household a name")?;
+        let name = tidy_name(&naming.name, "Give your household a name")?;
         let connection = self.database.lock().await;
         if households_for_account(&connection, &account.id)
             .await?
@@ -65,6 +68,9 @@ impl Coordinate {
             },
         )
         .await?;
+        if naming.is_agentic_household {
+            mark_agentic(&connection, &household.id, &now).await?;
+        }
         drop(connection);
         self.add_ons.household_started(self, &household.id).await?;
         Ok(StartedHousehold {
@@ -74,6 +80,7 @@ impl Coordinate {
             },
             join_code: code.code,
             join_code_expires_at: code.expires_at,
+            is_agentic_household: naming.is_agentic_household,
         })
     }
 

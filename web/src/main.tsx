@@ -28,6 +28,7 @@ import "./theme/ideasBoard.css";
 import "./theme/search.css";
 import "./theme/trips.css";
 import "./theme/releases.css";
+import "./theme/agenticMessaging.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

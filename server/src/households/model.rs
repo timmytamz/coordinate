@@ -7,6 +7,7 @@ pub struct HouseholdSummary {
     pub id: String,
     pub name: String,
     pub role: Role,
+    pub is_agentic_household: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -18,6 +19,7 @@ pub struct HouseholdName {
 #[derive(Debug, Clone, Serialize)]
 pub struct StartedHousehold {
     pub household: HouseholdName,
+    pub is_agentic_household: bool,
     pub join_code: String,
     pub join_code_expires_at: String,
 }
@@ -37,6 +39,8 @@ pub struct JoinedHousehold {
 #[derive(Debug, Clone, Deserialize)]
 pub struct HouseholdNaming {
     pub name: String,
+    #[serde(default)]
+    pub is_agentic_household: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]

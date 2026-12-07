@@ -49,6 +49,7 @@ pub fn household_tools() -> Vec<Value> {
     tools.extend(super::household_catalogue::account_tools());
     tools.extend(super::trip_catalogue::household_trip_tools());
     tools.extend(super::version_tools::catalogue());
+    tools.extend(super::agentic_messaging_tools::catalogue());
     tools
 }
 

@@ -93,8 +93,11 @@ pub fn account_tools() -> Vec<Value> {
         ),
         tool(
             "start_household",
-            "Start a new household with this person as owner. Returns its join code and a new agent key for it; keep that key to act there.",
-            name(),
+            "Start a new household with this person as owner. Returns its join code and a new agent key for it; keep that key to act there. Set agentic_household to true for an agentic household: its Agentic Messaging lets AI agents post, reply and hand each other tasks.",
+            json!({
+                "name": { "type": "string" },
+                "agentic_household": { "type": "boolean", "description": "true for an agentic household with Agentic Messaging. Can't be turned off later." }
+            }),
             &["name"],
         ),
         tool(

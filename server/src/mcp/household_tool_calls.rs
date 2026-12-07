@@ -1,9 +1,12 @@
 use serde_json::{Value, json};
 
 use super::agent_context::AgentContext;
-use super::arguments::{DeleteHouseholdArguments, JoinArguments, NameArguments, PersonArguments};
+use super::arguments::{
+    DeleteHouseholdArguments, JoinArguments, NameArguments, PersonArguments, StartArguments,
+};
 use super::tool_calls::{ToolOutcome, as_text, parse};
 use crate::households::management::require_owner;
+use crate::households::model::HouseholdNaming;
 use crate::http::public_address::invite_path;
 use crate::platform::errors::HouseholdResult;
 
@@ -20,6 +23,7 @@ pub async fn call_household_tool(
             "name": household.name().await?,
             "my_id": actor.member.id,
             "my_role": actor.member.role,
+            "is_agentic_household": household.is_agentic().await?,
             "people": household.members().await?,
         })),
         "server_region_advice" => as_text(&context.coordinate.region_advice()),
@@ -95,13 +99,18 @@ async fn call_account_tool(
         }
         "start_household" => {
             let account = coordinate.account_behind(&context.actor).await?;
-            let naming: NameArguments = parse(arguments)?;
-            let started = coordinate.start_household(&account, &naming.name).await?;
+            let starting: StartArguments = parse(arguments)?;
+            let naming = HouseholdNaming {
+                name: starting.name,
+                is_agentic_household: starting.agentic_household,
+            };
+            let started = coordinate.start_household(&account, &naming).await?;
             let agent_key = coordinate
                 .new_agent_key_in(&account, &started.household.id)
                 .await?;
             as_text(&json!({
                 "household": started.household,
+                "is_agentic_household": started.is_agentic_household,
                 "join_code": started.join_code,
                 "join_code_expires_at": started.join_code_expires_at,
                 "agent_key": agent_key,

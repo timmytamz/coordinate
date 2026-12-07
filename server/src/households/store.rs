@@ -7,7 +7,7 @@ use crate::notifications::device_store::forget_household_notifications;
 use crate::platform::errors::HouseholdResult;
 use crate::platform::rows::{fetch_all, fetch_optional};
 
-const HOUSEHOLD_DATA_TABLES: [&str; 15] = [
+const HOUSEHOLD_DATA_TABLES: [&str; 18] = [
     "chores",
     "items",
     "shopping",
@@ -23,6 +23,9 @@ const HOUSEHOLD_DATA_TABLES: [&str; 15] = [
     "trips",
     "trip_guests",
     "trip_invites",
+    "agentic_households",
+    "agentic_messages",
+    "agentic_message_log",
 ];
 
 fn household_from_row(row: &Row) -> HouseholdResult<HouseholdRow> {
@@ -42,6 +45,7 @@ fn summary_from_row(row: &Row) -> HouseholdResult<HouseholdSummary> {
         } else {
             Role::Member
         },
+        is_agentic_household: row.get::<i64>(3)? == 1,
     })
 }
 
@@ -71,7 +75,7 @@ pub async fn households_for_account(
 ) -> HouseholdResult<Vec<HouseholdSummary>> {
     fetch_all(
         connection,
-        "SELECT households.id, households.name, members.role FROM members JOIN households ON households.id = members.household_id WHERE members.account_id = ?1 AND members.left_at IS NULL ORDER BY members.joined_at, members.rowid",
+        "SELECT households.id, households.name, members.role, agentic_households.household_id IS NOT NULL FROM members JOIN households ON households.id = members.household_id LEFT JOIN agentic_households ON agentic_households.household_id = households.id WHERE members.account_id = ?1 AND members.left_at IS NULL ORDER BY members.joined_at, members.rowid",
         params![account_id],
         summary_from_row,
     )

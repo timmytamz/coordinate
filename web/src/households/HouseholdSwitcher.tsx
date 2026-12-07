@@ -16,12 +16,13 @@ export function HouseholdSwitcher({ households, current, onSwitch, onChooseAnoth
       <button type="button" className="sidebar-home" aria-label="Switch household" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
         <span className="chip tone-salmon"><HouseIcon /></span>
         {current.name} ▾
+        {current.is_agentic_household && <span className="agentic-tag">Agentic household</span>}
       </button>
       {isOpen && (
         <div role="menu" className="card switcher-menu">
           {households.map((summary) => (
             <button key={summary.id} type="button" role="menuitem" className="sidebar-link" onClick={() => onSwitch(summary.id)}>
-              {summary.id === current.id ? "✓ " : ""}{summary.name} <span className="muted">{summary.role}</span>
+              {summary.id === current.id ? "✓ " : ""}{summary.name} <span className="muted">{summary.role}</span>{summary.is_agentic_household && <span className="agentic-tag">Agentic</span>}
             </button>
           ))}
           <button type="button" className="sidebar-link" onClick={onChooseAnother}>+ Start or join another</button>

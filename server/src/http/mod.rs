@@ -1,6 +1,7 @@
 pub mod account_routes;
 pub mod activity_routes;
 pub mod agent_routes;
+pub mod agentic_messaging_routes;
 pub mod auth;
 pub mod avatar_routes;
 pub mod backup_routes;
