@@ -11,7 +11,7 @@
 .confetti-layer { position: fixed; inset: 0; z-index: 40; pointer-events: none; overflow: hidden; }
 .confetti-piece { position: absolute; top: 0; left: 0; width: 18px; height: 18px; }
 .nice-sticker { position: fixed; left: 50%; top: 20%; translate: -50% 0; rotate: -4deg; padding: 6px 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--butter); font: 600 16px var(--sans); }
-.party-banner { position: fixed; left: 50%; top: 18%; translate: -50% 0; padding: 20px 28px; border-radius: var(--radius-large); background: var(--cream-panel); border: 1px solid var(--cream-edge); box-shadow: 0 12px 32px rgba(29, 29, 29, .12); text-align: center; animation: banner-in 300ms var(--motion-spring); }
+.party-banner { position: fixed; left: 50%; top: 18%; translate: -50% 0; padding: 20px 28px; border-radius: var(--radius-large); background: var(--cream-panel); border: 1px solid transparent; box-shadow: var(--shadow-floating); text-align: center; animation: banner-in 300ms var(--motion-spring); }
 .party-title { font: 400 44px/1.05 var(--serif); white-space: nowrap; }
 .party-people { display: flex; justify-content: center; gap: 12px; margin-top: 10px; }
 .party-person { animation: hop 450ms var(--motion-spring) 2; }
