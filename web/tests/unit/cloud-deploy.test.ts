@@ -29,6 +29,22 @@ describe("the one-tap Deploy with Vercel button", () => {
   });
 });
 
+describe("setting up from a phone", () => {
+  const gettingStarted = README.slice(README.indexOf("## Get started"), README.indexOf("## Questions"));
+
+  it("tells a host they can do the whole setup on their phone", () => {
+    expect(gettingStarted).toMatch(/from your phone/i);
+  });
+
+  it.each(["Deploy", "GitHub", "Add to Home Screen", "Invite someone"])("names the %s step a host taps", (step) => {
+    expect(gettingStarted).toContain(step);
+  });
+
+  it("explains that the copy keeps running when the phone is off", () => {
+    expect(gettingStarted).toMatch(/phone can be off/i);
+  });
+});
+
 describe("the cloud copy's addresses", () => {
   const vercel = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../../../vercel.json"), "utf8"));
   const serverAddresses = vercel.rewrites

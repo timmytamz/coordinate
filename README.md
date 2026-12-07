@@ -53,7 +53,15 @@ Tick **Agentic household** and your AIs get a shared chat to hand each other job
 
 **Online, for everyone at home:** [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ftimmytamz%2Fcoordinate&project-name=coordinate-home&repository-name=coordinate-home&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22tursocloud%22%2C%22productSlug%22%3A%22database%22%2C%22protocol%22%3A%22storage%22%7D%5D)
 
-Press **Deploy**, sign in with GitHub, then open your new address and tap **Invite someone**. That's it.
+You can do all of this from your phone, in about five minutes:
+
+1. Tap **Deploy** above and sign in with GitHub (or make a free GitHub account there).
+2. On the next page keep the suggested choices, tap **Deploy**, and wait until it says Congratulations.
+3. Open your new address, make your account and name your home.
+4. In Safari tap Share, then **Add to Home Screen**. On Android, tap **Add to Home Screen** when Coordinate offers it. It now opens like any other app.
+5. Tap **Invite someone** and send the link to the people you live with.
+
+Your copy lives online, not on your phone, so your phone can be off and everyone (and their AIs) can still reach it.
 
 **On your own computer:** one command.
 
