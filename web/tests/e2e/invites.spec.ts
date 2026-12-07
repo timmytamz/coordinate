@@ -70,10 +70,11 @@ test("inviting someone with one link: they tap it, make an account and they're i
       await expect(page.getByRole("heading", { name: "Join Home" })).toBeVisible();
       await expect(page.getByText("Alex invited you to Home (1 person).")).toBeVisible();
       await makeAccount(page, "Sam", "Create account and join");
-      await expect(page.getByRole("heading", { name: "Connect your AI" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Your home, all in one place" })).toBeVisible();
+      await expect(page.getByText("Step 1 of 4")).toBeVisible();
     },
     async () => {
-      await page.getByRole("button", { name: "Skip for now" }).click();
+      await page.getByRole("button", { name: "Skip, I’ll look around" }).click();
       await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Home");
     },
     async () => {

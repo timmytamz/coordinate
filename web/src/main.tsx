@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./app/App";
 import { rememberInviteFromAddress } from "./households/invite/pendingInvite";
 import { registerServiceWorker } from "./notifications/browserBanners";
+import { listenForInstallPrompt } from "./onboarding/installPrompt";
 import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-600.css";
@@ -32,9 +33,11 @@ import "./theme/agenticMessaging.css";
 import "./theme/agentSeats.css";
 import "./theme/chatBubbles.css";
 import "./theme/agenticSetup.css";
+import "./theme/help.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();
+listenForInstallPrompt();
 
 const root = document.getElementById("root");
 if (root) {

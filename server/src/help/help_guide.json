@@ -1,0 +1,233 @@
+{
+  "sections": [
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "topics": [
+        {
+          "id": "phone",
+          "title": "Put Coordinate on your phone",
+          "summary": "No app store needed. It opens from your home screen like any other app.",
+          "steps": [
+            "iPhone: open your Coordinate address in Safari, tap Share (the square with an arrow), then Add to Home Screen, then Add.",
+            "Android: open your Coordinate address in Chrome, tap the ⋮ menu, then Add to Home screen.",
+            "Open Coordinate from your home screen and sign in once. It remembers you."
+          ],
+          "ask_your_ai": [
+            "How do I put Coordinate on my phone?"
+          ],
+          "place": ""
+        },
+        {
+          "id": "computer",
+          "title": "Use it on your computer",
+          "summary": "Open the same address in any web browser. Same home, same lists.",
+          "steps": [
+            "Open your Coordinate address in Chrome, Safari, Edge or Firefox.",
+            "Bookmark it, or use the browser's Install button if it shows one.",
+            "Sign in with the same email and password as on your phone."
+          ],
+          "ask_your_ai": [
+            "What's my Coordinate address?"
+          ],
+          "place": ""
+        },
+        {
+          "id": "start-your-own",
+          "title": "Start your own Coordinate",
+          "summary": "Someone sent you a link? You don't need this. To start a fresh Coordinate for your home, set it up once from your phone. Your copy lives online, so your phone can be off.",
+          "steps": [
+            "On the Coordinate page on GitHub, tap Deploy and sign in with GitHub.",
+            "Keep the suggested choices, tap Deploy, and wait for Congratulations.",
+            "Open your new address, make your account and name your home.",
+            "Add it to your Home Screen (Safari's Share, or Android's button).",
+            "Tap Invite someone."
+          ],
+          "ask_your_ai": [],
+          "place": ""
+        },
+        {
+          "id": "your-ai",
+          "title": "Let your AI do the typing",
+          "summary": "Connect the AI app you already use (Claude, Grok or ChatGPT) once. Then tell it what's going on at home, like you would a person.",
+          "steps": [
+            "Go to People & agents and tap Connect your AI. Pick your app.",
+            "Open that app's settings, then Connectors, then Add custom connector.",
+            "Paste your Coordinate address, sign in when it asks, then tap Allow.",
+            "In a chat, say: What's on in Coordinate today?"
+          ],
+          "ask_your_ai": [
+            "We're out of milk, add it to the shopping.",
+            "Who's doing the bins this week?",
+            "What needs using up soon?"
+          ],
+          "place": "/people"
+        },
+        {
+          "id": "invite",
+          "title": "Invite people or join a home",
+          "summary": "Send a link to the people you live with. They make an account and land in your home.",
+          "steps": [
+            "Go to People & agents and tap Invite someone. Send the link by text or email.",
+            "Or tell them the 8-digit join code. They tap Join and type it.",
+            "Joining someone else's home? Open the link they sent you, or tap Start or join another, then Join.",
+            "Each person can connect their own AI. Everyone sees the same lists."
+          ],
+          "ask_your_ai": [
+            "Give me an invite link for my partner.",
+            "Join the home with code 4821 0937."
+          ],
+          "place": "/people"
+        },
+        {
+          "id": "photos",
+          "title": "Photograph your food",
+          "summary": "Send your AI a photo of your fridge, freezer or pantry. It reads it and adds each thing to Inventory, so you don't type a list.",
+          "steps": [
+            "Open your AI app. It needs Coordinate connected (see Let your AI do the typing).",
+            "Take a photo. One shelf at a time works best, in good light.",
+            "Send it with one line: Add everything in this photo to Coordinate's fridge.",
+            "Check Inventory. Something wrong? Tap Undo on that change."
+          ],
+          "ask_your_ai": [
+            "Add everything in this photo to Coordinate's fridge.",
+            "What can I cook with what's in the fridge?"
+          ],
+          "place": "/fridge"
+        }
+      ]
+    },
+    {
+      "id": "each-screen",
+      "title": "Each screen",
+      "topics": [
+        {
+          "id": "today",
+          "title": "Today",
+          "summary": "What needs doing now: today's chores, food to use soon, messages from your AI and what changed.",
+          "steps": [
+            "Tick a chore when it's done.",
+            "Food near its use-by date shows under Use soon.",
+            "What changed lists every change, each with Undo."
+          ],
+          "ask_your_ai": [
+            "What needs doing today?"
+          ],
+          "place": "/"
+        },
+        {
+          "id": "chores",
+          "title": "Chores",
+          "summary": "Who does what, and when. Chores can repeat every day, week or month.",
+          "steps": [
+            "Tap Add chore, give it a name, a person and a day.",
+            "Tick it off when it's done. Repeating chores come back by themselves.",
+            "Tap a chore to change or remove it."
+          ],
+          "ask_your_ai": [
+            "Sam does the bins every Tuesday.",
+            "Who's doing the most chores this month?"
+          ],
+          "place": "/chores"
+        },
+        {
+          "id": "inventory",
+          "title": "Inventory",
+          "summary": "What's in the fridge, freezer, pantry and the rest of the house, with how many and use-by dates.",
+          "steps": [
+            "Tap Add, or send your AI a photo.",
+            "Use one: tap the minus when you use something up.",
+            "Save something for someone so nobody else eats it."
+          ],
+          "ask_your_ai": [
+            "Do we have eggs?",
+            "We used the last of the milk."
+          ],
+          "place": "/fridge"
+        },
+        {
+          "id": "shopping",
+          "title": "Shopping",
+          "summary": "One shopping list for everyone, sorted by supermarket aisle.",
+          "steps": [
+            "Add things, or ask your AI to add what's missing for a meal.",
+            "Tick things off as they go in the trolley.",
+            "Bought things can go straight into Inventory."
+          ],
+          "ask_your_ai": [
+            "Add what we need for tacos to the shopping.",
+            "Send me the shopping list."
+          ],
+          "place": "/shopping"
+        },
+        {
+          "id": "trips",
+          "title": "Trips & events",
+          "summary": "Plan trips and events together: ideas, days, packing and who paid for what.",
+          "steps": [
+            "Tap Start a trip and give it dates.",
+            "Add ideas and vote on them, then put them on a day.",
+            "Add costs, and see who owes whom."
+          ],
+          "ask_your_ai": [
+            "Start a trip to the coast for the long weekend."
+          ],
+          "place": "/trips"
+        },
+        {
+          "id": "people",
+          "title": "People & agents",
+          "summary": "The people in your home, the AIs connected for them, invites and your account.",
+          "steps": [
+            "Invite someone, or make a join code.",
+            "See which AI apps are connected, and stop one.",
+            "Change your picture, password or two-step sign-in."
+          ],
+          "ask_your_ai": [
+            "Who's in our home?"
+          ],
+          "place": "/people"
+        },
+        {
+          "id": "talk",
+          "title": "Talk to your AI",
+          "summary": "Speak or type to your own AI inside Coordinate, without leaving the app. Tap Tell Coordinate at the bottom.",
+          "steps": [
+            "Link your AI once on Talk to your AI.",
+            "Tap Tell Coordinate and speak or type.",
+            "Big changes, like deleting, ask you to tap OK first."
+          ],
+          "ask_your_ai": [],
+          "place": "/talk"
+        },
+        {
+          "id": "undo",
+          "title": "Fixing mistakes",
+          "summary": "Every change, by a person or an AI, can be undone.",
+          "steps": [
+            "Tap Undo on the note that pops up after a change.",
+            "Or find the change under What changed on Today and tap Undo.",
+            "Tell your AI: Undo that."
+          ],
+          "ask_your_ai": [
+            "Undo the last change."
+          ],
+          "place": "/"
+        },
+        {
+          "id": "stuck",
+          "title": "Still stuck?",
+          "summary": "Tell us what was confusing. We read every message.",
+          "steps": [
+            "Tap your picture, then Send feedback.",
+            "Say what you tried and what happened."
+          ],
+          "ask_your_ai": [
+            "Send feedback: I couldn't find how to change a chore."
+          ],
+          "place": "/feedback"
+        }
+      ]
+    }
+  ]
+}

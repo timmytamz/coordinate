@@ -6,6 +6,7 @@ import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
 import { ShoppingPage } from "../shopping/ShoppingPage";
 import { TripsPage } from "../trips/TripsPage";
+import { HelpPage } from "../help/HelpPage";
 import { HomePage } from "../home/HomePage";
 import { placeForPath } from "../navigation/places";
 import { useCurrentPath } from "../navigation/useCurrentPath";
@@ -54,6 +55,7 @@ const PAGES: Record<string, ComponentType> = {
   "/ideas": IdeasBoardPage,
   "/whats-new": WhatsNewPage,
   "/messages": MessagingPage,
+  "/help": HelpPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {

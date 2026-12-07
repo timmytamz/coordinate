@@ -145,7 +145,7 @@ async fn call_account_tool(
             as_text(&json!({ "household": joined.household, "agent_key": agent_key }))
         }
         "replace_my_key" => as_text(&context.household.replace_key(&context.actor).await?),
-        _ => return super::version_tools::call(context, tool_name, arguments).await,
+        _ => return super::help_tools::call(context, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(answer))
 }

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { placesFor } from "../navigation/places";
+import { HELP_PLACE, placesFor } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
 import { QuickAddButton } from "../quickAdd/QuickAddButton";
 import { SearchPill } from "../search/SearchButtons";
@@ -30,6 +30,10 @@ export function Sidebar({ currentPath, children, footer, isAgenticHousehold = fa
           {place.label}
         </PlaceLink>
       ))}
+      <PlaceLink path={HELP_PLACE.path} isCurrent={HELP_PLACE.path === currentPath} className="sidebar-link sidebar-help">
+        <HELP_PLACE.icon />
+        {HELP_PLACE.label}
+      </PlaceLink>
       <div className="sidebar-foot">{footer}</div>
     </nav>
   );

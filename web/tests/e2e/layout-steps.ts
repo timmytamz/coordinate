@@ -25,6 +25,7 @@ export const PLACES = [
   { name: "Notifications", path: "/notifications" },
   { name: "Send feedback", path: "/feedback" },
   { name: "Privacy & security", path: "/privacy" },
+  { name: "Help", path: "/help" },
 ];
 
 const CHORES_ACROSS_THE_WEEK = [

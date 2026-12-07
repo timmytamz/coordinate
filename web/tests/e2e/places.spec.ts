@@ -5,7 +5,7 @@ test("on a computer the sidebar uses the same place names as the phone", async (
 
   const sidebar = page.getByRole("navigation", { name: "Main" });
 
-  await expect(sidebar.getByRole("link")).toHaveText(["Today", "Chores", "Inventory", "Shopping", "Trips & events", "People & agents"]);
+  await expect(sidebar.getByRole("link")).toHaveText(["Today", "Chores", "Inventory", "Shopping", "Trips & events", "People & agents", "Help"]);
   await expect(page.getByRole("navigation", { name: "Places" })).toBeHidden();
 });
 

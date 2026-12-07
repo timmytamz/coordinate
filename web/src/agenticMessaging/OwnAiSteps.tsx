@@ -4,7 +4,7 @@ import { ChoiceGroup } from "../ui/ChoiceGroup";
 import { CopyButton } from "../ui/CopyButton";
 import { connectApps, SAY_IN_CHAT, SETTINGS_NOT_CHAT } from "./connectSteps";
 
-export function OwnAiSteps({ householdName }: { householdName: string }) {
+export function OwnAiSteps({ householdName, sayInChat = SAY_IN_CHAT }: { householdName: string; sayInChat?: string }) {
   const apps = connectApps();
   const [chosenApp, setChosenApp] = useState(apps[0].app);
   const app = apps.find((each) => each.app === chosenApp) ?? apps[0];
@@ -26,7 +26,7 @@ export function OwnAiSteps({ householdName }: { householdName: string }) {
         <li><strong>Sign in</strong><span>Then choose {householdName} and tap Allow.</span></li>
         <li>
           <strong>Turn it on in a chat and say:</strong>
-          <span className="toolbar"><span className="code mono">{SAY_IN_CHAT}</span><CopyButton label="Copy" text={SAY_IN_CHAT} /></span>
+          <span className="toolbar"><span className="code mono">{sayInChat}</span><CopyButton label="Copy" text={sayInChat} /></span>
         </li>
       </ol>
       <p role="note" className="invite-warning">{SETTINGS_NOT_CHAT}</p>

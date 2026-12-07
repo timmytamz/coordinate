@@ -8,6 +8,7 @@ use axum::http::Method;
 use serde_json::Value;
 
 use crate::coordinate::Coordinate;
+use crate::help::model::HelpSection;
 use crate::mcp::agent_context::AgentContext;
 use crate::mcp::tool_calls::ToolOutcome;
 use crate::members::model::Actor;
@@ -41,6 +42,10 @@ pub trait AddOn: Send + Sync {
 
     fn releases(&self) -> Option<ProductReleases> {
         None
+    }
+
+    fn help_sections(&self) -> Vec<HelpSection> {
+        Vec::new()
     }
 
     fn call_tool<'call>(

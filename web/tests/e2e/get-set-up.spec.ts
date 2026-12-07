@@ -1,7 +1,7 @@
 import { emailFor, expect, PASSWORD, test } from "./household-fixture";
 import { walkFlow } from "./flows/walkFlow";
 
-test("getting set up in one go: account and household on one screen, then your AI, then an invite", async ({ page, baseURL }) => {
+test("getting set up in one go: account and household on one screen, then the beginner tour", async ({ page }) => {
   await walkFlow(page, "get-set-up", [
     async () => {
       await page.goto("/");
@@ -19,16 +19,16 @@ test("getting set up in one go: account and household on one screen, then your A
     },
     async () => {
       await page.getByRole("button", { name: "Continue" }).click();
-      await expect(page.getByRole("heading", { name: "Connect your AI" })).toBeVisible();
-      await expect(page.getByText(`${baseURL}/mcp`)).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Your home, all in one place" })).toBeVisible();
     },
     async () => {
+      await page.getByRole("button", { name: "Show me how" }).click();
       await page.getByRole("button", { name: "Next" }).click();
       await expect(page.getByRole("heading", { name: "Invite the people you live with" })).toBeVisible();
       await expect(page.getByRole("region", { name: "Invite someone" }).getByRole("button", { name: "Invite someone" })).toBeVisible();
     },
     async () => {
-      await page.getByRole("button", { name: "Go to Our place" }).click();
+      await page.getByRole("button", { name: "Skip the tour" }).click();
       await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Our place");
     },
   ]);

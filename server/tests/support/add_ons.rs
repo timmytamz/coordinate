@@ -5,6 +5,7 @@ use axum::routing::get;
 use coordinate::add_ons::{AddOn, AddOnFuture, Change};
 use coordinate::app::router_for;
 use coordinate::coordinate::Coordinate;
+use coordinate::help::model::{HelpSection, HelpTopic};
 use coordinate::mcp::agent_context::AgentContext;
 use coordinate::mcp::tool_calls::ToolOutcome;
 use coordinate::mcp::tool_catalogue::tool;
@@ -18,6 +19,8 @@ pub const ADD_ON_ADDRESS: &str = "/api/test-add-on";
 pub const ADD_ON_TOOL: &str = "test_add_on_tool";
 pub const PAUSED_MESSAGE: &str = "This household is paused by the add-on.";
 pub const KEPT_MESSAGE: &str = "The add-on keeps this household for now.";
+pub const ADD_ON_HELP_SECTION: &str = "Add-on extras";
+pub const ADD_ON_HELP_TOPIC: &str = "add-on-receipts";
 
 #[derive(Clone, Default)]
 pub struct TestAddOn {
@@ -62,6 +65,21 @@ fn refused<T: Send + 'static>(problem: HouseholdError) -> AddOnFuture<'static, T
 }
 
 impl AddOn for TestAddOn {
+    fn help_sections(&self) -> Vec<HelpSection> {
+        vec![HelpSection {
+            id: "add-on".into(),
+            title: ADD_ON_HELP_SECTION.into(),
+            topics: vec![HelpTopic {
+                id: ADD_ON_HELP_TOPIC.into(),
+                title: "Photograph a receipt".into(),
+                summary: "Your AI reads it.".into(),
+                steps: vec!["Take a photo.".into()],
+                ask_your_ai: vec![],
+                place: String::new(),
+            }],
+        }]
+    }
+
     fn releases(&self) -> Option<ProductReleases> {
         self.releases.clone()
     }
