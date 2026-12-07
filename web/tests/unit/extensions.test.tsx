@@ -3,6 +3,7 @@ import { Sidebar } from "../../src/app/Sidebar";
 import { QuickAddProvider } from "../../src/quickAdd/QuickAddProvider";
 import { SearchProvider } from "../../src/search/SearchProvider";
 import { BrandBadge } from "../../src/extensions/BrandBadge";
+import { ExtraFrame } from "../../src/extensions/ExtraFrame";
 import type { Extensions } from "../../src/extensions/extension.types";
 import { ExtensionsContext } from "../../src/extensions/extensionsContext";
 import { ExtraAccountMenuItems } from "../../src/extensions/ExtraAccountMenuItems";
@@ -21,6 +22,7 @@ function anExtension(): Extensions {
     todayNotices: [() => <p>An extra notice</p>],
     panelsOn: { "/shopping": [() => <section aria-label="An extra panel" />] },
     brandBadge: () => <span>Extra badge</span>,
+    frame: () => <div role="note">Around every page</div>,
   };
 }
 
@@ -34,6 +36,7 @@ describe("a copy of Coordinate with no extensions", () => {
     const { container } = renderWith(EXTENSIONS, (
       <>
         <BrandBadge />
+        <ExtraFrame />
         <ExtraNotices />
         <ExtraPanels path="/shopping" />
         <ExtraAccountMenuItems onFollow={() => {}} />
@@ -77,6 +80,14 @@ describe("a copy of Coordinate built with an extension", () => {
     expect(screen.getByText("An extra notice")).toBeInTheDocument();
     expect(screen.getAllByRole("region", { name: "An extra panel" })).toHaveLength(1);
     expect(screen.getByRole("button", { name: "An extra menu item" })).toBeInTheDocument();
+  });
+
+  it("draws the extension's frame around every page", () => {
+    // Act
+    renderWith(anExtension(), <ExtraFrame />);
+
+    // Assert
+    expect(screen.getByRole("note")).toHaveTextContent("Around every page");
   });
 
   it("opens the extension's own page at its address", () => {

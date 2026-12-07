@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { ChoresPage } from "../chores/ChoresPage";
 import { useExtensions } from "../extensions/extensionsContext";
+import { ExtraFrame } from "../extensions/ExtraFrame";
 import { FeedbackPage } from "../feedback/FeedbackPage";
 import { FridgePage } from "../fridge/FridgePage";
 import { ShoppingPage } from "../shopping/ShoppingPage";
@@ -82,6 +83,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
         <QuickAddSheetWhenOpen currentPath={place.path} />
         <SearchSheetWhenOpen><SearchSheet /></SearchSheetWhenOpen>
         <FoundAnnouncer />
+        <ExtraFrame />
       </div>
       </TalkProvider>
       </SearchProvider>
