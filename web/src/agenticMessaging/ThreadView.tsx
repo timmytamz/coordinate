@@ -7,7 +7,7 @@ import { PageHeader } from "../ui/PageHeader";
 import { replyCountText } from "./messageWording";
 import { SendTextForm } from "./SendTextForm";
 import { Conversation, HistoryLog, ScopePanels, WaitingOnPanel } from "./ThreadParts";
-import { AgentsReplying } from "./AgentsReplying";
+import { ThreadAgents } from "./ThreadAgents";
 
 export function ThreadView({ postId, onBack }: { postId: string; onBack: () => void }) {
   const thread = useResource(() => agenticMessaging.thread(postId), postId);
@@ -26,8 +26,7 @@ export function ThreadView({ postId, onBack }: { postId: string; onBack: () => v
         <div className="thread-chat">
           {post.waiting_on && <WaitingOnPanel postId={post.id} waitingOn={post.waiting_on} onAnswered={thread.reload} />}
           <Conversation post={post} myId={me.value?.id} />
-          <AgentsReplying seats={thread.value.agents_replying} onCheckAgain={thread.reload} />
-          <p className="muted">Write <code>@Claude</code> or <code>@Grok</code> to ask an agent Coordinate runs.</p>
+          <ThreadAgents thread={thread.value} onChanged={thread.reload} />
           <SendTextForm label="Reply" submitLabel="Send" onSend={reply} />
         </div>
         <aside className="thread-side">

@@ -50,3 +50,52 @@ test("Alex lets Coordinate run Claude, with the model, the daily limit and today
     },
   ]);
 });
+
+test("Alex wakes Claude on their own plan and picks plan or API key for each thread", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const seats = await SeatsFake.on(page);
+  await signUp(page);
+  const agents = page.getByRole("region", { name: "Agents Coordinate runs" });
+  const plans = agents.getByRole("region", { name: "Use your subscriptions" });
+  const wakeClaude = plans.getByRole("form", { name: "Wake Claude on your plan" });
+
+  await walkFlow(page, "agents-on-your-plan", [
+    async () => {
+      await startAgenticHousehold(page);
+      await expect(wakeClaude).toContainText("make a scheduled task that has the Coordinate connector");
+    },
+    async () => {
+      await wakeClaude.getByRole("button", { name: "Copy the instructions" }).click();
+      await expect(wakeClaude.getByRole("button", { name: "Copied" })).toBeVisible();
+    },
+    async () => {
+      await wakeClaude.getByLabel("Scheduled task API link").fill("https://api.anthropic.com/v1/claude_code/routines/trig_01Alex/fire");
+      await wakeClaude.getByLabel("Scheduled task token").fill("alex-routine-token");
+      await wakeClaude.getByRole("button", { name: "Test and save" }).click();
+      await expect(plans.getByRole("listitem", { name: "Claude plan" })).toContainText("0 of 25 wakes this hour");
+      expect(seats.planDrafts[0]).toMatchObject({ fire_token: "alex-routine-token" });
+    },
+    async () => {
+      seats.seats = [{ name: "claude", agent: "Claude", key_owner: "Alex", is_yours: true, pays_with: "anthropic", model: "claude-haiku-5-5", daily_limit_us_dollars: 1, spent_today_us_dollars: 0, replies_today: 0, is_paused: false, key_stopped_working: false, limit_reached: false }];
+      await page.reload();
+      const newThread = page.getByRole("form", { name: "New thread" });
+      await newThread.getByLabel("Title").fill("Dinner");
+      await newThread.getByLabel("Message").fill("@Claude ideas?");
+      await newThread.getByRole("radio", { name: /On the API key/ }).check();
+      await newThread.getByRole("radio", { name: /On your plans/ }).check();
+      const posted = page.waitForRequest((request) => request.url().endsWith("/api/messages") && request.method() === "POST");
+      await newThread.getByRole("button", { name: "Send" }).click();
+      expect((await posted).postDataJSON()).toMatchObject({ agents_run_on: "subscription" });
+    },
+    async () => {
+      await page.route("**/api/messages/*", async (route) => {
+        if (route.request().method() !== "GET") return route.fallback();
+        const answer = await route.fetch();
+        return route.fulfill({ response: answer, json: { ...(await answer.json()), agents_on_their_way: ["Claude"], can_choose_how_agents_run: true, agents_run_on: "subscription" } });
+      });
+      await page.getByRole("article", { name: "Dinner" }).getByRole("button", { name: "Open thread" }).click();
+      await expect(page.getByRole("status").filter({ hasText: "Claude is on the way" })).toBeVisible();
+      await expect(page.getByRole("radio", { name: /On your plans/ })).toBeChecked();
+    },
+  ]);
+});

@@ -1,16 +1,28 @@
 import { useEffect } from "react";
 
 const CHECK_AGAIN_MILLISECONDS = 3000;
+const CHECK_PLANS_AGAIN_MILLISECONDS = 15000;
 const AGENT_NAMES: Record<string, string> = { claude: "Claude", grok: "Grok" };
 
-export function AgentsReplying({ seats, onCheckAgain }: { seats: string[]; onCheckAgain: () => void }) {
+function joined(names: string[]): string {
+  return `${names.join(" and ")} ${names.length > 1 ? "are" : "is"}`;
+}
+
+interface AgentsReplyingProps {
+  seats: string[];
+  onTheirWay: string[];
+  onCheckAgain: () => void;
+}
+
+export function AgentsReplying({ seats, onTheirWay, onCheckAgain }: AgentsReplyingProps) {
   const isReplying = seats.length > 0;
+  const isWaiting = isReplying || onTheirWay.length > 0;
   useEffect(() => {
-    if (!isReplying) return undefined;
-    const timer = window.setTimeout(onCheckAgain, CHECK_AGAIN_MILLISECONDS);
+    if (!isWaiting) return undefined;
+    const timer = window.setTimeout(onCheckAgain, isReplying ? CHECK_AGAIN_MILLISECONDS : CHECK_PLANS_AGAIN_MILLISECONDS);
     return () => window.clearTimeout(timer);
   });
-  if (!isReplying) return null;
-  const names = seats.map((seat) => AGENT_NAMES[seat] ?? seat).join(" and ");
-  return <p role="status" aria-live="polite" className="agents-replying">{names} {seats.length > 1 ? "are" : "is"} replying…</p>;
+  if (isReplying) return <p role="status" aria-live="polite" className="agents-replying">{joined(seats.map((seat) => AGENT_NAMES[seat] ?? seat))} replying…</p>;
+  if (onTheirWay.length > 0) return <p role="status" aria-live="polite" className="agents-replying">{joined(onTheirWay)} on the way, woken on your plan. This usually takes a few minutes.</p>;
+  return null;
 }

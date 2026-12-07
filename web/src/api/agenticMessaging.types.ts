@@ -1,3 +1,5 @@
+import type { AgentsRunOn, ThreadRunning } from "./agentSeats.types";
+
 export type TaskState = "waiting_for_ok" | "open" | "picked_up" | "done";
 
 export interface TaskView {
@@ -49,7 +51,7 @@ export interface HistoryEntry {
   what: string;
 }
 
-export interface MessageThread {
+export interface MessageThread extends ThreadRunning {
   about: string;
   post: MessagePost;
   history: HistoryEntry[];
@@ -62,6 +64,7 @@ export interface MessageDraft {
   is_task: boolean;
   in_scope?: string;
   out_of_scope?: string;
+  agents_run_on?: AgentsRunOn;
 }
 
 export interface PostedMessage {
