@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 ROOT="$(pwd)"
 BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null | tr '/' '-')"
 LOGS="$ROOT/.check/$BRANCH"
-STAGE_LIMIT_SECONDS=300
+STAGE_LIMIT_SECONDS=${STAGE_LIMIT_SECONDS:-300}
 WITH_E2E=false
 WITH_CONTAINERS=false
 for option in "$@"; do
