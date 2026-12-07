@@ -76,8 +76,12 @@ impl Coordinate {
         let announcement = named_versions(newer);
         let people = people_to_tell(&*self.database.lock().await).await?;
         for member_id in people {
-            self.tell_about_update(&member_id, &announcement, newer.len(), now)
-                .await?;
+            if let Err(problem) = self
+                .tell_about_update(&member_id, &announcement, newer.len(), now)
+                .await
+            {
+                eprintln!("Couldn't tell someone about the update: {problem}");
+            }
         }
         Ok(())
     }

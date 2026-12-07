@@ -162,3 +162,14 @@ async fn everyone_in_the_home_with_banners_on_hears_about_the_update() {
 
     assert_eq!(home.pings.push.everything_sent(), 2);
 }
+
+#[tokio::test]
+async fn one_persons_broken_phone_doesnt_stop_everyone_else_hearing_about_the_update() {
+    let mut home = UpdateHome::running(CURRENT_VERSION).await;
+    home.alexs_stored_phone_is_broken().await;
+
+    home.updates_to(NEXT_VERSION).await;
+    home.someone_opens_coordinate().await;
+
+    assert_eq!(home.sams_update_banners().len(), 1);
+}

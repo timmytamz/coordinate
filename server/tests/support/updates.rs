@@ -62,6 +62,18 @@ impl UpdateHome {
         self.pings.move_to(app);
     }
 
+    pub async fn alexs_stored_phone_is_broken(&self) {
+        self.database
+            .lock()
+            .await
+            .execute(
+                "INSERT INTO push_devices (id, member_id, endpoint, p256dh, auth, created_at) VALUES ('broken', ?1, 'not an address', 'not a key', 'not a key', '2026-12-05 08:00:00')",
+                libsql::params![self.pings.home.alex_id.clone()],
+            )
+            .await
+            .expect("broken phone stored");
+    }
+
     pub async fn someone_opens_coordinate(&self) {
         let reply = Visit::new(&self.pings.home.app)
             .send("GET", "/api/reminders/send-due", None)

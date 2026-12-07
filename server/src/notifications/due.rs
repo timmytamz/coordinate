@@ -30,7 +30,9 @@ impl Coordinate {
     }
 
     pub async fn send_due_reminders(&self) -> HouseholdResult<()> {
-        self.note_this_version().await?;
+        if let Err(problem) = self.note_this_version().await {
+            eprintln!("Couldn't note this version: {problem}");
+        }
         let now = self.clock.now_utc();
         if !self.claim_this_check(now).await? {
             return Ok(());
