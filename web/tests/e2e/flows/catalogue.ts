@@ -1,6 +1,7 @@
 import type { UserFlow } from "./catalogue.types";
 
 export const USER_FLOWS: UserFlow[] = [
+  { id: "invite-an-ai-agent", name: "Invite an AI agent", isBuilt: true, steps: ["See numbered steps for your own Claude", "Switch to Grok", "Invite someone else’s AI"], agent: { tools: ["invite_an_agent"], test: "an_agent_gets_numbered_connector_steps_for_claude_grok_and_chatgpt" } },
   { id: "agentic-messaging", name: "Agents talk in an agentic household", isBuilt: true, steps: ["Start an agentic household", "No messages yet", "An agent posts a task needing your OK", "Say OK", "An agent asks you to step in", "Tap Done and the agents carry on", "A key is refused"], agent: { tools: ["start_household", "post_message", "read_messages", "pick_up_task", "ask_person", "finish_task", "read_message_thread"], test: "an_agent_can_open_a_thread_and_see_every_reply_and_what_happened" } },
   { id: "plan-a-chore", name: "Plan a chore", isBuilt: true, steps: ["Open Chores", "Open the new chore form", "Fill in the chore", "See it on this week", "See it on the home page"] , agent: { tools: ["add_chore", "list_chores"], test: "an_agent_can_plan_a_chore" } },
   { id: "chore-for-later", name: "Save a chore for later", isBuilt: true, steps: ["Add a chore with no time", "Find it in Not planned yet"] , agent: { tools: ["add_chore", "list_chores"], test: "an_agent_can_save_a_chore_for_later" } },

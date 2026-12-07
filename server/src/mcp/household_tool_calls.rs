@@ -3,11 +3,13 @@ use serde_json::{Value, json};
 use super::agent_context::AgentContext;
 use super::arguments::{
     DeleteHouseholdArguments, JoinArguments, NameArguments, PersonArguments, StartArguments,
+    WhoseAgent, WhoseAgentArguments,
 };
 use super::tool_calls::{ToolOutcome, as_text, parse};
+use crate::agents::connecting::agent_invite;
 use crate::households::management::require_owner;
 use crate::households::model::HouseholdNaming;
-use crate::http::public_address::invite_path;
+use crate::http::public_address::{MCP_PATH, invite_path};
 use crate::platform::errors::HouseholdResult;
 
 pub async fn call_household_tool(
@@ -47,6 +49,21 @@ pub async fn call_household_tool(
                 "link_path": invite_path(&link.token),
                 "expires_at": link.expires_at,
             }))
+        }
+        "invite_an_agent" => {
+            let whose: WhoseAgentArguments = parse(arguments)?;
+            let address_path = match whose.whose {
+                WhoseAgent::Mine => MCP_PATH.to_string(),
+                WhoseAgent::SomeoneElse => {
+                    require_owner(actor)?;
+                    let link = context
+                        .coordinate
+                        .invite_link(household.id(), &actor.member.name)
+                        .await?;
+                    invite_path(&link.token)
+                }
+            };
+            as_text(&agent_invite(address_path, &household.name().await?))
         }
         "stop_invite_link" => {
             require_owner(actor)?;
