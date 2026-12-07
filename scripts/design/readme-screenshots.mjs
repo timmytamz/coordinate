@@ -48,29 +48,14 @@ const DESKTOP_SHOTS = [
   { name: "fridge", place: "/fridge" },
   { name: "shopping", place: "/shopping" },
   { name: "meal-prep", place: "/shopping", thenOpen: (page) => page.getByText(/^Meal prep ·/).first() },
-  { name: "trips", place: "/trips", thenOpen: openTrip },
-  { name: "agents", place: "/people" },
-  { name: "privacy", place: "/privacy" },
   { name: "messaging", place: "/messages", isAgentic: true, thenOpen: openCabinThread },
   { name: "agent-setup", place: "/messages", isAgentic: true },
-  { name: "agent-replies", place: "/messages", isAgentic: true, thenOpen: (page) => page.getByRole("button", { name: "Start" }) },
 ];
 
 const PHONE_SHOTS = [
   { name: "phone-today", place: "/" },
-  { name: "phone-messaging", place: "/messages", isAgentic: true, thenOpen: openCabinThread },
   { name: "phone-trips", place: "/trips", thenOpen: openTrip },
 ];
-
-async function captureSignUp(browser, device, name) {
-  const context = await browser.newContext({ ...device, baseURL: ADDRESS });
-  const page = await context.newPage();
-  await page.goto("/");
-  await page.getByRole("link", { name: "Make an account" }).click();
-  await page.waitForLoadState("networkidle");
-  await page.screenshot({ path: path.join(OUTPUT, `${name}.png`) });
-  await context.close();
-}
 
 const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), "coordinate-readme-"));
 const server = spawn(path.join(ROOT, "server/target/release/coordinate"), ["--port", String(PORT), "--data", dataFolder, "--no-open"], { stdio: "ignore" });
@@ -79,7 +64,6 @@ try {
   fs.mkdirSync(OUTPUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
   const signedIn = await fillTheHomes(browser, ADDRESS);
-  await captureSignUp(browser, DESKTOP, "sign-up");
   for (const shot of DESKTOP_SHOTS) await capture(browser, signedIn, shot, DESKTOP);
   for (const shot of PHONE_SHOTS) await capture(browser, signedIn, shot, PHONE);
   await browser.close();
