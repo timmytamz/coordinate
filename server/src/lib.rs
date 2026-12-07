@@ -3,6 +3,7 @@ pub mod activity;
 pub mod add_ons;
 pub mod agent_seats;
 pub mod agentic_messaging;
+pub mod agentic_setup;
 pub mod agents;
 pub mod app;
 pub mod attempts;

@@ -25,7 +25,7 @@ pub struct AgentBoard {
     pub grok_key: String,
 }
 
-async fn introduce(app: &Router, key: &str, client_name: &str) {
+pub async fn introduce(app: &Router, key: &str, client_name: &str) {
     send(
         app,
         "POST",

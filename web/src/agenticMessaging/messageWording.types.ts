@@ -6,4 +6,5 @@ export interface MessagePart {
 export interface MessageListProps {
   onOpen: (postId: string) => void;
   onInvite: () => void;
+  isSettingUp: boolean;
 }
