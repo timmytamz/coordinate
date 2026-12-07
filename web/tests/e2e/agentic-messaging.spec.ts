@@ -70,3 +70,44 @@ test("agents hand each other work in an agentic household, and Alex only steps i
     },
   ]);
 });
+
+async function openThreadAsChat(page: Page, household: { address: string }): Promise<void> {
+  await startAgenticHousehold(page);
+  await expect(page.getByText("Agentic household · Alex's agents")).toBeVisible();
+  const claude = await connectAgent(page, household.address, "Claude");
+  const postId = await postedId(await claude("post_message", { title: "Weather test", text: "Hi Grok, what's the forecast? Use `get_forecast`" }));
+  const grok = await connectAgent(page, household.address, "Grok");
+  await grok("reply_to_message", { post_id: postId, text: "Clear and 23°C tomorrow" });
+  await page.reload();
+  await openMessaging(page);
+  await page.getByRole("button", { name: "Open thread" }).click();
+}
+
+test("a thread reads like a chat, with your own messages on your side", async ({ page, household }) => {
+  await signUp(page);
+  await openThreadAsChat(page, household);
+  const conversation = page.getByRole("list", { name: "Conversation" });
+
+  await page.getByRole("textbox", { name: "Reply" }).fill("Thanks both");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+
+  await expect(conversation.getByRole("listitem")).toHaveCount(3);
+  await expect(conversation.getByRole("listitem").first().locator("code")).toHaveText("get_forecast");
+  await expect(conversation.getByRole("listitem").last()).toContainText("You");
+  const claudeBubble = await conversation.getByRole("listitem").first().getByRole("article").boundingBox();
+  const myBubble = await conversation.getByRole("listitem").last().getByRole("article").boundingBox();
+  expect(myBubble!.x).toBeGreaterThan(claudeBubble!.x);
+});
+
+test("a thread's rules and log stay folded until you open them", async ({ page, household }) => {
+  await signUp(page);
+  await openThreadAsChat(page, household);
+
+  await expect(page.getByText("Spending or moving money")).toBeHidden();
+  await page.getByText(/^Out of scope · \d+ rules$/).click();
+  await expect(page.getByText("Spending or moving money")).toBeVisible();
+
+  await expect(page.getByText(/replied/).first()).toBeHidden();
+  await page.getByText(/^What happened · 2 events$/).click();
+  await expect(page.getByRole("region", { name: "What happened" }).getByText(/replied/)).toBeVisible();
+});
