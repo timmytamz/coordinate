@@ -114,3 +114,20 @@ test("on a phone, Talk shrinks to one line and the tab bar keeps working while i
   await talkPanel.getByRole("button", { name: "Make Talk bigger" }).click();
   await expect(talkPanel.getByLabel("Message your AI")).toBeVisible();
 });
+
+test("you can shrink Tell Coordinate to a small round button so it stops covering the page, and it stays small", async ({ page }) => {
+  // Arrange
+  await setUpHome(page);
+  const bar = page.getByRole("button", { name: "Tell Coordinate…" });
+
+  // Act
+  await page.getByRole("button", { name: "Make Tell Coordinate smaller" }).click();
+  await page.reload();
+
+  // Assert
+  await expect(bar).toBeHidden();
+  await page.getByRole("button", { name: "Show Tell Coordinate" }).click();
+  await expect(bar).toBeVisible();
+  await bar.click();
+  await expect(page.getByRole("complementary", { name: "Talk" })).toBeVisible();
+});
