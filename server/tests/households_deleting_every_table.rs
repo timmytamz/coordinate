@@ -35,5 +35,8 @@ fn deleting_a_household_clears_every_table_that_keeps_its_data() {
         })
         .collect();
 
-    assert!(missed.is_empty(), "not cleared when a household is deleted: {missed:?}");
+    assert!(
+        missed.is_empty(),
+        "not cleared when a household is deleted: {missed:?}"
+    );
 }
