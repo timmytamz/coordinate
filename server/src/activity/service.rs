@@ -118,3 +118,17 @@ impl Household {
         store::record_change(&connection, &self.id, actor, change, self.clock.now()).await
     }
 }
+
+impl Household {
+    pub async fn activity_position(&self) -> HouseholdResult<i64> {
+        store::newest_position(&*self.database.lock().await, &self.id).await
+    }
+
+    pub async fn changes_since(
+        &self,
+        actor: &Actor,
+        position: i64,
+    ) -> HouseholdResult<Vec<ActivityEntry>> {
+        store::changes_after(&*self.database.lock().await, &self.id, actor, position).await
+    }
+}

@@ -13,6 +13,7 @@ mod oauth;
 mod people;
 mod push;
 mod reservations;
+mod talk;
 mod team_feedback;
 mod trips;
 mod two_step;
@@ -42,6 +43,8 @@ pub use people::*;
 pub use push::*;
 #[allow(unused_imports)]
 pub use reservations::*;
+#[allow(unused_imports)]
+pub use talk::*;
 #[allow(unused_imports)]
 pub use team_feedback::*;
 #[allow(unused_imports)]

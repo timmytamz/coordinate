@@ -1,3 +1,4 @@
+use crate::talk::forgetting::{MEMBER_ITSELF, forget_talk_of};
 use libsql::{Connection, Row, params};
 
 use super::model::{Member, NewMemberRow, Role, UnclaimedPerson};
@@ -207,6 +208,7 @@ pub async fn mark_left(
             params![left_at, member_id],
         )
         .await?;
+    forget_talk_of(connection, MEMBER_ITSELF, member_id).await?;
     forget_notifications_of(connection, member_id).await
 }
 
@@ -228,6 +230,7 @@ pub async fn forget_account(
     .await?;
     for member_id in member_ids {
         forget_notifications_of(connection, &member_id).await?;
+        forget_talk_of(connection, MEMBER_ITSELF, &member_id).await?;
     }
     connection
         .execute(

@@ -22,6 +22,7 @@ import "./theme/quickAdd.css";
 import "./theme/mealPrep.css";
 import "./theme/saving.css";
 import "./theme/privacy.css";
+import "./theme/talk.css";
 import "./theme/ideasBoard.css";
 import "./theme/search.css";
 import "./theme/trips.css";

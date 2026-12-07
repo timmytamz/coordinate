@@ -15,6 +15,7 @@ pub fn problem_label(problem: &HouseholdError) -> &'static str {
         HouseholdError::NotInHousehold => "not_in_household",
         HouseholdError::Forbidden(_) => "forbidden",
         HouseholdError::Unavailable(_) => "unavailable",
+        HouseholdError::AiTrouble { code, .. } => code,
         HouseholdError::TooMany(_) | HouseholdError::Paused { .. } => "too_many_tries",
         HouseholdError::Storage(_) | HouseholdError::Data(_) | HouseholdError::Corrupt(_) => {
             "server_problem"
