@@ -4,6 +4,7 @@ export interface HouseholdSummary {
   id: string;
   name: string;
   role: Role;
+  is_agentic_household: boolean;
 }
 
 export interface AccountOverview {
@@ -24,6 +25,7 @@ export interface HouseholdName {
 
 export interface StartedHousehold {
   household: HouseholdName;
+  is_agentic_household: boolean;
   join_code: string;
   join_code_expires_at: string;
 }

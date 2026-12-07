@@ -6,6 +6,7 @@ import { Button } from "../ui/Button";
 import { Field } from "../ui/Field";
 import { ProblemNote } from "../ui/Note";
 import { useSubmit } from "../ui/useSubmit";
+import { AgenticHouseholdChoice } from "./AgenticHouseholdChoice";
 import { JoinCode } from "./JoinCode";
 
 interface StartHouseholdProps {
@@ -27,13 +28,14 @@ function ShareTheCode({ started, onOpen }: { started: StartedHousehold; onOpen: 
 
 export function StartHousehold({ onBack, onOpen }: StartHouseholdProps) {
   const [started, setStarted] = useState<StartedHousehold | null>(null);
-  const { submit, problem, isBusy } = useSubmit(async (form) => setStarted(await households.start(String(form.get("name")))));
+  const { submit, problem, isBusy } = useSubmit(async (form) => setStarted(await households.start(String(form.get("name")), form.get("agentic") === "on")));
   if (started) return <ShareTheCode started={started} onOpen={onOpen} />;
   return (
     <AuthLayout title="Name your household">
       <form className="form" onSubmit={submit}>
         <Field label="Household name" name="name" placeholder="Our place" required />
-        <p className="muted">You can change it later.</p>
+        <AgenticHouseholdChoice />
+        <p className="muted">You can change the name later. Agentic Messaging can’t be turned off once started.</p>
         <Button type="submit" isStrong disabled={isBusy}>Start household</Button>
         <Button onClick={onBack}>Back</Button>
         {problem && <ProblemNote>{problem}</ProblemNote>}

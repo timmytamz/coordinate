@@ -6,12 +6,12 @@ use crate::http::reminders_on_each_visit::send_due_reminders_after_each_visit;
 use crate::http::request_log::log_each_request;
 use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::{
-    account_routes, activity_routes, agent_routes, avatar_routes, backup_routes, calendar_routes,
-    chores_routes, event_log_routes, feedback_routes, games_routes, hosting_routes,
-    household_routes, inventory_routes, meal_plan_routes, members_routes, notification_routes,
-    oauth_routes, privacy_routes, release_routes, reservation_routes, search_routes, talk_routes,
-    team_feedback_routes, today_routes, trip_guest_routes, trip_routes, two_step_routes,
-    web_assets,
+    account_routes, activity_routes, agent_routes, agentic_messaging_routes, avatar_routes,
+    backup_routes, calendar_routes, chores_routes, event_log_routes, feedback_routes, games_routes,
+    hosting_routes, household_routes, inventory_routes, meal_plan_routes, members_routes,
+    notification_routes, oauth_routes, privacy_routes, release_routes, reservation_routes,
+    search_routes, talk_routes, team_feedback_routes, today_routes, trip_guest_routes, trip_routes,
+    two_step_routes, web_assets,
 };
 use crate::mcp;
 use crate::platform::clock::Clock;
@@ -51,6 +51,7 @@ pub async fn build_app_with_ai(
 pub fn router_for(coordinate: Coordinate) -> Router {
     Router::new()
         .merge(account_routes::routes())
+        .merge(agentic_messaging_routes::routes())
         .merge(two_step_routes::routes())
         .merge(privacy_routes::routes())
         .merge(household_routes::routes())

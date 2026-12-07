@@ -1,4 +1,4 @@
-import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, MicIcon, PeopleIcon, SparkIcon, SuitcaseIcon } from "../ui/Icons";
+import { BagIcon, BellIcon, ChoresIcon, FridgeIcon, HouseIcon, LockIcon, MicIcon, PeopleIcon, RobotIcon, SparkIcon, SuitcaseIcon } from "../ui/Icons";
 import type { MainPlace } from "./places.types";
 
 export const MAIN_PLACES: MainPlace[] = [
@@ -10,7 +10,17 @@ export const MAIN_PLACES: MainPlace[] = [
   { path: "/people", label: "People & agents", shortLabel: "People", icon: PeopleIcon },
 ];
 
-export const PHONE_BAR_PLACES = MAIN_PLACES.filter((place) => place.isOnPhoneBar !== false);
+export const MESSAGING_PLACE: MainPlace = { path: "/messages", label: "Agentic Messaging", shortLabel: "Messaging", icon: RobotIcon };
+
+export function placesFor(isAgenticHousehold: boolean): MainPlace[] {
+  if (!isAgenticHousehold) return MAIN_PLACES;
+  const [today, ...rest] = MAIN_PLACES;
+  return [today, MESSAGING_PLACE, ...rest.map((place) => (place.path === "/shopping" ? { ...place, isOnPhoneBar: false } : place))];
+}
+
+export function phoneBarPlacesFor(isAgenticHousehold: boolean): MainPlace[] {
+  return placesFor(isAgenticHousehold).filter((place) => place.isOnPhoneBar !== false);
+}
 
 export const FEEDBACK_PLACE: MainPlace = { path: "/feedback", label: "Send feedback", shortLabel: "Feedback", icon: SparkIcon };
 
@@ -31,5 +41,5 @@ export const WHATS_NEW_PLACE: MainPlace = { path: "/whats-new", label: "What’s
 export const YOUR_ACCOUNT_SECTION = "your-account";
 
 export function placeForPath(path: string, extraPlaces: MainPlace[] = []): MainPlace {
-  return [...MAIN_PLACES, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, IDEAS_BOARD_PLACE, WHATS_NEW_PLACE, TALK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
+  return [...MAIN_PLACES, MESSAGING_PLACE, FEEDBACK_PLACE, NOTIFICATIONS_PLACE, INBOX_PLACE, PRIVACY_PLACE, TEAM_FEEDBACK_PLACE, IDEAS_BOARD_PLACE, WHATS_NEW_PLACE, TALK_PLACE, ...extraPlaces].find((place) => place.path === path) ?? MAIN_PLACES[0];
 }

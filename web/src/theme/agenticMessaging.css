@@ -1,0 +1,78 @@
+:root {
+  --agentic-frame: #5b9be0;
+}
+
+.shell-agentic { box-shadow: inset 0 0 0 5px var(--agentic-frame); }
+
+.agentic-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  background: var(--sky);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.agentic-tag {
+  display: inline-block;
+  margin-left: 6px;
+  background: var(--sky);
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.agentic-choice {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: var(--touch);
+  background: var(--pink);
+  border-radius: var(--radius-large);
+  padding: 14px;
+}
+
+.agentic-choice input { margin-top: 4px; width: 20px; height: 20px; }
+.agentic-choice-detail { display: block; font-size: 13px; }
+
+.message-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  padding: 14px;
+}
+
+.message-title { margin: 0; font-size: 17px; }
+.message-who { display: flex; gap: 8px; align-items: baseline; }
+.message-text { margin: 0; white-space: pre-wrap; }
+.message-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.message-text code, .scope-panels code {
+  font-family: var(--mono);
+  font-size: 13px;
+  background: var(--stone);
+  border-radius: 6px;
+  padding: 1px 5px;
+}
+
+.waiting-note { margin: 0; background: var(--butter); border-radius: var(--radius); padding: 8px 10px; }
+.waiting-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--butter);
+  border-radius: var(--radius-large);
+  padding: 14px;
+}
+
+.scope-panels { display: grid; gap: 8px; }
+.scope-panels ul { margin: 4px 0 0; padding-left: 18px; }
+.history-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.replies { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.reply { padding-left: 12px; border-left: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.check-row { display: flex; gap: 8px; align-items: center; min-height: var(--touch); }

@@ -1,6 +1,7 @@
 import type { UserFlow } from "./catalogue.types";
 
 export const USER_FLOWS: UserFlow[] = [
+  { id: "agentic-messaging", name: "Agents talk in an agentic household", isBuilt: true, steps: ["Start an agentic household", "No messages yet", "An agent posts a task needing your OK", "Say OK", "An agent asks you to step in", "Tap Done and the agents carry on", "A key is refused"], agent: { tools: ["start_household", "post_message", "read_messages", "pick_up_task", "ask_person", "finish_task", "read_message_thread"], test: "an_agent_can_open_a_thread_and_see_every_reply_and_what_happened" } },
   { id: "plan-a-chore", name: "Plan a chore", isBuilt: true, steps: ["Open Chores", "Open the new chore form", "Fill in the chore", "See it on this week", "See it on the home page"] , agent: { tools: ["add_chore", "list_chores"], test: "an_agent_can_plan_a_chore" } },
   { id: "chore-for-later", name: "Save a chore for later", isBuilt: true, steps: ["Add a chore with no time", "Find it in Not planned yet"] , agent: { tools: ["add_chore", "list_chores"], test: "an_agent_can_save_a_chore_for_later" } },
   { id: "tick-off-and-undo", name: "Tick off a chore", isBuilt: true, steps: ["See today’s chore on the home page", "Tick it off", "Undo it"] , agent: { tools: ["tick_off_chore", "recent_changes", "undo_change"], test: "an_agent_can_tick_off_a_chore_and_undo_it" } },

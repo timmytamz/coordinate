@@ -7,8 +7,8 @@ use super::ping_store::{
     pings_sent_by, unread_pings_for,
 };
 use super::rules::{
-    ONE_PERSON_WINDOW_MINUTES, PINGS_PER_HOUR, PINGS_TO_ONE_PERSON_PER_WINDOW, RECENT_PING_DAYS,
-    cleaned_ping,
+    LONGEST_PING_CHARACTERS, ONE_PERSON_WINDOW_MINUTES, PINGS_PER_HOUR,
+    PINGS_TO_ONE_PERSON_PER_WINDOW, RECENT_PING_DAYS, cleaned_ping,
 };
 use super::settings_store::settings_of;
 use super::wording::{TOO_MANY_PINGS_THIS_HOUR, ping_notice, too_many_pings_to};
@@ -23,6 +23,28 @@ impl Household {
         let message = cleaned_ping(&draft.message)?;
         let recipient = self.someone_else_here(actor, &draft.to).await?;
         self.check_ping_limits(actor, &recipient).await?;
+        self.deliver_ping(&actor.member, &recipient.id, &message)
+            .await
+    }
+
+    pub async fn ping_to_ask(
+        &self,
+        from: &Member,
+        to_member_id: &str,
+        message: &str,
+    ) -> HouseholdResult<PingSent> {
+        let shortened: String = message.chars().take(LONGEST_PING_CHARACTERS).collect();
+        let message = cleaned_ping(&shortened)?;
+        let recipient = self.someone_here(to_member_id).await?;
+        self.deliver_ping(from, &recipient.id, &message).await
+    }
+
+    async fn deliver_ping(
+        &self,
+        from: &Member,
+        recipient_id: &str,
+        message: &str,
+    ) -> HouseholdResult<PingSent> {
         let ping_id = new_id();
         let settings = {
             let connection = self.database.lock().await;
@@ -31,20 +53,20 @@ impl Household {
                 NewPing {
                     id: &ping_id,
                     household_id: &self.id,
-                    from_member_id: &actor.member.id,
-                    to_member_id: &recipient.id,
-                    message: &message,
+                    from_member_id: &from.id,
+                    to_member_id: recipient_id,
+                    message,
                     sent_at: self.clock.now(),
                 },
             )
             .await?;
-            settings_of(&connection, &recipient.id).await?
+            settings_of(&connection, recipient_id).await?
         };
         let reached = match held_back(&settings, settings.pings, self.clock.now_utc()) {
             Some(reach) => reach,
             None => {
-                let notice = ping_notice(&ping_id, &actor.member.name, &message);
-                deliver(&self.database, &self.push, &recipient.id, &notice).await?
+                let notice = ping_notice(&ping_id, &from.name, message);
+                deliver(&self.database, &self.push, recipient_id, &notice).await?
             }
         };
         let ping = ping_with_id(&*self.database.lock().await, &ping_id)

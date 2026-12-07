@@ -33,6 +33,8 @@ import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
 import { ProblemBanner } from "./ProblemBanner";
+import { AgenticBadge } from "../agenticMessaging/AgenticBadge";
+import { MessagingPage } from "../agenticMessaging/MessagingPage";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
 
@@ -51,6 +53,7 @@ const PAGES: Record<string, ComponentType> = {
   "/team-feedback": TeamFeedbackPage,
   "/ideas": IdeasBoardPage,
   "/whats-new": WhatsNewPage,
+  "/messages": MessagingPage,
 };
 
 export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged, onSignOut }: ShellProps) {
@@ -66,14 +69,15 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
       <QuickAddProvider>
       <SearchProvider>
       <TalkProvider>
-      <div className="shell">
-        <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)}>
+      <div className={current.is_agentic_household ? "shell shell-agentic" : "shell"}>
+        <Sidebar currentPath={place.path} footer={accountButton("account-wide", true)} isAgenticHousehold={current.is_agentic_household}>
           <HouseholdSwitcher households={overview.households} current={current} onSwitch={onSwitch} onChooseAnother={onChooseAnother} />
         </Sidebar>
         <main className="page">
           <SearchButton />
           <InboxBell currentPath={place.path} />
           {accountButton("account-phone only-phone", false)}
+          {current.is_agentic_household && <AgenticBadge householdName={current.name} />}
           <ProblemBanner />
           <UpdatingBanner />
           <CurrentPage />

@@ -44,7 +44,7 @@ async fn start(
         StatusCode::CREATED,
         Json(
             coordinate
-                .start_household(&signed_in.account, &naming.name)
+                .start_household(&signed_in.account, &naming)
                 .await?,
         ),
     ))

@@ -1,6 +1,7 @@
 pub mod accounts;
 pub mod activity;
 pub mod add_ons;
+pub mod agentic_messaging;
 pub mod agents;
 pub mod app;
 pub mod attempts;

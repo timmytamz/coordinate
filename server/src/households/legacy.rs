@@ -54,6 +54,7 @@ impl Coordinate {
                 id: household.id,
                 name: household.name,
             },
+            is_agentic_household: false,
             join_code: code.join_code,
             join_code_expires_at: code.join_code_expires_at,
         })

@@ -16,7 +16,7 @@ export const account = {
 };
 
 export const households = {
-  start: (name: string) => request<StartedHousehold>("POST", "/api/households", { name }),
+  start: (name: string, isAgenticHousehold = false) => request<StartedHousehold>("POST", "/api/households", { name, is_agentic_household: isAgenticHousehold }),
   join: (code: string) => request<JoinedHousehold>("POST", "/api/households/join", { code }),
   claimPerson: (memberId: string) => request<void>("POST", "/api/members/me/claim", { member_id: memberId }),
   claimHomeFromBefore: (memberId: string) => request<StartedHousehold>("POST", "/api/households/claim-from-before", { member_id: memberId }),

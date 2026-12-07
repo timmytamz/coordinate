@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MAIN_PLACES } from "../navigation/places";
+import { placesFor } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
 import { QuickAddButton } from "../quickAdd/QuickAddButton";
 import { SearchPill } from "../search/SearchButtons";
@@ -10,9 +10,10 @@ interface SidebarProps {
   currentPath: string;
   children: ReactNode;
   footer: ReactNode;
+  isAgenticHousehold?: boolean;
 }
 
-export function Sidebar({ currentPath, children, footer }: SidebarProps) {
+export function Sidebar({ currentPath, children, footer, isAgenticHousehold = false }: SidebarProps) {
   return (
     <nav aria-label="Main" className="sidebar only-wide">
       <div className="sidebar-brand">
@@ -23,7 +24,7 @@ export function Sidebar({ currentPath, children, footer }: SidebarProps) {
       {children}
       <QuickAddButton className="button button-strong button-pill sidebar-add" />
       <SearchPill />
-      {MAIN_PLACES.map((place) => (
+      {placesFor(isAgenticHousehold).map((place) => (
         <PlaceLink key={place.path} path={place.path} isCurrent={place.path === currentPath} className="sidebar-link">
           <place.icon />
           {place.label}

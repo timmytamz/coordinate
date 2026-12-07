@@ -122,7 +122,10 @@ pub async fn call(
                     .await?,
             )
         }
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => {
+            return super::agentic_messaging_tools::call(household, actor, tool_name, arguments)
+                .await;
+        }
     };
     Ok(ToolOutcome::Answer(answer))
 }

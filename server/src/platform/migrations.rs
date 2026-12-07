@@ -22,6 +22,7 @@ const TALK_SCHEMA: &str = include_str!("schema_talk.sql");
 const TWO_STEP_SCHEMA: &str = include_str!("schema_two_step.sql");
 const TRIPS_SCHEMA: &str = include_str!("schema_trips.sql");
 const RELEASES_SCHEMA: &str = include_str!("schema_releases.sql");
+const AGENTIC_MESSAGING_SCHEMA: &str = include_str!("schema_agentic_messaging.sql");
 const SESSION_DEVICE_COLUMN: &str =
     "ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unknown device'";
 const VERSION_WITH_ACCOUNTS: i64 = 2;
@@ -113,6 +114,7 @@ fn later_tables() -> String {
         FEEDBACK_SHARING_SCHEMA,
         RELEASES_SCHEMA,
         TALK_SCHEMA,
+        AGENTIC_MESSAGING_SCHEMA,
     ]
     .join("\n")
 }

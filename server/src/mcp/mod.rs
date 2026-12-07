@@ -1,4 +1,5 @@
 pub mod agent_context;
+pub mod agentic_messaging_tools;
 pub mod arguments;
 pub mod avatar_tools;
 pub mod backup_tools;

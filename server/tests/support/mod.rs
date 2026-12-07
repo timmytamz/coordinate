@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 mod add_ons;
+mod agentic_messaging;
 mod avatars;
 mod backups;
 mod clock;
@@ -22,6 +23,8 @@ mod visit;
 
 #[allow(unused_imports)]
 pub use add_ons::*;
+#[allow(unused_imports)]
+pub use agentic_messaging::*;
 #[allow(unused_imports)]
 pub use avatars::*;
 #[allow(unused_imports)]

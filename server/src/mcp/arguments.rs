@@ -53,6 +53,13 @@ pub struct NameArguments {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct StartArguments {
+    pub name: String,
+    #[serde(default)]
+    pub agentic_household: bool,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct SectionArguments {
     pub section: Option<ShoppingSection>,
     #[serde(default)]
