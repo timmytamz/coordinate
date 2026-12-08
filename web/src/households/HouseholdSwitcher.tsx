@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { HouseholdSummary } from "../api/account.types";
 import { HouseIcon, RobotIcon } from "../ui/Icons";
+import { HouseholdChoiceLabel } from "./HouseholdChoiceLabel";
 
 interface HouseholdSwitcherProps {
   households: HouseholdSummary[];
@@ -24,11 +25,11 @@ export function HouseholdSwitcher({ households, current, onSwitch, onChooseAnoth
       {isOpen && (
         <div role="menu" className="card switcher-menu">
           {households.map((summary) => (
-            <button key={summary.id} type="button" role="menuitem" className="sidebar-link" onClick={() => onSwitch(summary.id)}>
-              {summary.id === current.id ? "✓ " : ""}{summary.name} <span className="muted">{summary.role}</span>{summary.is_agentic_household && <span className="agentic-tag">Agentic</span>}
+            <button key={summary.id} type="button" role="menuitem" className="sidebar-link switcher-choice" aria-current={summary.id === current.id} onClick={() => onSwitch(summary.id)}>
+              <HouseholdChoiceLabel household={summary} isCurrent={summary.id === current.id} />
             </button>
           ))}
-          <button type="button" className="sidebar-link" onClick={onChooseAnother}>+ Start or join another</button>
+          <button type="button" className="sidebar-link switcher-another" onClick={onChooseAnother}>+ Start or join another</button>
         </div>
       )}
     </div>

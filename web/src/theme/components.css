@@ -110,6 +110,12 @@ a.button { display: inline-flex; align-items: center; text-decoration: none; }
 .dialog { border-color: var(--ink); }
 .switcher { position: relative; }
 .switcher-menu { display: flex; flex-direction: column; gap: 4px; padding: 8px; }
+.switcher-choice[aria-current="true"] { background: var(--well); box-shadow: var(--shadow-pressed); }
+.switcher-another { white-space: nowrap; font-size: 14px; }
+.household-choice { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; text-align: left; }
+.household-choice-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.household-choice-details { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 400; white-space: nowrap; }
+.household-choice-details .agentic-tag { margin-left: 0; }
 .choices { display: grid; gap: 12px; }
 button.sidebar-home, button.sidebar-link { background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }

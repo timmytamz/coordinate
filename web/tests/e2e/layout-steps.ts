@@ -146,3 +146,23 @@ export function headerPictureDroppedBelowTitle(page: Page): Promise<boolean> {
     return picture.getBoundingClientRect().top >= title.getBoundingClientRect().bottom;
   });
 }
+
+export function wordsBrokenOrSpillingIn(page: Page, overlaySelector: string): Promise<string[]> {
+  return page.locator(overlaySelector).first().evaluate((overlay) => {
+    const problems: string[] = [];
+    const edges = overlay.getBoundingClientRect();
+    const walker = document.createTreeWalker(overlay, NodeFilter.SHOW_TEXT);
+    for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+      const words = (text.textContent ?? "").trim();
+      const holder = text.parentElement;
+      if (!words || !holder?.closest("button, a, [role=menuitem], .sheet-link")) continue;
+      const area = document.createRange();
+      area.selectNodeContents(text);
+      const lineTops = new Set([...area.getClientRects()].filter((line) => line.width > 0).map((line) => Math.round(line.top)));
+      if (lineTops.size > 1) problems.push(`"${words}" breaks onto ${lineTops.size} lines`);
+      const box = area.getBoundingClientRect();
+      if (box.width > 0 && (box.right > edges.right + 1 || box.left < edges.left - 1)) problems.push(`"${words}" spills out of the menu`);
+    }
+    return [...new Set(problems)];
+  });
+}

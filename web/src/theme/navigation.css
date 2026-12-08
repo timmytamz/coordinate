@@ -14,7 +14,7 @@
 .sheet-list { display: flex; flex-direction: column; gap: 6px; }
 .sheet-link { display: flex; flex-direction: column; min-height: var(--touch); justify-content: center; padding: 6px 12px; border-radius: var(--radius); background: var(--stone); text-decoration: none; font-weight: 600; }
 .sheet-link .muted { font-weight: 400; font-size: 13px; }
-.sheet-choice { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 14px; border: 1px solid transparent; border-radius: 12px; background: var(--raised); font: 600 15px var(--sans); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-raised); }
+.sheet-choice { display: flex; justify-content: space-between; align-items: center; min-height: 52px; padding: 8px 14px; border: 1px solid transparent; border-radius: 12px; background: var(--raised); font: 600 15px var(--sans); color: var(--ink); cursor: pointer; box-shadow: var(--shadow-raised); }
 
 .add-button { display: inline-flex; align-items: center; gap: 6px; }
 .form-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -23,3 +23,4 @@
   .only-phone { display: none !important; }
 }
 .sound-setting { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; }
+.setting-words { display: flex; flex-direction: column; min-width: 0; }
