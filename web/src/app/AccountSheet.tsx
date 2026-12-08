@@ -1,7 +1,7 @@
 import { BrandBadge } from "../extensions/BrandBadge";
 import { ExtraAccountMenuItems } from "../extensions/ExtraAccountMenuItems";
 import { useExtensions } from "../extensions/extensionsContext";
-import { FEEDBACK_PLACE, IDEAS_BOARD_PLACE, NOTIFICATIONS_PLACE, PRIVACY_PLACE, YOUR_ACCOUNT_SECTION } from "../navigation/places";
+import { FEEDBACK_PLACE, HELP_PLACE, IDEAS_BOARD_PLACE, NOTIFICATIONS_PLACE, PRIVACY_PLACE, YOUR_ACCOUNT_SECTION } from "../navigation/places";
 import { PlaceLink } from "../navigation/PlaceLink";
 import { Button } from "../ui/Button";
 import { CloseIcon } from "../ui/Icons";
@@ -36,6 +36,7 @@ export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountShee
           <Button isPill onClick={onChooseAnother}>+ Start or join another</Button>
         </div>
         <div className="sheet-list">
+          <PlaceLink path={HELP_PLACE.path} className="sheet-link" onFollow={onClose}>Help <span className="muted">How to set up and use Coordinate</span></PlaceLink>
           <PlaceLink path={NOTIFICATIONS_PLACE.path} className="sheet-link" onFollow={onClose}>Notifications <span className="muted">Pings, reminders, quiet overnight</span></PlaceLink>
           <ExtraAccountMenuItems onFollow={onClose} />
           <PlaceLink path={FEEDBACK_PLACE.path} className="sheet-link" onFollow={onClose}>Send feedback <span className="muted">Ideas, problems, praise</span></PlaceLink>

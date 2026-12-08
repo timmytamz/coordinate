@@ -1,0 +1,23 @@
+.sidebar-help { margin-top: auto; }
+.sidebar-help + .sidebar-foot { margin-top: 0; }
+.help-sections { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+.help-section { display: flex; flex-direction: column; gap: 10px; }
+.help-topic { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 10px 14px; border: 0; border-radius: var(--radius); background: var(--raised); box-shadow: var(--shadow-raised); font: inherit; color: var(--ink); text-align: left; cursor: pointer; }
+.help-topic > span { display: flex; flex-direction: column; gap: 2px; }
+.help-topic > svg { flex: none; }
+.help-topic .muted { font-size: 14px; }
+.help-topic-view { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+.help-back { align-self: flex-start; }
+.help-ask { display: flex; flex-direction: column; gap: 8px; }
+.help-saying { margin: 0; padding: 10px 14px; border-radius: var(--radius); background: var(--cream-panel); font-weight: 600; }
+.beginner-tour { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+.tour-header { display: flex; flex-direction: column; gap: 4px; }
+.tour-header p { margin: 4px 0 0; }
+.tour-progress { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--well); }
+.tour-dot-on { width: 22px; background: var(--ink); }
+.tour-panel { display: flex; flex-direction: column; gap: 6px; }
+.tour-panel p { margin: 0; }
+.tour-panel summary { min-height: var(--touch); display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.tour-card p { margin: 0; }

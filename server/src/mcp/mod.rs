@@ -7,6 +7,7 @@ pub mod avatar_tools;
 pub mod backup_tools;
 mod clearing_tools;
 pub mod games_tools;
+pub mod help_tools;
 pub mod household_catalogue;
 pub mod household_tool_calls;
 pub mod http_route;

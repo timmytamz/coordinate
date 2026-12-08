@@ -1,4 +1,5 @@
 import { ExtraNotices } from "../extensions/ExtraNotices";
+import { TodayTourCard } from "../onboarding/TodayTourCard";
 import { ExtraPanels } from "../extensions/ExtraPanels";
 import { StreakPanel } from "../games/StreakPanel";
 import { useProgress } from "../games/useProgress";
@@ -28,6 +29,7 @@ export function HomePage() {
   return (
     <>
       <PageHeader kicker={longDate(today)} title={greeting(new Date().getHours(), names)} art={<HouseDoodle />} />
+      <TodayTourCard />
       <ExtraNotices />
       <UpToDateNotice />
       <TodayPings />

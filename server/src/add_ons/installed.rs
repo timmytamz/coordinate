@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use super::{AddOn, Change};
 use crate::coordinate::Coordinate;
+use crate::help::model::HelpSection;
 use crate::mcp::agent_context::AgentContext;
 use crate::mcp::tool_calls::ToolOutcome;
 use crate::members::model::Actor;
@@ -34,6 +35,13 @@ impl AddOns {
         self.0
             .iter()
             .filter_map(|add_on| add_on.releases())
+            .collect()
+    }
+
+    pub fn help_sections(&self) -> Vec<HelpSection> {
+        self.0
+            .iter()
+            .flat_map(|add_on| add_on.help_sections())
             .collect()
     }
 
