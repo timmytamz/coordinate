@@ -1,9 +1,9 @@
 .streak-number { font: 400 36px/1.05 var(--serif); animation: roll-in 300ms var(--motion-spring); }
 .streak-days { display: flex; gap: 6px; list-style: none; margin: 4px 0; padding: 0; }
-.streak-day { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 12px var(--mono); border: 2px solid var(--ink); }
+.streak-day { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 12px var(--mono); border: 0; background: var(--raised); box-shadow: var(--shadow-button); }
 .streak-done { background: var(--butter); }
 .streak-rest_day { background: var(--lilac); }
-.streak-missed, .streak-nothing_due, .streak-still_to_come { border-style: dashed; border-color: var(--muted); color: var(--muted); }
+.streak-missed, .streak-nothing_due, .streak-still_to_come { background: var(--well); box-shadow: var(--shadow-pressed); color: var(--muted); }
 
 .team-goal-numbers { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
 .team-goal-meter { height: 14px; }

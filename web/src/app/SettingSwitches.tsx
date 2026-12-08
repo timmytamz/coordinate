@@ -14,7 +14,7 @@ interface SettingSwitchProps {
 function SettingSwitch({ label, detail, isOn, onChange }: SettingSwitchProps) {
   return (
     <div className="sheet-link sound-setting">
-      <span>{label} <span className="muted">{detail}</span></span>
+      <span className="setting-words">{label}<span className="muted">{detail}</span></span>
       <Switch label={label} isOn={isOn} onChange={onChange} />
     </div>
   );

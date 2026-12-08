@@ -5,6 +5,7 @@ import { FEEDBACK_PLACE, HELP_PLACE, IDEAS_BOARD_PLACE, NOTIFICATIONS_PLACE, PRI
 import { PlaceLink } from "../navigation/PlaceLink";
 import { Button } from "../ui/Button";
 import { CloseIcon } from "../ui/Icons";
+import { HouseholdChoiceLabel } from "../households/HouseholdChoiceLabel";
 import { useHousehold } from "./householdContext";
 import { GamesSwitch, SoundSwitch } from "./SettingSwitches";
 import { TeamFeedbackLink } from "../teamFeedback/TeamFeedbackLink";
@@ -30,7 +31,7 @@ export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountShee
         <div className="sheet-list only-phone">
           {overview.households.map((summary) => (
             <button key={summary.id} type="button" className="sheet-choice" aria-current={summary.id === current.id} onClick={() => onSwitch(summary.id)}>
-              {summary.name} <span className="muted">{summary.role}{summary.id === current.id ? " ✓" : ""}</span>
+              <HouseholdChoiceLabel household={summary} isCurrent={summary.id === current.id} />
             </button>
           ))}
           <Button isPill onClick={onChooseAnother}>+ Start or join another</Button>
