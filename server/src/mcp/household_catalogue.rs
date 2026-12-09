@@ -58,7 +58,7 @@ pub fn people_and_household_tools() -> Vec<Value> {
         ),
         tool(
             "remove_person",
-            "Owners only. Remove someone who isn't an owner. Their agent key stops working at once.",
+            "Owners only. Remove someone who isn't an owner. Their agent key stops working at once. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             person(),
             &["person_id"],
         ),

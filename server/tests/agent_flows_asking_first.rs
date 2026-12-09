@@ -227,3 +227,53 @@ async fn at_most_five_asks_can_wait_for_one_person() {
     assert!(sixth.text.contains("5 things"), "{}", sixth.text);
     assert_eq!(home.alex_asks().await.len(), 5);
 }
+
+#[tokio::test]
+async fn an_agent_must_wait_for_its_person_before_removing_someone() {
+    let home = TestHome::set_up().await;
+    let (sam_id, _) = home.invite_sam().await;
+
+    let answer = home
+        .alex_agent_uses("remove_person", json!({"person_id": sam_id}))
+        .await;
+
+    let people = home.people_in_dashboard().await;
+    assert!(answer.is_error);
+    assert_eq!(people.as_array().map(Vec::len), Some(2));
+    assert_eq!(
+        text_at(&home.alex_asks().await[0], &["wants"]),
+        "Your AI wants to remove Sam from Our place"
+    );
+}
+
+#[tokio::test]
+async fn an_agent_must_wait_for_its_person_before_downloading_a_spreadsheet() {
+    let filled = FilledHome::set_up().await;
+
+    let answer = filled
+        .home
+        .alex_agent_uses("download_spreadsheet", json!({"list": "shopping"}))
+        .await;
+
+    assert!(answer.is_error);
+    assert_eq!(
+        text_at(&filled.home.alex_asks().await[0], &["wants"]),
+        "Your AI wants to download the shopping list as a spreadsheet"
+    );
+}
+
+#[tokio::test]
+async fn allow_once_for_the_shopping_spreadsheet_does_not_cover_the_chores_one() {
+    let filled = FilledHome::set_up().await;
+    filled
+        .home
+        .alex_agent_uses_once_allowed("download_spreadsheet", json!({"list": "shopping"}))
+        .await;
+
+    let chores = filled
+        .home
+        .alex_agent_uses("download_spreadsheet", json!({"list": "chores"}))
+        .await;
+
+    assert!(chores.is_error);
+}

@@ -63,7 +63,7 @@ async fn an_owners_agent_can_remove_someone_and_their_key_stops_working() {
     let (sam_id, sam_key) = home.invite_sam().await;
 
     let answer = home
-        .alex_agent_uses("remove_person", json!({"person_id": sam_id}))
+        .alex_agent_uses_once_allowed("remove_person", json!({"person_id": sam_id}))
         .await;
     let with_sam_key = home.with_key(&sam_key, "GET", "/api/items", None).await;
 
