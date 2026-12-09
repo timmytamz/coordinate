@@ -1,9 +1,9 @@
 use std::sync::{Arc, Mutex};
 
-use axum::{Json, Router};
 use axum::extract::State;
 use axum::response::Response;
 use axum::routing::{get, post};
+use axum::{Json, Router};
 use coordinate::accounts::model::Account;
 use coordinate::add_ons::{AddOn, AddOnFuture, Change};
 use coordinate::app::router_for;
@@ -75,10 +75,7 @@ fn answered<T: Send + 'static>(value: T) -> AddOnFuture<'static, T> {
     Box::pin(async move { Ok(value) })
 }
 
-async fn account_vouched_for(
-    coordinate: &Coordinate,
-    email: &str,
-) -> Result<Account, ApiError> {
+async fn account_vouched_for(coordinate: &Coordinate, email: &str) -> Result<Account, ApiError> {
     Ok(coordinate
         .account_with_email(email)
         .await?
@@ -244,7 +241,11 @@ pub async fn app_with_add_on(add_on: &TestAddOn, clock: MovableClock) -> Router 
 
 pub async fn vouch_for_sign_in(app: &Router, email: &str) -> Reply {
     Visit::new(app)
-        .send("POST", VOUCHED_SIGN_IN_ADDRESS, Some(json!({"email": email})))
+        .send(
+            "POST",
+            VOUCHED_SIGN_IN_ADDRESS,
+            Some(json!({"email": email})),
+        )
         .await
 }
 

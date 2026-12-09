@@ -1,7 +1,8 @@
 use chrono::Duration;
 
 use super::model::{
-    Account, AccountOverview, ComingFrom, NewAccount, NewAccountRow, PasswordChange, SignUp, SignedInSession,
+    Account, AccountOverview, ComingFrom, NewAccount, NewAccountRow, PasswordChange, SignUp,
+    SignedInSession,
 };
 use super::rules::{checked_password, tidy_email, tidy_name};
 use super::sessions::{
@@ -156,11 +157,7 @@ impl Coordinate {
         })
     }
 
-    pub async fn confirm_password(
-        &self,
-        account: &Account,
-        password: &str,
-    ) -> HouseholdResult<()> {
+    pub async fn confirm_password(&self, account: &Account, password: &str) -> HouseholdResult<()> {
         let stored = account_with_id(&*self.database.lock().await, &account.id).await?;
         let password_hash = stored.as_ref().map(|stored| stored.password_hash.as_str());
         if self.passwords.matches(password, password_hash).await? {

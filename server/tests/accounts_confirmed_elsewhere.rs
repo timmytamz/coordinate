@@ -87,7 +87,11 @@ async fn an_add_on_can_check_the_signed_in_persons_password() {
     let right = home
         .home
         .alex
-        .send("POST", PASSWORD_CHECK_ADDRESS, Some(json!({"password": PASSWORD})))
+        .send(
+            "POST",
+            PASSWORD_CHECK_ADDRESS,
+            Some(json!({"password": PASSWORD})),
+        )
         .await;
     let wrong = home
         .home

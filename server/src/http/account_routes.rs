@@ -77,10 +77,9 @@ async fn sign_in(
 pub fn sign_in_reply(coordinate: &Coordinate, outcome: SignInOutcome) -> Response {
     match outcome {
         SignInOutcome::SignedIn(session) => signed_in(coordinate, StatusCode::OK, session),
-        SignInOutcome::CodeNeeded { sign_in_token } => Json(
-            json!({ "two_step_needed": true, "sign_in_token": sign_in_token }),
-        )
-        .into_response(),
+        SignInOutcome::CodeNeeded { sign_in_token } => {
+            Json(json!({ "two_step_needed": true, "sign_in_token": sign_in_token })).into_response()
+        }
     }
 }
 

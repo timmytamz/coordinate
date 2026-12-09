@@ -69,6 +69,5 @@ impl Coordinate {
             self.add_ons.household_deleted(self, household_id).await?;
         }
         self.add_ons.account_deleting(self, &account.id).await
-
     }
 }
