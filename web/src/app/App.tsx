@@ -38,11 +38,12 @@ function HouseholdApp() {
   if (overview === NOT_LOADED_YET) return <StartingUp />;
   const appSignIn = appSignInRequest();
   const canAllow = overview && (overview.households.length > 0 || appSignIn?.inviteToken);
-  if (overview && appSignIn && canAllow) return <AllowAppPage signIn={appSignIn} households={overview.households} />;
+  const signedInApp = (signedIn: AccountOverview) =>
+    appSignIn && canAllow ? <AllowAppPage signIn={appSignIn} households={signedIn.households} /> : <SignedInApp overview={signedIn} onChanged={refresh} onSignOut={signOut} />;
   return (
     <ToastProvider>
       <CelebrationProvider>
-        {overview ? <ExtraSignedInGate name={overview.name} email={overview.email} onSignOut={signOut}><SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /></ExtraSignedInGate> : <SignedOutApp onSignedIn={refresh} />}
+        {overview ? <ExtraSignedInGate name={overview.name} email={overview.email} onSignOut={signOut}>{signedInApp(overview)}</ExtraSignedInGate> : <SignedOutApp onSignedIn={refresh} />}
       </CelebrationProvider>
     </ToastProvider>
   );

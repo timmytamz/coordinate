@@ -1,5 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { account } from "../../src/api/account";
+import { App } from "../../src/app/App";
 import type { Extensions, SignedInGateProps } from "../../src/extensions/extension.types";
 import { ExtensionsContext } from "../../src/extensions/extensionsContext";
 import { ExtraSignedInGate } from "../../src/extensions/ExtraSignedInGate";
@@ -55,5 +57,20 @@ describe("opening the app on a copy whose extension holds people at a gate", () 
 
     // Assert
     expect(onSignOut).toHaveBeenCalledOnce();
+  });
+});
+
+describe("connecting an AI app on a copy whose extension holds people at a gate", () => {
+  it("shows the gate before the page that lets the app in", async () => {
+    // Arrange
+    window.history.pushState({}, "", "/oauth/authorize?client_id=grok&redirect_uri=https%3A%2F%2Fgrok.example%2Fback");
+    vi.spyOn(account, "overview").mockResolvedValue({ name: "Alex", email: "alex@example.com", households: [{ id: "home-1", name: "Our place", role: "owner", is_agentic_household: false }], signed_in_devices: 1 });
+
+    // Act
+    render(<ExtensionsContext.Provider value={anExtensionWithGate(() => <h1>Check your email</h1>)}><App /></ExtensionsContext.Provider>);
+
+    // Assert
+    expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
+    window.history.pushState({}, "", "/");
   });
 });
