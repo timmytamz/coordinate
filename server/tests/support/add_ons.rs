@@ -24,6 +24,7 @@ pub const ADD_ON_HELP_TOPIC: &str = "add-on-receipts";
 pub const VOUCHED_SIGN_IN_ADDRESS: &str = "/api/test-add-on/vouched-sign-in";
 pub const VOUCHED_SIGN_UP_ADDRESS: &str = "/api/test-add-on/vouched-sign-up";
 pub const PASSWORD_CHECK_ADDRESS: &str = "/api/test-add-on/password-check";
+pub const REMOVE_ACCOUNT_ADDRESS: &str = "/api/test-add-on/remove-account";
 
 #[derive(Clone, Default)]
 pub struct TestAddOn {
@@ -98,6 +99,7 @@ impl AddOn for TestAddOn {
             .route(VOUCHED_SIGN_IN_ADDRESS, post(vouched_sign_in))
             .route(VOUCHED_SIGN_UP_ADDRESS, post(vouched_sign_up))
             .route(PASSWORD_CHECK_ADDRESS, post(password_check))
+            .route(REMOVE_ACCOUNT_ADDRESS, post(remove_account))
     }
 
     fn tools(&self) -> Vec<Value> {

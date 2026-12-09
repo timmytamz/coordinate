@@ -3,6 +3,7 @@ import { account } from "../api/account";
 import type { AccountOverview } from "../api/account.types";
 import { onProblem } from "../api/problems";
 import { SignedOutApp } from "../account/SignedOutApp";
+import { ExtraSignedInGate } from "../extensions/ExtraSignedInGate";
 import { AllowAppPage } from "../apps/AllowAppPage";
 import { appSignInRequest } from "../apps/appSignInRequest";
 import { forgetHouseholdChoice } from "../session/householdChoice";
@@ -41,7 +42,7 @@ function HouseholdApp() {
   return (
     <ToastProvider>
       <CelebrationProvider>
-        {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}
+        {overview ? <ExtraSignedInGate name={overview.name} email={overview.email} onSignOut={signOut}><SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /></ExtraSignedInGate> : <SignedOutApp onSignedIn={refresh} />}
       </CelebrationProvider>
     </ToastProvider>
   );
