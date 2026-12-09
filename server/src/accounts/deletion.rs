@@ -32,6 +32,10 @@ impl Coordinate {
         self.confirm_password(account, &deletion.password).await?;
         self.confirm_code_if_two_step_is_on(account, deletion.code.as_deref())
             .await?;
+        self.remove_account(account).await
+    }
+
+    pub async fn remove_account(&self, account: &Account) -> HouseholdResult<()> {
         let households_going = self.households_only_this_account_is_in(account).await?;
         let team_copies = self.team_copies_of_account(&account.id).await?;
         for household_id in &households_going {

@@ -19,6 +19,13 @@ export interface SignInOptionProps {
   onShowScreen: (screen: ReactNode) => void;
 }
 
+export interface SignedInGateProps {
+  name: string;
+  email: string;
+  onSignOut: () => void;
+  children: ReactNode;
+}
+
 export interface Extensions {
   pages: ExtraPage[];
   accountMenuItems: ComponentType<AccountMenuItemProps>[];
@@ -28,4 +35,5 @@ export interface Extensions {
   frame?: ComponentType;
   helpSections?: HelpSection[];
   signInOptions?: ComponentType<SignInOptionProps>[];
+  signedInGate?: ComponentType<SignedInGateProps>;
 }

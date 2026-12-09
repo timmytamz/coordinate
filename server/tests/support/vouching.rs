@@ -56,6 +56,25 @@ pub async fn password_check(
     Ok(StatusCode::NO_CONTENT)
 }
 
+pub async fn remove_account(
+    State(coordinate): State<Coordinate>,
+    Json(chosen): Json<Value>,
+) -> Result<StatusCode, ApiError> {
+    let account = account_vouched_for(&coordinate, chosen["email"].as_str().unwrap_or("")).await?;
+    coordinate.remove_account(&account).await?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+pub async fn add_on_removes_account(app: &Router, email: &str) -> Reply {
+    Visit::new(app)
+        .send(
+            "POST",
+            REMOVE_ACCOUNT_ADDRESS,
+            Some(json!({"email": email})),
+        )
+        .await
+}
+
 pub async fn vouch_for_sign_in(app: &Router, email: &str) -> Reply {
     Visit::new(app)
         .send(
