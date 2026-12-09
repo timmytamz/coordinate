@@ -25,6 +25,7 @@ const RELEASES_SCHEMA: &str = include_str!("schema_releases.sql");
 const AGENTIC_MESSAGING_SCHEMA: &str = include_str!("schema_agentic_messaging.sql");
 const AGENT_SEATS_SCHEMA: &str = include_str!("schema_agent_seats.sql");
 const AGENTIC_SETUP_SCHEMA: &str = include_str!("schema_agentic_setup.sql");
+const ASKING_FIRST_SCHEMA: &str = include_str!("schema_asking_first.sql");
 const SESSION_DEVICE_COLUMN: &str =
     "ALTER TABLE sessions ADD COLUMN device TEXT NOT NULL DEFAULT 'Unknown device'";
 const VERSION_WITH_ACCOUNTS: i64 = 2;
@@ -119,6 +120,7 @@ fn later_tables() -> String {
         AGENTIC_MESSAGING_SCHEMA,
         AGENT_SEATS_SCHEMA,
         AGENTIC_SETUP_SCHEMA,
+        ASKING_FIRST_SCHEMA,
     ]
     .join("\n")
 }

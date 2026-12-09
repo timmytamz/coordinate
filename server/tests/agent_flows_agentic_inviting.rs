@@ -58,10 +58,15 @@ async fn the_address_to_paste_is_the_mcp_address_and_says_what_to_say_in_chat() 
 async fn an_owner_gets_an_invite_link_for_someone_elses_ai() {
     let board = AgentBoard::set_up().await;
 
-    let invite = board
-        .claude_uses("invite_an_agent", json!({"whose": "someone_else"}))
-        .await
-        .json();
+    let invite = uses_once_allowed(
+        &board.app,
+        &board.tim,
+        &board.household_id,
+        &board.claude_key,
+        ("invite_an_agent", json!({"whose": "someone_else"})),
+    )
+    .await
+    .json();
 
     assert!(
         text_at(&invite, &["address_path"]).starts_with("/i/"),

@@ -34,6 +34,7 @@ import "./theme/agentSeats.css";
 import "./theme/chatBubbles.css";
 import "./theme/agenticSetup.css";
 import "./theme/help.css";
+import "./theme/asks.css";
 
 rememberInviteFromAddress();
 registerServiceWorker();

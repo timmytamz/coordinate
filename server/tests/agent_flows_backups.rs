@@ -11,7 +11,7 @@ async fn an_agent_can_download_a_backup_and_restore_it_into_a_new_household() {
 
     let backup = filled
         .home
-        .alex_agent_uses("download_backup", json!({}))
+        .alex_agent_uses_once_allowed("download_backup", json!({}))
         .await
         .json();
     let preview = agent_uses(
@@ -22,11 +22,12 @@ async fn an_agent_can_download_a_backup_and_restore_it_into_a_new_household() {
     )
     .await
     .json();
-    let restored = agent_uses(
+    let restored = uses_once_allowed(
         &filled.home.app,
+        &filled.home.alex,
+        &new_place,
         &key_there,
-        "restore_backup",
-        json!({"backup": backup, "confirm": true}),
+        ("restore_backup", json!({"backup": backup, "confirm": true})),
     )
     .await
     .json();

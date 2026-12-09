@@ -1,5 +1,6 @@
 use super::store::{delete_household, household_with_id, rename_household};
 use crate::accounts::rules::tidy_name;
+use crate::asking_first::big_actions::{deleting_the_household, making_an_owner};
 use crate::household::Household;
 use crate::members::history_store::hand_over_history;
 use crate::members::model::{Access, Actor, Role};
@@ -17,6 +18,12 @@ pub fn require_owner(actor: &Actor) -> HouseholdResult<()> {
     } else {
         Err(HouseholdError::Forbidden(OWNERS_ONLY.into()))
     }
+}
+
+fn others_still_here() -> HouseholdError {
+    HouseholdError::Conflict(
+        "Other people are still in this household. They need to leave first.".into(),
+    )
 }
 
 pub fn require_dashboard(actor: &Actor) -> HouseholdResult<()> {
@@ -60,8 +67,7 @@ impl Household {
 
     pub async fn make_owner(&self, actor: &Actor, member_id: &str) -> HouseholdResult<()> {
         require_owner(actor)?;
-        let connection = self.database.lock().await;
-        let person = member_in(&connection, &self.id, member_id)
+        let person = member_in(&*self.database.lock().await, &self.id, member_id)
             .await?
             .ok_or_else(|| HouseholdError::NotFound("That person".into()))?;
         if person.account_id.is_none() {
@@ -70,7 +76,9 @@ impl Household {
                 person.name
             )));
         }
-        change_role(&connection, member_id, Role::Owner).await
+        self.ask_first(actor, &making_an_owner(&person.id, &person.name))
+            .await?;
+        change_role(&*self.database.lock().await, member_id, Role::Owner).await
     }
 
     pub async fn leave(&self, actor: &Actor) -> HouseholdResult<()> {
@@ -100,17 +108,28 @@ impl Household {
         Ok(())
     }
 
-    pub async fn delete(&self, actor: &Actor, typed_name: &str) -> HouseholdResult<()> {
+    pub async fn ask_before_deleting(
+        &self,
+        actor: &Actor,
+        typed_name: &str,
+    ) -> HouseholdResult<()> {
         require_owner(actor)?;
-        if typed_name.trim() != self.name().await? {
+        let name = self.name().await?;
+        if typed_name.trim() != name {
             return invalid("Type the household's name exactly to delete it");
         }
+        if people_count(&*self.database.lock().await, &self.id).await? > 1 {
+            return Err(others_still_here());
+        }
+        self.ask_first(actor, &deleting_the_household(&name)).await
+    }
+
+    pub async fn delete(&self, actor: &Actor) -> HouseholdResult<()> {
+        require_owner(actor)?;
         let connection = self.database.lock().await;
         let transaction = connection.transaction().await?;
         if people_count(&transaction, &self.id).await? > 1 {
-            return Err(HouseholdError::Conflict(
-                "Other people are still in this household. They need to leave first.".into(),
-            ));
+            return Err(others_still_here());
         }
         delete_household(&transaction, &self.id).await?;
         transaction.commit().await?;

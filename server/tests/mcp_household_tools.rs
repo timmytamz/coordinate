@@ -28,7 +28,9 @@ async fn an_owners_agent_makes_a_join_code_that_lets_a_partner_join() {
     let home = TestHome::set_up().await;
     let jordan = Person::signs_up(&home.app, "Jordan").await;
 
-    let answer = home.alex_agent_uses("make_join_code", json!({})).await;
+    let answer = home
+        .alex_agent_uses_once_allowed("make_join_code", json!({}))
+        .await;
     let joined = jordan.joins_with(&answer.field(&["join_code"])).await;
 
     assert_eq!(joined.status, StatusCode::OK);
@@ -96,7 +98,7 @@ async fn an_owners_agent_can_make_someone_else_an_owner() {
     let home = TestHome::set_up().await;
     let (sam_id, _) = home.invite_sam().await;
 
-    home.alex_agent_uses("make_owner", json!({"person_id": sam_id}))
+    home.alex_agent_uses_once_allowed("make_owner", json!({"person_id": sam_id}))
         .await;
     let people = home.people_in_dashboard().await;
 
@@ -142,7 +144,7 @@ async fn an_agent_deleting_the_household_must_type_its_exact_name() {
         .alex_agent_uses("delete_household", json!({"confirm_name": "our place"}))
         .await;
     let right = home
-        .alex_agent_uses("delete_household", json!({"confirm_name": "Our place"}))
+        .alex_agent_uses_once_allowed("delete_household", json!({"confirm_name": "Our place"}))
         .await;
     let account = home.alex.send("GET", "/api/account", None).await;
 

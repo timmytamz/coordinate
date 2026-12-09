@@ -1,0 +1,3 @@
+.ask-card { display: flex; flex-direction: column; gap: 8px; margin-top: calc(var(--touch) + 16px); margin-bottom: 16px; }
+.ask-card + .ask-card { margin-top: 0; }
+.ask-state { align-self: flex-start; }

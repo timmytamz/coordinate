@@ -6,6 +6,7 @@ pub mod agentic_messaging;
 pub mod agentic_setup;
 pub mod agents;
 pub mod app;
+pub mod asking_first;
 pub mod attempts;
 pub mod avatars;
 pub mod backup;

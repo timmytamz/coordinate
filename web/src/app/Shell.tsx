@@ -34,6 +34,7 @@ import { AccountButton } from "./AccountButton";
 import { HouseholdContext } from "./householdContext";
 import type { ShellProps } from "./shell.types";
 import { ProblemBanner } from "./ProblemBanner";
+import { AskCards } from "../asks/AskCards";
 import { AgenticBadge } from "../agenticMessaging/AgenticBadge";
 import { MessagingPage } from "../agenticMessaging/MessagingPage";
 import { Sidebar } from "./Sidebar";
@@ -82,6 +83,7 @@ export function Shell({ overview, current, onSwitch, onChooseAnother, onChanged,
           {current.is_agentic_household && <AgenticBadge householdName={current.name} />}
           <ProblemBanner />
           <UpdatingBanner />
+          <AskCards />
           <CurrentPage />
         </main>
         <TalkDock currentPath={place.path} />

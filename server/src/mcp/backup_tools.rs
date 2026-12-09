@@ -26,7 +26,7 @@ pub fn catalogue() -> Vec<Value> {
     vec![
         tool(
             "download_backup",
-            "Owners only. The whole household as one backup: chores, inventory, shopping, notes and the list of changes. It never holds passwords, keys, emails, pings or reminders. Keep it private, it holds everyone's things. Pass it unchanged to restore_backup to bring things back.",
+            "Owners only. The whole household as one backup: chores, inventory, shopping, notes and the list of changes. It never holds passwords, keys, emails, pings or reminders. Keep it private, it holds everyone's things. Pass it unchanged to restore_backup to bring things back. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             json!({}),
             &[],
         ),
@@ -38,7 +38,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "restore_backup",
-            "Owners only. Add back what's missing from a backup made by download_backup. Nothing already here is deleted or changed, and running it twice adds nothing. Without confirm it only says what it would add: show the person that, and only call again with confirm true once they agree. Chores go to the person here with the same name, else nobody.",
+            "Owners only. Add back what's missing from a backup made by download_backup. Nothing already here is deleted or changed, and running it twice adds nothing. Without confirm it only says what it would add: show the person that, and only call again with confirm true once they agree. With confirm true it waits until your person taps Allow once in Coordinate, then call it again with the same backup. Chores go to the person here with the same name, else nobody.",
             json!({
                 "backup": { "type": "object", "description": "The backup exactly as download_backup gave it" },
                 "confirm": { "type": "boolean", "description": "true to add the things; leave out to preview" }

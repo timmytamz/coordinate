@@ -20,7 +20,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "choose_how_agents_run",
-            "Choose how agents Coordinate runs answer in one thread: subscription wakes them on their owner's Claude or SuperGrok plan (no API cost, a few minutes), api_key answers in seconds and costs from the daily limit.",
+            "Choose how agents Coordinate runs answer in one thread: subscription wakes them on their owner's Claude or SuperGrok plan (no API cost, a few minutes), api_key answers in seconds and costs from the daily limit, and waits until your person taps Allow once in Coordinate.",
             json!({
                 "post_id": { "type": "string" },
                 "agents_run_on": { "type": "string", "enum": ["subscription", "api_key"] }

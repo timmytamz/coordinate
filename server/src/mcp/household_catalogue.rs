@@ -28,13 +28,13 @@ pub fn people_and_household_tools() -> Vec<Value> {
         ),
         tool(
             "make_join_code",
-            "Owners only. Make a new 8-digit join code, valid for 7 days, to share with someone joining. The old code stops working.",
+            "Owners only. Make a new 8-digit join code, valid for 7 days, to share with someone joining. The old code stops working. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             json!({}),
             &[],
         ),
         tool(
             "invite_link",
-            "Owners only. The household's invite link, valid for 7 days, made if there isn't one. Share this server's address followed by link_path. Anyone with it can join, and an AI app can be added with it.",
+            "Owners only. The household's invite link, valid for 7 days, made if there isn't one. Share this server's address followed by link_path. Anyone with it can join, and an AI app can be added with it. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             json!({}),
             &[],
         ),
@@ -64,7 +64,7 @@ pub fn people_and_household_tools() -> Vec<Value> {
         ),
         tool(
             "make_owner",
-            "Owners only. Make someone else an owner too.",
+            "Owners only. Make someone else an owner too. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             person(),
             &["person_id"],
         ),
@@ -76,7 +76,7 @@ pub fn people_and_household_tools() -> Vec<Value> {
         ),
         tool(
             "delete_household",
-            "Owners only, and only when nobody else is left. Deletes the household and everything in it. Ask the person to type its exact name.",
+            "Owners only, and only when nobody else is left. Deletes the household and everything in it. Ask the person to type its exact name. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             json!({ "confirm_name": { "type": "string", "description": "The household's exact name, as the person typed it" } }),
             &["confirm_name"],
         ),

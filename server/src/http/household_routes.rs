@@ -84,18 +84,20 @@ async fn new_join_code(
     State(coordinate): State<Coordinate>,
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
 ) -> ApiResult<NewJoinCode> {
-    require_owner(&actor)?;
-    Ok(Json(coordinate.make_new_join_code(household.id()).await?))
+    Ok(Json(
+        coordinate
+            .join_code_asked_for_by(&household, &actor)
+            .await?,
+    ))
 }
 
 async fn invite_link(
     State(coordinate): State<Coordinate>,
     InHousehold(HouseholdAccess { household, actor }): InHousehold,
 ) -> ApiResult<InviteLink> {
-    require_owner(&actor)?;
     Ok(Json(
         coordinate
-            .invite_link(household.id(), &actor.member.name)
+            .invite_link_asked_for_by(&household, &actor)
             .await?,
     ))
 }

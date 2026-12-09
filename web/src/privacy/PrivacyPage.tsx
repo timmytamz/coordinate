@@ -1,5 +1,6 @@
 import { useHousehold } from "../app/householdContext";
 import { PageHeader } from "../ui/PageHeader";
+import { AiAsksPanel } from "./AiAsksPanel";
 import { DevicesPanel } from "./DevicesPanel";
 import { SecurityActivityPanel } from "./SecurityActivityPanel";
 import { SigningInPanel } from "./SigningInPanel";
@@ -16,6 +17,7 @@ export function PrivacyPage() {
         <SigningInPanel />
         <DevicesPanel />
         <WhoSeesWhatPanel householdName={current.name} />
+        <AiAsksPanel />
         <SecurityActivityPanel />
         <YourDataPanel />
       </div>
