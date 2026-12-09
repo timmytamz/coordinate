@@ -7,7 +7,9 @@ use super::rules::{
 };
 use super::secret_check::looks_like_a_secret;
 use super::store::{insert_message, is_agentic, message_with_id, reply_count};
+use crate::agent_seats::plan_model::AgentsRunOn;
 use crate::agent_seats::waking::Written;
+use crate::asking_first::big_actions::starting_a_paid_thread;
 use crate::household::Household;
 use crate::members::model::{Access, Actor};
 use crate::platform::errors::{HouseholdError, HouseholdResult};
@@ -126,6 +128,11 @@ impl Household {
         actor: &Actor,
         draft: MessageDraft,
     ) -> HouseholdResult<PostedMessage> {
+        drop(self.agentic_connection().await?);
+        if draft.agents_run_on == Some(AgentsRunOn::ApiKey) {
+            self.ask_first(actor, &starting_a_paid_thread(draft.title.trim()))
+                .await?;
+        }
         let connection = self.agentic_connection().await?;
         self.forget_old_messages(&connection).await?;
         let title = draft.title.trim();

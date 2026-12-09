@@ -3,6 +3,7 @@ pub mod agent_seat_tools;
 pub mod agentic_messaging_tools;
 pub mod agentic_setup_tools;
 pub mod arguments;
+pub mod asking_first_tools;
 pub mod avatar_tools;
 pub mod backup_tools;
 mod clearing_tools;

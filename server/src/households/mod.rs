@@ -4,6 +4,7 @@ pub mod invite_tokens;
 pub mod invites;
 pub mod join_codes;
 pub mod legacy;
+pub mod letting_people_in;
 pub mod management;
 pub mod model;
 pub mod service;

@@ -4,6 +4,7 @@ mod add_ons;
 mod agent_seats;
 mod agentic_messaging;
 mod agentic_setup;
+mod asking_first;
 mod avatars;
 mod backups;
 mod clock;
@@ -32,6 +33,8 @@ pub use agent_seats::*;
 pub use agentic_messaging::*;
 #[allow(unused_imports)]
 pub use agentic_setup::*;
+#[allow(unused_imports)]
+pub use asking_first::*;
 #[allow(unused_imports)]
 pub use avatars::*;
 #[allow(unused_imports)]

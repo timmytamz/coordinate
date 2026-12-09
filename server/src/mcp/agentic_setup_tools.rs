@@ -37,7 +37,7 @@ pub async fn call(
                 .skip_setup_step(actor, parse::<StepToSkip>(arguments)?)
                 .await?
         }
-        _ => return Ok(ToolOutcome::UnknownTool),
+        _ => return super::asking_first_tools::call(household, actor, tool_name, arguments).await,
     };
     Ok(ToolOutcome::Answer(as_text(&progress)))
 }
