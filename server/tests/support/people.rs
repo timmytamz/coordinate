@@ -1,5 +1,7 @@
 use super::*;
 
+const WRONG_CODE_ENDINGS: &str = "ABCDEFGHJK";
+
 #[derive(Clone)]
 pub struct Person {
     pub app: Router,
@@ -111,6 +113,12 @@ impl Person {
         StartedHousehold {
             id: text_at(&reply.body, &["household", "id"]),
             join_code: text_at(&reply.body, &["join_code"]),
+        }
+    }
+
+    pub async fn guesses_wrong_codes(&self, guesses: usize) {
+        for ending in WRONG_CODE_ENDINGS.chars().take(guesses) {
+            self.joins_with(&format!("WRNG-WRNG-WRN{ending}")).await;
         }
     }
 

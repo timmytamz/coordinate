@@ -6,31 +6,27 @@ use rand::distributions::Uniform;
 use sha2::{Digest, Sha256};
 
 const TOKEN_BYTES: usize = 32;
-const RECOVERY_ALPHABET: &[u8] = b"ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+pub const LETTERS_AND_NUMBERS_THAT_NEVER_LOOK_ALIKE: &str = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+pub const CODE_GROUP_LENGTH: usize = 4;
 const RECOVERY_GROUPS: usize = 4;
-const RECOVERY_GROUP_LENGTH: usize = 4;
 
 pub fn random_token() -> String {
     let bytes: [u8; TOKEN_BYTES] = rand::thread_rng().r#gen();
     hex::encode(bytes)
 }
 
-pub fn random_digits(count: usize) -> String {
-    let digits = Uniform::from(0..10u8);
-    rand::thread_rng()
-        .sample_iter(digits)
-        .take(count)
-        .map(|digit| char::from(b'0' + digit))
-        .collect()
+pub fn random_recovery_code() -> String {
+    random_code_in_groups(RECOVERY_GROUPS)
 }
 
-pub fn random_recovery_code() -> String {
-    let letters = Uniform::from(0..RECOVERY_ALPHABET.len());
+pub fn random_code_in_groups(groups: usize) -> String {
+    let alphabet = LETTERS_AND_NUMBERS_THAT_NEVER_LOOK_ALIKE.as_bytes();
+    let letters = Uniform::from(0..alphabet.len());
     let mut random = rand::thread_rng();
-    (0..RECOVERY_GROUPS)
+    (0..groups)
         .map(|_| {
-            (0..RECOVERY_GROUP_LENGTH)
-                .map(|_| char::from(RECOVERY_ALPHABET[random.sample(letters)]))
+            (0..CODE_GROUP_LENGTH)
+                .map(|_| char::from(alphabet[random.sample(letters)]))
                 .collect::<String>()
         })
         .collect::<Vec<_>>()
