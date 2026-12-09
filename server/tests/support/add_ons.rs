@@ -1,18 +1,11 @@
 use std::sync::{Arc, Mutex};
 
-use axum::extract::State;
-use axum::response::Response;
+use axum::Router;
 use axum::routing::{get, post};
-use axum::{Json, Router};
-use coordinate::accounts::model::Account;
 use coordinate::add_ons::{AddOn, AddOnFuture, Change};
 use coordinate::app::router_for;
 use coordinate::coordinate::Coordinate;
 use coordinate::help::model::{HelpSection, HelpTopic};
-use coordinate::http::account_routes::{sign_in_reply, signed_in};
-use coordinate::http::caller::Caller;
-use coordinate::http::errors::ApiError;
-use coordinate::http::session_cookie::SignedInAccount;
 use coordinate::mcp::agent_context::AgentContext;
 use coordinate::mcp::tool_calls::ToolOutcome;
 use coordinate::mcp::tool_catalogue::tool;
@@ -73,51 +66,6 @@ impl TestAddOn {
 
 fn answered<T: Send + 'static>(value: T) -> AddOnFuture<'static, T> {
     Box::pin(async move { Ok(value) })
-}
-
-async fn account_vouched_for(coordinate: &Coordinate, email: &str) -> Result<Account, ApiError> {
-    Ok(coordinate
-        .account_with_email(email)
-        .await?
-        .ok_or_else(|| HouseholdError::NotFound("That account".into()))?)
-}
-
-async fn vouched_sign_in(
-    State(coordinate): State<Coordinate>,
-    caller: Caller,
-    Json(vouched): Json<Value>,
-) -> Result<Response, ApiError> {
-    let account = account_vouched_for(&coordinate, vouched["email"].as_str().unwrap_or("")).await?;
-    let outcome = coordinate
-        .sign_in_confirmed_elsewhere(&account.id, caller.coming_from())
-        .await?;
-    Ok(sign_in_reply(&coordinate, outcome))
-}
-
-async fn vouched_sign_up(
-    State(coordinate): State<Coordinate>,
-    caller: Caller,
-    Json(vouched): Json<Value>,
-) -> Result<Response, ApiError> {
-    let session = coordinate
-        .sign_up_confirmed_elsewhere(
-            vouched["name"].as_str().unwrap_or(""),
-            vouched["email"].as_str().unwrap_or(""),
-            caller.coming_from(),
-        )
-        .await?;
-    Ok(signed_in(&coordinate, StatusCode::CREATED, session))
-}
-
-async fn password_check(
-    State(coordinate): State<Coordinate>,
-    signed_in: SignedInAccount,
-    Json(typed): Json<Value>,
-) -> Result<StatusCode, ApiError> {
-    coordinate
-        .confirm_password(&signed_in.account, typed["password"].as_str().unwrap_or(""))
-        .await?;
-    Ok(StatusCode::NO_CONTENT)
 }
 
 fn refused<T: Send + 'static>(problem: HouseholdError) -> AddOnFuture<'static, T> {
@@ -237,26 +185,6 @@ pub async fn app_with_add_on(add_on: &TestAddOn, clock: MovableClock) -> Router 
         .expect("Coordinate starts")
         .with_add_on(Arc::new(add_on.clone()));
     router_for(coordinate)
-}
-
-pub async fn vouch_for_sign_in(app: &Router, email: &str) -> Reply {
-    Visit::new(app)
-        .send(
-            "POST",
-            VOUCHED_SIGN_IN_ADDRESS,
-            Some(json!({"email": email})),
-        )
-        .await
-}
-
-pub async fn vouch_for_sign_up(app: &Router, name: &str, email: &str) -> Reply {
-    Visit::new(app)
-        .send(
-            "POST",
-            VOUCHED_SIGN_UP_ADDRESS,
-            Some(json!({"name": name, "email": email})),
-        )
-        .await
 }
 
 pub struct AddOnHome {
