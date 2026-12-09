@@ -8,6 +8,12 @@ pub const SIGN_IN_BY_EMAIL_AND_NETWORK: AttemptLimit = AttemptLimit {
     within: Duration::minutes(15),
 };
 
+pub const WRONG_PASSWORDS_BY_EMAIL: AttemptLimit = AttemptLimit {
+    purpose: "sign-in-everywhere",
+    most: 20,
+    within: Duration::hours(1),
+};
+
 pub const RESET_BY_EMAIL_AND_NETWORK: AttemptLimit = AttemptLimit {
     purpose: "reset",
     most: 5,

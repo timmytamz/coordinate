@@ -6,6 +6,7 @@ use crate::http::agents_after_each_visit::run_agents_after_each_visit;
 use crate::http::reminders_on_each_visit::send_due_reminders_after_each_visit;
 use crate::http::request_log::log_each_request;
 use crate::http::same_site::only_the_dashboard_changes_things;
+use crate::http::security_headers::protect_every_answer;
 use crate::http::{
     account_routes, activity_routes, agent_routes, agent_seat_routes, agentic_messaging_routes,
     agentic_setup_routes, avatar_routes, backup_routes, calendar_routes, chores_routes,
@@ -97,5 +98,6 @@ pub fn router_for(coordinate: Coordinate) -> Router {
             coordinate.clone(),
             run_agents_after_each_visit,
         ))
+        .layer(from_fn_with_state(coordinate.clone(), protect_every_answer))
         .with_state(coordinate)
 }

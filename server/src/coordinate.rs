@@ -56,11 +56,24 @@ impl Coordinate {
         database: Database,
         clock: impl Clock + 'static,
     ) -> HouseholdResult<Coordinate> {
-        let secret = match std::env::var(SECRET_FROM_ENVIRONMENT) {
-            Ok(text) if text.trim().len() >= SHORTEST_SECRET => {
-                ServerSecret::from_text(text.trim())
+        let from_environment = std::env::var(SECRET_FROM_ENVIRONMENT).ok();
+        Coordinate::start_holding(database, clock, from_environment).await
+    }
+
+    pub async fn start_holding(
+        database: Database,
+        clock: impl Clock + 'static,
+        secret_held_outside: Option<String>,
+    ) -> HouseholdResult<Coordinate> {
+        let held_outside = secret_held_outside
+            .map(|text| text.trim().to_string())
+            .filter(|text| text.len() >= SHORTEST_SECRET);
+        let secret = match held_outside {
+            Some(text) => {
+                forget_stored_copy_of(&database, &text).await?;
+                ServerSecret::from_text(&text)
             }
-            _ => ServerSecret::from_text(&stored_secret(&database).await?),
+            None => ServerSecret::from_text(&stored_secret(&database).await?),
         };
         let push = Push {
             transport: Arc::new(WebPushTransport::default()),
@@ -187,6 +200,18 @@ impl Coordinate {
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner()) = status;
     }
+}
+
+async fn forget_stored_copy_of(database: &Database, secret: &str) -> HouseholdResult<()> {
+    database
+        .lock()
+        .await
+        .execute(
+            "DELETE FROM settings WHERE name = ?1 AND value = ?2",
+            params![SECRET_SETTING, secret],
+        )
+        .await?;
+    Ok(())
 }
 
 async fn stored_secret(database: &Database) -> HouseholdResult<String> {

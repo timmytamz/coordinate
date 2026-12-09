@@ -1,6 +1,7 @@
 pub mod deletion;
 pub mod device_names;
 pub mod devices;
+pub mod known_networks;
 pub mod model;
 pub mod my_data;
 pub mod rules;

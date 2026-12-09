@@ -30,6 +30,7 @@ pub mod request_log;
 pub mod reservation_routes;
 pub mod same_site;
 pub mod search_routes;
+pub mod security_headers;
 pub mod session_cookie;
 pub mod talk_routes;
 pub mod team_feedback_routes;

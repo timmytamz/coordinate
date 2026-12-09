@@ -57,6 +57,8 @@ impl Coordinate {
             created_at: &stored_time(self.clock.now()),
         };
         insert_account(&connection, row).await?;
+        self.remember_sign_in_network(&connection, &email, from.network)
+            .await?;
         let token = self.start_session(&connection, &id, from.device).await?;
         self.note_security_event(&connection, &id, SecurityEvent::SignedUp, from.device)
             .await?;

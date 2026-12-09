@@ -11,6 +11,7 @@ pub struct Reply {
     pub referrer_policy: Option<String>,
     pub content_type: Option<String>,
     pub content_disposition: Option<String>,
+    pub headers: axum::http::HeaderMap,
 }
 
 pub struct Visit {
@@ -119,6 +120,12 @@ impl Visit {
     }
 }
 
+impl Reply {
+    pub fn header(&self, name: &str) -> Option<String> {
+        header_text(&self.headers, name)
+    }
+}
+
 fn header_text(headers: &axum::http::HeaderMap, name: &str) -> Option<String> {
     headers
         .get(name)
@@ -128,6 +135,7 @@ fn header_text(headers: &axum::http::HeaderMap, name: &str) -> Option<String> {
 
 async fn reply_from(response: axum::response::Response) -> Reply {
     let status = response.status();
+    let every_header = response.headers().clone();
     let headers = response.headers();
     let cache_control = header_text(headers, "cache-control");
     let referrer_policy = header_text(headers, "referrer-policy");
@@ -145,6 +153,7 @@ async fn reply_from(response: axum::response::Response) -> Reply {
     let text = String::from_utf8_lossy(&bytes).to_string();
     let body = serde_json::from_str(&text).unwrap_or(Value::Null);
     Reply {
+        headers: every_header,
         status,
         body,
         text,
