@@ -39,7 +39,7 @@ async fn an_agent_can_join_with_a_code() {
     let jordan = Person::signs_up(&home.app, "Jordan").await;
     let theirs = jordan.starts_household("Jordan's place").await;
 
-    let wrong = agent(&home, "join_household", json!({"code": "00000000"})).await;
+    let wrong = agent(&home, "join_household", json!({"code": "ABCD-EFGH-2345"})).await;
     let joined = agent(&home, "join_household", json!({"code": theirs.join_code}))
         .await
         .json();
@@ -66,7 +66,7 @@ async fn an_agent_can_manage_a_household() {
             with_sam_key.status.as_u16(),
             new_code["join_code"].as_str().map(str::len),
         ),
-        (Some(2), 401, Some(8))
+        (Some(2), 401, Some("ABCD-EFGH-2345".len()))
     );
 }
 

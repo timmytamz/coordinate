@@ -30,7 +30,7 @@ export function WhereYouLive({ yourName, onOpen, onSignOut, onBack }: WhereYouLi
         <strong>Start a household</strong> You'll be its owner and get a code to share.
       </Row>
       <Row end={<Button isStrong onClick={() => setChoice("join")}>Join</Button>}>
-        <strong>Join with a code</strong> Someone in your home gives you an 8-digit code.
+        <strong>Join with a code</strong> Someone in your home gives you a join code.
       </Row>
       <div className="toolbar">
         {onBack && <Button onClick={onBack}>Back</Button>}

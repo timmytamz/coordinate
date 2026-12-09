@@ -2,7 +2,7 @@ import { expect, joinWithCode, personInNewBrowser, setUpHome, signUp, startHouse
 import { walkFlow } from "./flows/walkFlow";
 import type { Page } from "@playwright/test";
 
-const JOIN_CODE_SHAPE = /^\d{4} \d{4}$/;
+const JOIN_CODE_SHAPE = /^[A-HJ-NP-Z2-9]{4}(-[A-HJ-NP-Z2-9]{4}){2}$/;
 
 function peoplePanel(page: Page) {
   return page.getByRole("region", { name: "People in Our place" });
@@ -47,14 +47,20 @@ test("joining with a code, after a mistyped one is refused", async ({ page, brow
       await expect(sam.getByRole("heading", { name: "Join a household" })).toBeVisible();
     },
     async () => {
-      await sam.getByLabel("8-digit code").fill("1234 5678");
+      await expect(sam.getByLabel("Join code")).toHaveAccessibleDescription(/12 letters and numbers, like ABCD-EFGH-2345/);
+      await sam.getByLabel("Join code").fill("ABCD-EFGH-2345");
     },
     async () => {
       await sam.getByRole("button", { name: "Join", exact: true }).click();
       await expect(sam.getByRole("alert")).toContainText("That code doesn't open a household");
     },
     async () => {
-      await sam.getByLabel("8-digit code").fill(joinCode);
+      await sam.getByLabel("Join code").fill("4821 7739");
+      await sam.getByRole("button", { name: "Join", exact: true }).click();
+      await expect(sam.getByRole("alert")).toContainText("Old 8-digit codes no longer work");
+    },
+    async () => {
+      await sam.getByLabel("Join code").fill(joinCode.toLowerCase().replaceAll("-", " "));
       await sam.getByRole("button", { name: "Join", exact: true }).click();
       await expect(sam.getByRole("heading", { name: "You're in Our place" })).toBeVisible();
       await sam.getByRole("button", { name: "Go to Our place" }).click();

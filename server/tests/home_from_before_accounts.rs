@@ -77,7 +77,11 @@ async fn claiming_the_home_makes_you_its_owner_and_keeps_its_fridge() {
             me.body["role"].clone(),
             names(&items.body)
         ),
-        (Some(8), json!("owner"), vec![json!("Milk")])
+        (
+            Some("ABCD-EFGH-2345".len()),
+            json!("owner"),
+            vec![json!("Milk")]
+        )
     );
 }
 
