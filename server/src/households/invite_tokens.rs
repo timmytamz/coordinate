@@ -38,7 +38,7 @@ mod tests {
     }
 
     #[test]
-    fn an_eight_digit_join_code_is_not_an_invite_link() {
-        assert_eq!(invite_token_in("1234 5678"), None);
+    fn a_join_code_is_not_an_invite_link() {
+        assert_eq!(invite_token_in("K7MQ-2XPD-9RTH"), None);
     }
 }

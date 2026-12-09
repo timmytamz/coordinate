@@ -3,7 +3,7 @@ use chrono::Duration;
 use super::invite_store::household_with_invite;
 use super::invite_tokens::invite_token_in;
 use super::invites::LINK_NOT_WORKING;
-use super::join_codes::{JOIN_CODE_DIGITS, tidy_join_code};
+use super::join_codes::{fresh_join_code, tidy_join_code};
 use super::model::{
     HouseholdName, HouseholdNaming, HouseholdRow, JoinedHousehold, NewJoinCode, StartedHousehold,
 };
@@ -13,9 +13,7 @@ use super::store::{
 use crate::accounts::model::Account;
 use crate::accounts::rules::tidy_name;
 use crate::agentic_messaging::store::mark_agentic;
-use crate::attempts::limits::{
-    EVERYONE, WRONG_CODES_BY_ACCOUNT, WRONG_CODES_BY_NETWORK, WRONG_CODES_EVERYWHERE,
-};
+use crate::attempts::limits::{WRONG_CODES_BY_ACCOUNT, WRONG_CODES_BY_NETWORK};
 use crate::attempts::model::Subject;
 use crate::coordinate::Coordinate;
 use crate::members::model::{NewMemberRow, Role};
@@ -23,7 +21,6 @@ use crate::members::store::{add_member, member_for_account, unclaimed_people};
 use crate::platform::errors::{HouseholdError, HouseholdResult};
 use crate::platform::ids::new_id;
 use crate::platform::rows::stored_time;
-use crate::platform::secrets::random_digits;
 
 const JOIN_CODE_LASTS: Duration = Duration::days(7);
 const MOST_HOUSEHOLDS: usize = 10;
@@ -53,7 +50,7 @@ impl Coordinate {
         insert_household(
             &connection,
             &household,
-            code.row(&self.secret_code(&code.code)),
+            code.row(&self.secret_code(&tidy_join_code(&code.code)?)),
             &now,
         )
         .await?;
@@ -103,10 +100,6 @@ impl Coordinate {
             Subject {
                 limit: WRONG_CODES_BY_NETWORK,
                 who: network,
-            },
-            Subject {
-                limit: WRONG_CODES_EVERYWHERE,
-                who: EVERYONE,
             },
         ];
         let connection = self.database.lock().await;
@@ -182,7 +175,7 @@ impl Coordinate {
         replace_join_code(
             &connection,
             household_id,
-            code.row(&self.secret_code(&code.code)),
+            code.row(&self.secret_code(&tidy_join_code(&code.code)?)),
         )
         .await?;
         Ok(NewJoinCode {
@@ -193,7 +186,7 @@ impl Coordinate {
 
     fn fresh_join_code(&self) -> FreshCode {
         FreshCode {
-            code: random_digits(JOIN_CODE_DIGITS),
+            code: fresh_join_code(),
             expires_at: stored_time(self.clock.now() + JOIN_CODE_LASTS),
         }
     }

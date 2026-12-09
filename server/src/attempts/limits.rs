@@ -38,13 +38,6 @@ pub const WRONG_CODES_BY_NETWORK: AttemptLimit = AttemptLimit {
     within: Duration::hours(1),
 };
 
-pub const WRONG_CODES_EVERYWHERE: AttemptLimit = AttemptLimit {
-    purpose: "join-everywhere",
-    most: 1_000,
-    within: Duration::hours(1),
-};
-
-pub const EVERYONE: &str = "everyone";
 pub const ATTEMPTS_KEPT_FOR: Duration = Duration::days(1);
 
 pub const APP_REGISTRATIONS_BY_NETWORK: AttemptLimit = AttemptLimit {

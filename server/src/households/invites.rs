@@ -5,7 +5,7 @@ use super::invite_store::{
 };
 use super::invite_tokens::token_from_signature;
 use super::model::{InviteLink, InvitePreview, InvitedTo};
-use crate::attempts::limits::{EVERYONE, WRONG_CODES_BY_NETWORK, WRONG_CODES_EVERYWHERE};
+use crate::attempts::limits::WRONG_CODES_BY_NETWORK;
 use crate::attempts::model::Subject;
 use crate::coordinate::Coordinate;
 use crate::members::store::people_count;
@@ -57,16 +57,10 @@ impl Coordinate {
         token: &str,
         network: &str,
     ) -> HouseholdResult<InvitePreview> {
-        let guesses = [
-            Subject {
-                limit: WRONG_CODES_BY_NETWORK,
-                who: network,
-            },
-            Subject {
-                limit: WRONG_CODES_EVERYWHERE,
-                who: EVERYONE,
-            },
-        ];
+        let guesses = [Subject {
+            limit: WRONG_CODES_BY_NETWORK,
+            who: network,
+        }];
         let connection = self.database.lock().await;
         self.ensure_not_paused(&connection, &guesses, TOO_MANY_LINKS)
             .await?;

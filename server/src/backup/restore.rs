@@ -1,5 +1,6 @@
 use super::model::{Backup, CurrentLists, ListCounts, RestorePlan, RestoreSummary};
 use super::restore_plan::plan_restore;
+use crate::asking_first::big_actions::restoring_a_backup;
 use crate::chores::requests::DayRange;
 use crate::household::Household;
 use crate::households::management::require_owner;
@@ -38,6 +39,11 @@ impl Household {
         let plan = self.plan_restore_of(backup).await?;
         let summary = summary_of(backup, &plan, step);
         if step == RestoreStep::Restore {
+            let things_added =
+                summary.adds.chores + summary.adds.fridge_and_house + summary.adds.shopping;
+            let whole_backup = serde_json::to_string(backup)?;
+            self.ask_first(actor, &restoring_a_backup(&whole_backup, things_added))
+                .await?;
             self.add_everything_in(actor, plan).await?;
         }
         Ok(summary)

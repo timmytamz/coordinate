@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use axum::Router;
-use axum::routing::get;
+use axum::routing::{get, post};
 use coordinate::add_ons::{AddOn, AddOnFuture, Change};
 use coordinate::app::router_for;
 use coordinate::coordinate::Coordinate;
@@ -21,6 +21,10 @@ pub const PAUSED_MESSAGE: &str = "This household is paused by the add-on.";
 pub const KEPT_MESSAGE: &str = "The add-on keeps this household for now.";
 pub const ADD_ON_HELP_SECTION: &str = "Add-on extras";
 pub const ADD_ON_HELP_TOPIC: &str = "add-on-receipts";
+pub const VOUCHED_SIGN_IN_ADDRESS: &str = "/api/test-add-on/vouched-sign-in";
+pub const VOUCHED_SIGN_UP_ADDRESS: &str = "/api/test-add-on/vouched-sign-up";
+pub const PASSWORD_CHECK_ADDRESS: &str = "/api/test-add-on/password-check";
+pub const REMOVE_ACCOUNT_ADDRESS: &str = "/api/test-add-on/remove-account";
 
 #[derive(Clone, Default)]
 pub struct TestAddOn {
@@ -28,6 +32,7 @@ pub struct TestAddOn {
     pub keeps_households: Arc<Mutex<bool>>,
     pub started_households: Arc<Mutex<Vec<String>>>,
     pub changes_asked_about: Arc<Mutex<Vec<String>>>,
+    pub deleted_accounts: Arc<Mutex<Vec<String>>>,
     pub releases: Option<ProductReleases>,
 }
 
@@ -49,6 +54,10 @@ impl TestAddOn {
 
     pub fn started_households(&self) -> Vec<String> {
         self.started_households.lock().expect("add-on").clone()
+    }
+
+    pub fn deleted_accounts(&self) -> Vec<String> {
+        self.deleted_accounts.lock().expect("add-on").clone()
     }
 
     pub fn changes_asked_about(&self) -> Vec<String> {
@@ -85,7 +94,12 @@ impl AddOn for TestAddOn {
     }
 
     fn routes(&self) -> Router<Coordinate> {
-        Router::new().route(ADD_ON_ADDRESS, get(|| async { "hello from the add-on" }))
+        Router::new()
+            .route(ADD_ON_ADDRESS, get(|| async { "hello from the add-on" }))
+            .route(VOUCHED_SIGN_IN_ADDRESS, post(vouched_sign_in))
+            .route(VOUCHED_SIGN_UP_ADDRESS, post(vouched_sign_up))
+            .route(PASSWORD_CHECK_ADDRESS, post(password_check))
+            .route(REMOVE_ACCOUNT_ADDRESS, post(remove_account))
     }
 
     fn tools(&self) -> Vec<Value> {
@@ -142,6 +156,18 @@ impl AddOn for TestAddOn {
         answered(())
     }
 
+    fn account_deleting<'call>(
+        &'call self,
+        _coordinate: &'call Coordinate,
+        account_id: &'call str,
+    ) -> AddOnFuture<'call, ()> {
+        self.deleted_accounts
+            .lock()
+            .expect("add-on")
+            .push(account_id.to_string());
+        answered(())
+    }
+
     fn household_closing<'call>(
         &'call self,
         _coordinate: &'call Coordinate,
@@ -154,6 +180,15 @@ impl AddOn for TestAddOn {
     }
 }
 
+pub async fn app_with_add_on(add_on: &TestAddOn, clock: MovableClock) -> Router {
+    let database = Database::in_memory().await.expect("in-memory database");
+    let coordinate = Coordinate::start(database, clock)
+        .await
+        .expect("Coordinate starts")
+        .with_add_on(Arc::new(add_on.clone()));
+    router_for(coordinate)
+}
+
 pub struct AddOnHome {
     pub home: TestHome,
     pub add_on: TestAddOn,
@@ -162,13 +197,9 @@ pub struct AddOnHome {
 impl AddOnHome {
     pub async fn set_up() -> AddOnHome {
         let add_on = TestAddOn::default();
-        let database = Database::in_memory().await.expect("in-memory database");
-        let coordinate = Coordinate::start(database, MovableClock::at(SATURDAY_MORNING))
-            .await
-            .expect("Coordinate starts")
-            .with_add_on(Arc::new(add_on.clone()));
+        let app = app_with_add_on(&add_on, MovableClock::at(SATURDAY_MORNING)).await;
         AddOnHome {
-            home: TestHome::set_up_on(router_for(coordinate)).await,
+            home: TestHome::set_up_on(app).await,
             add_on,
         }
     }

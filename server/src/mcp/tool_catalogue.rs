@@ -53,6 +53,7 @@ pub fn household_tools() -> Vec<Value> {
     tools.extend(super::agentic_messaging_tools::catalogue());
     tools.extend(super::agent_seat_tools::catalogue());
     tools.extend(super::agentic_setup_tools::catalogue());
+    tools.extend(super::asking_first_tools::catalogue());
     tools
 }
 

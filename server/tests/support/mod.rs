@@ -4,6 +4,7 @@ mod add_ons;
 mod agent_seats;
 mod agentic_messaging;
 mod agentic_setup;
+mod asking_first;
 mod avatars;
 mod backups;
 mod clock;
@@ -22,6 +23,7 @@ mod trips;
 mod two_step;
 mod updates;
 mod visit;
+mod vouching;
 
 #[allow(unused_imports)]
 pub use add_ons::*;
@@ -31,6 +33,8 @@ pub use agent_seats::*;
 pub use agentic_messaging::*;
 #[allow(unused_imports)]
 pub use agentic_setup::*;
+#[allow(unused_imports)]
+pub use asking_first::*;
 #[allow(unused_imports)]
 pub use avatars::*;
 #[allow(unused_imports)]
@@ -63,6 +67,8 @@ pub use two_step::*;
 #[allow(unused_imports)]
 pub use updates::*;
 pub use visit::*;
+#[allow(unused_imports)]
+pub use vouching::*;
 
 use std::net::SocketAddr;
 

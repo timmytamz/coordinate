@@ -9,7 +9,8 @@ import { useSubmit } from "../ui/useSubmit";
 import { ClaimSomeoneFromBefore } from "./ClaimSomeoneFromBefore";
 import { JoinFromLink } from "./invite/JoinFromLink";
 import { forgetInvite, isInviteLink } from "./invite/pendingInvite";
-import { spacedJoinCode } from "./joinCodeText";
+
+const WHAT_A_CODE_LOOKS_LIKE = "12 letters and numbers, like ABCD-EFGH-2345. Capitals, spaces and dashes don't matter.";
 
 interface JoinHouseholdProps {
   onBack: () => void;
@@ -41,8 +42,7 @@ export function JoinHousehold({ onBack, onOpen, invitedCode, yourName = "" }: Jo
     <AuthLayout title="Join a household">
       {invitedCode && <StatusNote>From your invite</StatusNote>}
       <form className="form" onSubmit={submit}>
-        <Field label="8-digit code" name="code" inputMode="numeric" autoComplete="off" required defaultValue={invitedCode ? spacedJoinCode(invitedCode) : undefined} />
-        <p className="muted">Spaces don't matter.</p>
+        <Field label="Join code" name="code" hint={WHAT_A_CODE_LOOKS_LIKE} autoCapitalize="characters" autoCorrect="off" spellCheck={false} autoComplete="off" required defaultValue={invitedCode ?? undefined} />
         <Button type="submit" isStrong disabled={isBusy}>Join</Button>
         <Button onClick={onBack}>Back</Button>
         {problem && <ProblemNote>{problem}</ProblemNote>}

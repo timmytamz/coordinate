@@ -7,12 +7,16 @@ async fn agent(home: &TestHome, tool: &str, arguments: Value) -> ToolAnswer {
     home.alex_agent_uses(tool, arguments).await
 }
 
+async fn agent_once_allowed(home: &TestHome, tool: &str) -> ToolAnswer {
+    home.alex_agent_uses_once_allowed(tool, json!({})).await
+}
+
 #[tokio::test]
 async fn an_agent_can_invite_someone_with_a_join_code() {
     let home = TestHome::set_up().await;
     let sam = Person::signs_up(&home.app, "Sam").await;
 
-    let invitation = agent(&home, "make_join_code", json!({})).await.json();
+    let invitation = agent_once_allowed(&home, "make_join_code").await.json();
     sam.joins_with(invitation["join_code"].as_str().expect("join code"))
         .await;
     let people = agent(&home, "household_overview", json!({})).await.json();
@@ -39,7 +43,7 @@ async fn an_agent_can_join_with_a_code() {
     let jordan = Person::signs_up(&home.app, "Jordan").await;
     let theirs = jordan.starts_household("Jordan's place").await;
 
-    let wrong = agent(&home, "join_household", json!({"code": "00000000"})).await;
+    let wrong = agent(&home, "join_household", json!({"code": "ABCD-EFGH-2345"})).await;
     let joined = agent(&home, "join_household", json!({"code": theirs.join_code}))
         .await
         .json();
@@ -57,7 +61,7 @@ async fn an_agent_can_manage_a_household() {
 
     let before = agent(&home, "household_overview", json!({})).await.json();
     agent(&home, "remove_person", json!({"person_id": sam_id})).await;
-    let new_code = agent(&home, "make_join_code", json!({})).await.json();
+    let new_code = agent_once_allowed(&home, "make_join_code").await.json();
     let with_sam_key = home.with_key(&sam_key, "GET", "/api/items", None).await;
 
     assert_eq!(
@@ -66,7 +70,7 @@ async fn an_agent_can_manage_a_household() {
             with_sam_key.status.as_u16(),
             new_code["join_code"].as_str().map(str::len),
         ),
-        (Some(2), 401, Some(8))
+        (Some(2), 401, Some("ABCD-EFGH-2345".len()))
     );
 }
 
@@ -91,7 +95,7 @@ async fn an_agent_can_invite_and_join_with_a_link() {
     let sams_place = sam.starts_household("Sam's flat").await;
     let sams_agent = sam.new_agent_key(&sams_place.id).await;
 
-    let invite = agent(&home, "invite_link", json!({})).await.json();
+    let invite = agent_once_allowed(&home, "invite_link").await.json();
     let link = format!(
         "https://coordinate.example{}",
         text_at(&invite, &["link_path"])
@@ -112,10 +116,10 @@ async fn an_agent_can_invite_and_join_with_a_link() {
 #[tokio::test]
 async fn an_agent_can_stop_an_invite_link() {
     let home = TestHome::set_up().await;
-    let first = agent(&home, "invite_link", json!({})).await.json();
+    let first = agent_once_allowed(&home, "invite_link").await.json();
 
     agent(&home, "stop_invite_link", json!({})).await;
-    let next = agent(&home, "invite_link", json!({})).await.json();
+    let next = agent_once_allowed(&home, "invite_link").await.json();
 
     assert_ne!(first["token"], next["token"]);
 }

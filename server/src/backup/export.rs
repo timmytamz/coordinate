@@ -1,5 +1,6 @@
 use super::model::{Backup, BackupChange, BackupHousehold, BackupNote, BackupPerson, BackupStatus};
 use super::store::{backup_status, record_backup};
+use crate::asking_first::big_actions::downloading_a_backup;
 use crate::chores::requests::DayRange;
 use crate::household::Household;
 use crate::households::management::require_owner;
@@ -40,6 +41,8 @@ pub fn backup_file_name(household_name: &str, backup: &Backup, extension: &str) 
 impl Household {
     pub async fn download_backup(&self, actor: &Actor) -> HouseholdResult<Backup> {
         require_owner(actor)?;
+        self.ask_first(actor, &downloading_a_backup(&self.name().await?))
+            .await?;
         let backup = self.backup_of_everything().await?;
         record_backup(
             &*self.database.lock().await,

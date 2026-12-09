@@ -9,10 +9,10 @@ use crate::http::same_site::only_the_dashboard_changes_things;
 use crate::http::security_headers::protect_every_answer;
 use crate::http::{
     account_routes, activity_routes, agent_routes, agent_seat_routes, agentic_messaging_routes,
-    agentic_setup_routes, avatar_routes, backup_routes, calendar_routes, chores_routes,
-    event_log_routes, feedback_routes, games_routes, hosting_routes, household_routes,
-    inventory_routes, meal_plan_routes, members_routes, notification_routes, oauth_routes,
-    privacy_routes, release_routes, reservation_routes, search_routes, talk_routes,
+    agentic_setup_routes, asking_first_routes, avatar_routes, backup_routes, calendar_routes,
+    chores_routes, event_log_routes, feedback_routes, games_routes, hosting_routes,
+    household_routes, inventory_routes, meal_plan_routes, members_routes, notification_routes,
+    oauth_routes, privacy_routes, release_routes, reservation_routes, search_routes, talk_routes,
     team_feedback_routes, today_routes, trip_guest_routes, trip_routes, two_step_routes,
     web_assets,
 };
@@ -58,6 +58,7 @@ pub fn router_for(coordinate: Coordinate) -> Router {
         .merge(agentic_messaging_routes::routes())
         .merge(agent_seat_routes::routes())
         .merge(agentic_setup_routes::routes())
+        .merge(asking_first_routes::routes())
         .merge(two_step_routes::routes())
         .merge(privacy_routes::routes())
         .merge(household_routes::routes())

@@ -29,20 +29,16 @@ pub async fn call_household_tool(
             "people": household.members().await?,
         })),
         "server_region_advice" => as_text(&context.coordinate.region_advice()),
-        "make_join_code" => {
-            require_owner(actor)?;
-            as_text(
-                &context
-                    .coordinate
-                    .make_new_join_code(household.id())
-                    .await?,
-            )
-        }
+        "make_join_code" => as_text(
+            &context
+                .coordinate
+                .join_code_asked_for_by(household, actor)
+                .await?,
+        ),
         "invite_link" => {
-            require_owner(actor)?;
             let link = context
                 .coordinate
-                .invite_link(household.id(), &actor.member.name)
+                .invite_link_asked_for_by(household, actor)
                 .await?;
             as_text(&json!({
                 "token": link.token,
@@ -55,10 +51,9 @@ pub async fn call_household_tool(
             let address_path = match whose.whose {
                 WhoseAgent::Mine => MCP_PATH.to_string(),
                 WhoseAgent::SomeoneElse => {
-                    require_owner(actor)?;
                     let link = context
                         .coordinate
-                        .invite_link(household.id(), &actor.member.name)
+                        .invite_link_asked_for_by(household, actor)
                         .await?;
                     invite_path(&link.token)
                 }
