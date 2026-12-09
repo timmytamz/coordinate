@@ -98,6 +98,17 @@ impl AddOns {
         Ok(())
     }
 
+    pub async fn account_deleting(
+        &self,
+        coordinate: &Coordinate,
+        account_id: &str,
+    ) -> HouseholdResult<()> {
+        for add_on in &self.0 {
+            add_on.account_deleting(coordinate, account_id).await?;
+        }
+        Ok(())
+    }
+
     pub async fn household_deleted(
         &self,
         coordinate: &Coordinate,

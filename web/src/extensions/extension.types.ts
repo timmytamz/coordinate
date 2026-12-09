@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { HelpSection } from "../help/helpGuide.types";
 import type { MainPlace } from "../navigation/places.types";
 
@@ -11,6 +11,14 @@ export interface AccountMenuItemProps {
   onFollow: () => void;
 }
 
+export interface SignInOptionProps {
+  isMakingAnAccount: boolean;
+  onSignedIn: () => void;
+  onRecoveryCode: (recoveryCode: string) => void;
+  onCodeNeeded: (signInToken: string) => void;
+  onShowScreen: (screen: ReactNode) => void;
+}
+
 export interface Extensions {
   pages: ExtraPage[];
   accountMenuItems: ComponentType<AccountMenuItemProps>[];
@@ -19,4 +27,5 @@ export interface Extensions {
   brandBadge?: ComponentType;
   frame?: ComponentType;
   helpSections?: HelpSection[];
+  signInOptions?: ComponentType<SignInOptionProps>[];
 }

@@ -31,7 +31,7 @@ pub fn routes() -> Router<Coordinate> {
         .route("/api/account/password", post(change_password))
 }
 
-pub(super) fn signed_in(
+pub fn signed_in(
     coordinate: &Coordinate,
     status: StatusCode,
     session: SignedInSession,
@@ -70,12 +70,16 @@ async fn sign_in(
     caller: Caller,
     Json(sign_in): Json<SignIn>,
 ) -> Result<Response, ApiError> {
-    match coordinate.sign_in(sign_in, caller.coming_from()).await? {
-        SignInOutcome::SignedIn(session) => Ok(signed_in(&coordinate, StatusCode::OK, session)),
-        SignInOutcome::CodeNeeded { sign_in_token } => Ok(Json(
-            json!({ "two_step_needed": true, "sign_in_token": sign_in_token }),
-        )
-        .into_response()),
+    let outcome = coordinate.sign_in(sign_in, caller.coming_from()).await?;
+    Ok(sign_in_reply(&coordinate, outcome))
+}
+
+pub fn sign_in_reply(coordinate: &Coordinate, outcome: SignInOutcome) -> Response {
+    match outcome {
+        SignInOutcome::SignedIn(session) => signed_in(coordinate, StatusCode::OK, session),
+        SignInOutcome::CodeNeeded { sign_in_token } => {
+            Json(json!({ "two_step_needed": true, "sign_in_token": sign_in_token })).into_response()
+        }
     }
 }
 

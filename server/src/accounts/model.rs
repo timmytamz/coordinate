@@ -29,6 +29,13 @@ pub struct SignUp {
     pub password: String,
 }
 
+#[derive(Clone, Copy)]
+pub struct NewAccount<'new> {
+    pub name: &'new str,
+    pub email: &'new str,
+    pub password: &'new str,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct SignIn {
     pub email: String,
