@@ -47,13 +47,13 @@ impl Coordinate {
             email: &email,
             password,
         };
-        self.make_account(new_account, from.device).await
+        self.make_account(new_account, from).await
     }
 
     pub(super) async fn make_account(
         &self,
         new_account: NewAccount<'_>,
-        device: &str,
+        from: ComingFrom<'_>,
     ) -> HouseholdResult<SignedInSession> {
         let NewAccount {
             name,
@@ -77,8 +77,10 @@ impl Coordinate {
             created_at: &stored_time(self.clock.now()),
         };
         insert_account(&connection, row).await?;
-        let token = self.start_session(&connection, &id, device).await?;
-        self.note_security_event(&connection, &id, SecurityEvent::SignedUp, device)
+        self.remember_sign_in_network(&connection, email, from.network)
+            .await?;
+        let token = self.start_session(&connection, &id, from.device).await?;
+        self.note_security_event(&connection, &id, SecurityEvent::SignedUp, from.device)
             .await?;
         Ok(SignedInSession {
             token,

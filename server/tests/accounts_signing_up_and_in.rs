@@ -172,6 +172,69 @@ async fn a_stranger_on_another_network_cannot_lock_you_out() {
     assert_eq!(from_home.status, StatusCode::OK);
 }
 
+async fn wrong_passwords_from_twenty_networks(app: &axum::Router, name: &str) {
+    for network in 1..=20 {
+        Visit::new(app)
+            .from(&format!("203.0.113.{network}"))
+            .send(
+                "POST",
+                "/api/account/sign-in",
+                Some(json!({"email": email_for(name), "password": WRONG_PASSWORD})),
+            )
+            .await;
+    }
+}
+
+#[tokio::test]
+async fn twenty_wrong_passwords_spread_over_many_networks_pause_sign_in_from_networks_never_used_before()
+ {
+    let app = fresh_app().await;
+    Person::signs_up(&app, "Alex").await;
+    wrong_passwords_from_twenty_networks(&app, "Alex").await;
+
+    let from_a_new_network = Visit::new(&app)
+        .from("198.51.100.7")
+        .send(
+            "POST",
+            "/api/account/sign-in",
+            Some(json!({"email": email_for("Alex"), "password": PASSWORD})),
+        )
+        .await;
+
+    assert_eq!(from_a_new_network.status, StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn a_network_you_have_signed_in_from_before_still_gets_in_while_strangers_are_paused() {
+    let app = fresh_app().await;
+    Person::signs_up(&app, "Alex").await;
+    wrong_passwords_from_twenty_networks(&app, "Alex").await;
+
+    let from_home = sign_in(&app, &email_for("Alex"), PASSWORD).await;
+
+    assert_eq!(from_home.status, StatusCode::OK);
+}
+
+#[tokio::test]
+async fn the_pause_for_new_networks_ends_an_hour_after_the_wrong_passwords() {
+    let clock = MovableClock::at(SATURDAY_MORNING);
+    let app = app_with_clock(&clock).await;
+    Person::signs_up(&app, "Alex").await;
+    wrong_passwords_from_twenty_networks(&app, "Alex").await;
+    clock.move_on(Duration::minutes(61));
+
+    let from_a_new_network = Visit::new(&app)
+        .from("198.51.100.7")
+        .send(
+            "POST",
+            "/api/account/sign-in",
+            Some(json!({"email": email_for("Alex"), "password": PASSWORD})),
+        )
+        .await;
+
+    assert_eq!(from_a_new_network.status, StatusCode::OK);
+}
+
 #[tokio::test]
 async fn unknown_emails_are_paused_the_same_way_so_the_pause_reveals_nothing() {
     let app = fresh_app().await;

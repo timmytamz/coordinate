@@ -48,7 +48,8 @@ run_side_by_side \
   "lint::cd web && npx eslint src tests" \
   "unit-tests::cd web && npx vitest run --reporter=dot" \
   "quality::node scripts/quality.mjs" \
-  "duplication::cd web && npx jscpd src ../server/src --config .jscpd.json --silent"
+  "duplication::cd web && npx jscpd src ../server/src --config .jscpd.json --silent" \
+  "known-advisories::scripts/known-advisories.sh"
 stage web-build "cd web && npx vite build" || FAILED=1
 run_side_by_side \
   "home-build::cd server && cargo build --release -q" \

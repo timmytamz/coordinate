@@ -1,6 +1,7 @@
 use chrono::Duration;
 use libsql::Connection;
 
+use super::known_networks::wrong_passwords_for;
 use super::model::{
     ComingFrom, PasswordReset, SignIn, SignInOutcome, SignedInSession, StoredAccount,
 };
@@ -37,6 +38,9 @@ impl Coordinate {
             limit: SIGN_IN_BY_EMAIL_AND_NETWORK,
             who: &who,
         };
+        let wrong_everywhere = [wrong_passwords_for(&email)];
+        self.pause_new_networks_under_attack(&email, from.network, &wrong_everywhere)
+            .await?;
         self.claim_attempt(&*self.database.lock().await, &subject, TOO_MANY_TRIES)
             .await?;
         let stored = account_with_email(&*self.database.lock().await, &email).await?;
@@ -46,9 +50,14 @@ impl Coordinate {
             .matches(&sign_in.password, password_hash)
             .await?;
         let connection = self.database.lock().await;
+        if !matches {
+            self.note_attempts(&connection, &wrong_everywhere).await?;
+        }
         match (stored, matches) {
             (Some(stored), true) => {
                 self.forget_attempts(&connection, &subject).await?;
+                self.remember_sign_in_network(&connection, &email, from.network)
+                    .await?;
                 self.after_right_password(&connection, &stored.account.id, from.device)
                     .await
             }
@@ -64,6 +73,20 @@ impl Coordinate {
             }
             (None, _) => Err(HouseholdError::NotSignedIn(WRONG_DETAILS.into())),
         }
+    }
+
+    async fn pause_new_networks_under_attack(
+        &self,
+        email: &str,
+        network: &str,
+        wrong_everywhere: &[Subject<'_>],
+    ) -> HouseholdResult<()> {
+        let connection = self.database.lock().await;
+        if self.has_signed_in_from(&connection, email, network).await? {
+            return Ok(());
+        }
+        self.ensure_not_paused(&connection, wrong_everywhere, TOO_MANY_TRIES)
+            .await
     }
 
     pub(super) async fn after_right_password(

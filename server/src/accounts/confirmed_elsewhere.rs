@@ -41,6 +41,6 @@ impl Coordinate {
             email: &email,
             password: &unknown_password,
         };
-        self.make_account(new_account, from.device).await
+        self.make_account(new_account, from).await
     }
 }

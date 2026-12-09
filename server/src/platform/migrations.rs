@@ -20,6 +20,7 @@ const MEAL_PLANS_SCHEMA: &str = include_str!("schema_meal_plans.sql");
 const FEEDBACK_SHARING_SCHEMA: &str = include_str!("schema_feedback_sharing.sql");
 const TALK_SCHEMA: &str = include_str!("schema_talk.sql");
 const TWO_STEP_SCHEMA: &str = include_str!("schema_two_step.sql");
+const KNOWN_NETWORKS_SCHEMA: &str = include_str!("schema_known_networks.sql");
 const TRIPS_SCHEMA: &str = include_str!("schema_trips.sql");
 const RELEASES_SCHEMA: &str = include_str!("schema_releases.sql");
 const AGENTIC_MESSAGING_SCHEMA: &str = include_str!("schema_agentic_messaging.sql");
@@ -113,6 +114,7 @@ fn later_tables() -> String {
         BACKUPS_SCHEMA,
         MEAL_PLANS_SCHEMA,
         TWO_STEP_SCHEMA,
+        KNOWN_NETWORKS_SCHEMA,
         TRIPS_SCHEMA,
         FEEDBACK_SHARING_SCHEMA,
         RELEASES_SCHEMA,
