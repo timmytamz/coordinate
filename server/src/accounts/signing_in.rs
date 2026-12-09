@@ -66,7 +66,7 @@ impl Coordinate {
         }
     }
 
-    async fn after_right_password(
+    pub(super) async fn after_right_password(
         &self,
         connection: &Connection,
         account_id: &str,

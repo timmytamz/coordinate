@@ -83,6 +83,14 @@ pub trait AddOn: Send + Sync {
         nothing_to_do()
     }
 
+    fn account_deleting<'call>(
+        &'call self,
+        _coordinate: &'call Coordinate,
+        _account_id: &'call str,
+    ) -> AddOnFuture<'call, ()> {
+        nothing_to_do()
+    }
+
     fn household_deleted<'call>(
         &'call self,
         _coordinate: &'call Coordinate,

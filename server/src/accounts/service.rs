@@ -1,7 +1,7 @@
 use chrono::Duration;
 
 use super::model::{
-    Account, AccountOverview, ComingFrom, NewAccountRow, PasswordChange, SignUp, SignedInSession,
+    Account, AccountOverview, ComingFrom, NewAccount, NewAccountRow, PasswordChange, SignUp, SignedInSession,
 };
 use super::rules::{checked_password, tidy_email, tidy_name};
 use super::sessions::{
@@ -39,26 +39,45 @@ impl Coordinate {
         }];
         self.ensure_not_paused(&*self.database.lock().await, &by_network, TOO_MANY_SIGN_UPS)
             .await?;
+        self.note_attempts(&*self.database.lock().await, &by_network)
+            .await?;
+        let new_account = NewAccount {
+            name: &name,
+            email: &email,
+            password,
+        };
+        self.make_account(new_account, from.device).await
+    }
+
+    pub(super) async fn make_account(
+        &self,
+        new_account: NewAccount<'_>,
+        device: &str,
+    ) -> HouseholdResult<SignedInSession> {
+        let NewAccount {
+            name,
+            email,
+            password,
+        } = new_account;
         let recovery_code = random_recovery_code();
         let password_hash = self.passwords.scramble(password).await?;
         let recovery_hash = self.passwords.scramble(&recovery_code).await?;
         let connection = self.database.lock().await;
-        self.note_attempts(&connection, &by_network).await?;
-        if account_with_email(&connection, &email).await?.is_some() {
+        if account_with_email(&connection, email).await?.is_some() {
             return Err(HouseholdError::Conflict(EMAIL_TAKEN.into()));
         }
         let id = new_id();
         let row = NewAccountRow {
             id: &id,
-            email: &email,
-            name: &name,
+            email,
+            name,
             password_hash: &password_hash,
             recovery_hash: &recovery_hash,
             created_at: &stored_time(self.clock.now()),
         };
         insert_account(&connection, row).await?;
-        let token = self.start_session(&connection, &id, from.device).await?;
-        self.note_security_event(&connection, &id, SecurityEvent::SignedUp, from.device)
+        let token = self.start_session(&connection, &id, device).await?;
+        self.note_security_event(&connection, &id, SecurityEvent::SignedUp, device)
             .await?;
         Ok(SignedInSession {
             token,
@@ -137,7 +156,7 @@ impl Coordinate {
         })
     }
 
-    pub(crate) async fn confirm_password(
+    pub async fn confirm_password(
         &self,
         account: &Account,
         password: &str,

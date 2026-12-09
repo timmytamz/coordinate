@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { account } from "../api/account";
 import { InvitedNote } from "../households/invite/InvitedNote";
 import type { InvitePreview } from "../api/account.types";
@@ -20,6 +20,7 @@ const TERMS_ADDRESS = "https://github.com/timmytamz/coordinate/blob/main/TERMS.m
 interface SignUpPageProps {
   onRecoveryCode: (recoveryCode: string) => void;
   onOpen: (screen: AuthScreen) => void;
+  extraOptions: ReactNode;
 }
 
 function createLabel(invite: string | null, householdName: string): string {
@@ -37,7 +38,7 @@ function pageTitle(invite: string | null, preview: InvitePreview | null): string
   return invite ? "Join your household" : "Set up Coordinate";
 }
 
-export function SignUpPage({ onRecoveryCode, onOpen }: SignUpPageProps) {
+export function SignUpPage({ onRecoveryCode, onOpen, extraOptions }: SignUpPageProps) {
   const [invite, setInvite] = useState(pendingInvite);
   const { preview, isBroken } = useInvitePreview(invite);
   const [householdName, setHouseholdName] = useState("");
@@ -50,6 +51,7 @@ export function SignUpPage({ onRecoveryCode, onOpen }: SignUpPageProps) {
   return (
     <AuthLayout title={pageTitle(invite, preview)}>
       <InvitedNote preview={preview} />
+      {extraOptions}
       <form className="form" onSubmit={submit}>
         <Field label="Your name" name="name" autoComplete="name" required />
         <Field label="Email" name="email" type="email" autoComplete="email" required />

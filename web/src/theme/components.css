@@ -146,3 +146,6 @@ button.sidebar-home, button.sidebar-link { background: none; border: 0; font: in
 .search-result[aria-selected="true"], .quick-add-kind[aria-pressed="true"] {
   border-color: transparent; background: var(--well); box-shadow: var(--shadow-pressed); font-weight: 600;
 }
+.sign-in-options { display: grid; gap: 12px; }
+.or-divider { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: 13px; }
+.or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
