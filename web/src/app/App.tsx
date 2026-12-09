@@ -3,6 +3,7 @@ import { account } from "../api/account";
 import type { AccountOverview } from "../api/account.types";
 import { onProblem } from "../api/problems";
 import { SignedOutApp } from "../account/SignedOutApp";
+import { ExtraSignedInGate } from "../extensions/ExtraSignedInGate";
 import { AllowAppPage } from "../apps/AllowAppPage";
 import { appSignInRequest } from "../apps/appSignInRequest";
 import { forgetHouseholdChoice } from "../session/householdChoice";
@@ -37,11 +38,12 @@ function HouseholdApp() {
   if (overview === NOT_LOADED_YET) return <StartingUp />;
   const appSignIn = appSignInRequest();
   const canAllow = overview && (overview.households.length > 0 || appSignIn?.inviteToken);
-  if (overview && appSignIn && canAllow) return <AllowAppPage signIn={appSignIn} households={overview.households} />;
+  const signedInApp = (signedIn: AccountOverview) =>
+    appSignIn && canAllow ? <AllowAppPage signIn={appSignIn} households={signedIn.households} /> : <SignedInApp overview={signedIn} onChanged={refresh} onSignOut={signOut} />;
   return (
     <ToastProvider>
       <CelebrationProvider>
-        {overview ? <SignedInApp overview={overview} onChanged={refresh} onSignOut={signOut} /> : <SignedOutApp onSignedIn={refresh} />}
+        {overview ? <ExtraSignedInGate name={overview.name} email={overview.email} onSignOut={signOut}>{signedInApp(overview)}</ExtraSignedInGate> : <SignedOutApp onSignedIn={refresh} />}
       </CelebrationProvider>
     </ToastProvider>
   );

@@ -1,8 +1,9 @@
+import { joinCodeInGroups } from "../joinCodeText";
+
 const INVITE_KEY = "coordinate.invite";
 const CODE_INVITE_ADDRESS = /^\/join\/?$/;
 const LINK_INVITE_ADDRESS = /^\/i\/([0-9a-f]{32})\/?$/;
 const APP_SIGN_IN_ADDRESS = "/oauth/authorize";
-const JOIN_CODE = /^\d{8}$/;
 const LINK_TOKEN = /^[0-9a-f]{32}$/;
 
 function linkTokenIn(path: string): string | null {
@@ -26,10 +27,11 @@ export function rememberInviteFromAddress(): void {
   const path = window.location.pathname;
   if (path === APP_SIGN_IN_ADDRESS) return rememberFromAppSignIn();
   const linkToken = linkTokenIn(path);
-  const joinCode = CODE_INVITE_ADDRESS.test(path) ? window.location.hash.slice(1) : null;
-  if (!linkToken && joinCode === null) return;
+  const isCodeInvite = CODE_INVITE_ADDRESS.test(path);
+  if (!linkToken && !isCodeInvite) return;
+  const joinCode = joinCodeInGroups(window.location.hash.slice(1));
   if (linkToken) remember(linkToken);
-  else if (joinCode && JOIN_CODE.test(joinCode)) remember(joinCode);
+  else if (joinCode) remember(joinCode);
   window.history.replaceState(null, "", "/");
 }
 

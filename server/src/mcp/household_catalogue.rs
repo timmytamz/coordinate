@@ -28,7 +28,7 @@ pub fn people_and_household_tools() -> Vec<Value> {
         ),
         tool(
             "make_join_code",
-            "Owners only. Make a new 8-digit join code, valid for 7 days, to share with someone joining. The old code stops working. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
+            "Owners only. Make a new join code (12 letters and numbers, like ABCD-EFGH-2345), valid for 7 days, to share with someone joining. The old code stops working. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             json!({}),
             &[],
         ),
@@ -108,7 +108,7 @@ pub fn account_tools() -> Vec<Value> {
         ),
         tool(
             "join_household",
-            "Join another household with its 8-digit code or invite link. Returns a new agent key for it; keep that key to act there.",
+            "Join another household with its join code (12 letters and numbers) or invite link. Returns a new agent key for it; keep that key to act there.",
             json!({ "code": { "type": "string" } }),
             &["code"],
         ),

@@ -19,7 +19,7 @@ async fn an_agent_can_start_another_household_and_gets_a_key_and_join_code_for_i
             there.json()["name"].clone(),
             answer.field(&["join_code"]).len()
         ),
-        (json!("Beach house"), 8)
+        (json!("Beach house"), "ABCD-EFGH-2345".len())
     );
 }
 
@@ -48,13 +48,16 @@ async fn an_agent_can_join_a_household_with_a_code_and_its_new_key_only_opens_th
 #[tokio::test]
 async fn an_agent_guessing_join_codes_is_paused_like_a_person() {
     let home = TestHome::set_up().await;
-    for guess in 10_000_000..10_000_010 {
-        home.alex_agent_uses("join_household", json!({"code": guess.to_string()}))
-            .await;
+    for ending in "ABCDEFGHJK".chars() {
+        home.alex_agent_uses(
+            "join_household",
+            json!({"code": format!("WRNG-WRNG-WRN{ending}")}),
+        )
+        .await;
     }
 
     let answer = home
-        .alex_agent_uses("join_household", json!({"code": "22222222"}))
+        .alex_agent_uses("join_household", json!({"code": "ABCD-EFGH-2345"}))
         .await;
 
     assert!(answer.is_error && answer.text.contains("paused"));

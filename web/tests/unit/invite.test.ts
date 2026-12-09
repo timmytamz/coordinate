@@ -6,7 +6,7 @@ const TOKEN = "3f9c2a7be1d04c6a8b5e9f0d1c2b3a4e";
 const HOSTED = "https://coordinate-home.vercel.app";
 
 function inviteFor(origin: string): string {
-  return inviteMessage({ householdName: "Home", joinCode: "48213907", origin });
+  return inviteMessage({ householdName: "Home", joinCode: "K7MQ-2XPD-9RTH", origin });
 }
 
 describe("the ready-to-send invite message", () => {
@@ -15,15 +15,15 @@ describe("the ready-to-send invite message", () => {
   });
 
   it("gives a link that fills in the code, with the code after # so it never reaches the server", () => {
-    expect(inviteFor(HOSTED)).toContain("https://coordinate-home.vercel.app/join#48213907");
+    expect(inviteFor(HOSTED)).toContain("https://coordinate-home.vercel.app/join#K7MQ-2XPD-9RTH");
   });
 
-  it("also gives the code spaced out for reading, and how long it works", () => {
-    expect(inviteFor(HOSTED)).toContain("Code, if you need it: 4821 3907 (works for 7 days)");
+  it("also gives the code in groups for reading, and how long it works", () => {
+    expect(inviteFor(HOSTED)).toContain("Code, if you need it: K7MQ-2XPD-9RTH (works for 7 days)");
   });
 
   it("tells their AI agent what to do once it uses Coordinate", () => {
-    expect(inviteFor(HOSTED)).toContain("tell it: “Join the household with code 4821 3907”");
+    expect(inviteFor(HOSTED)).toContain("tell it: “Join the household with code K7MQ-2XPD-9RTH”");
   });
 
   it("tells them the one address to paste into their AI app", () => {
@@ -57,11 +57,11 @@ describe("remembering an invite from the link someone opened", () => {
   });
 
   it("keeps the code from an invite link and tidies the address bar", () => {
-    window.history.replaceState(null, "", "/join#48213907");
+    window.history.replaceState(null, "", "/join#K7MQ-2XPD-9RTH");
 
     rememberInviteFromAddress();
 
-    expect(pendingInvite()).toBe("48213907");
+    expect(pendingInvite()).toBe("K7MQ-2XPD-9RTH");
     expect(window.location.pathname + window.location.hash).toBe("/");
   });
 
@@ -82,11 +82,27 @@ describe("remembering an invite from the link someone opened", () => {
     expect([pendingInvite(), window.location.pathname + window.location.search]).toEqual([TOKEN, signIn]);
   });
 
-  it("treats an 8-digit code as a code, not a link", () => {
-    expect(isInviteLink("48213907")).toBe(false);
+  it("treats a join code as a code, not a link", () => {
+    expect(isInviteLink("K7MQ-2XPD-9RTH")).toBe(false);
   });
 
-  it("ignores a link whose code isn't 8 digits", () => {
+  it("puts a code from a link back into capitals and groups of four", () => {
+    window.history.replaceState(null, "", "/join#k7mq2xpd9rth");
+
+    rememberInviteFromAddress();
+
+    expect(pendingInvite()).toBe("K7MQ-2XPD-9RTH");
+  });
+
+  it("ignores a link with one of the old 8-digit codes, which no longer work", () => {
+    window.history.replaceState(null, "", "/join#48213907");
+
+    rememberInviteFromAddress();
+
+    expect(pendingInvite()).toBeNull();
+  });
+
+  it("ignores a link whose code isn't a join code", () => {
     window.history.replaceState(null, "", "/join#hello");
 
     rememberInviteFromAddress();

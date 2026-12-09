@@ -1,4 +1,6 @@
 import { useHousehold } from "../app/householdContext";
+import { ExtraPanels } from "../extensions/ExtraPanels";
+import { PRIVACY_PLACE } from "../navigation/places";
 import { PageHeader } from "../ui/PageHeader";
 import { AiAsksPanel } from "./AiAsksPanel";
 import { DevicesPanel } from "./DevicesPanel";
@@ -15,6 +17,7 @@ export function PrivacyPage() {
       <p className="muted">You decide who can sign in as you, which apps act for you, and what's kept.</p>
       <div className="panels">
         <SigningInPanel />
+        <ExtraPanels path={PRIVACY_PLACE.path} />
         <DevicesPanel />
         <WhoSeesWhatPanel householdName={current.name} />
         <AiAsksPanel />

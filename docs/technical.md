@@ -56,7 +56,7 @@ It downloads a ready-made build when there is one for your computer, and otherwi
 coordinate
 ```
 
-Your browser opens at <http://localhost:7420>. Make your account, start a household and share its 8-digit join code with the people you live with. Each of you makes an agent key in **People & agents** to paste into your AI agent.
+Your browser opens at <http://localhost:7420>. Make your account, start a household and share its join code with the people you live with. Each of you makes an agent key in **People & agents** to paste into your AI agent.
 
 Options: `coordinate --port 8080`, `coordinate --no-open`, `coordinate --data <folder>`, and `coordinate --share` to let phones and laptops on your home network open it too (everyone still signs in).
 

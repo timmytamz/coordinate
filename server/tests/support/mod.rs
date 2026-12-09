@@ -23,6 +23,7 @@ mod trips;
 mod two_step;
 mod updates;
 mod visit;
+mod vouching;
 
 #[allow(unused_imports)]
 pub use add_ons::*;
@@ -66,6 +67,8 @@ pub use two_step::*;
 #[allow(unused_imports)]
 pub use updates::*;
 pub use visit::*;
+#[allow(unused_imports)]
+pub use vouching::*;
 
 use std::net::SocketAddr;
 

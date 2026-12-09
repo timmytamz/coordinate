@@ -66,7 +66,7 @@ export async function startHouseholdNamed(page: Page, householdName: string): Pr
 
 export async function joinWithCode(page: Page, joinCode: string, householdName: string): Promise<void> {
   await page.getByRole("button", { name: "Join" }).click();
-  await page.getByLabel("8-digit code").fill(joinCode);
+  await page.getByLabel("Join code").fill(joinCode);
   await page.getByRole("button", { name: "Join", exact: true }).click();
   await page.getByRole("button", { name: `Go to ${householdName}` }).click();
 }
