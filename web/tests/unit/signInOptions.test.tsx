@@ -34,15 +34,15 @@ describe("signing in on a copy whose extension adds a sign-in option", () => {
     expect(screen.getByText("or")).toBeInTheDocument();
   });
 
-  it("shows the extra option on the make-an-account page too", async () => {
+  it("shows the extra option on the make-an-account page too, telling it which page it is on", async () => {
     // Arrange
-    openSignedOut(anExtensionWithSignInOption(() => <button type="button">Continue with Elsewhere</button>));
+    openSignedOut(anExtensionWithSignInOption(({ isMakingAnAccount }) => <button type="button">{isMakingAnAccount ? "Sign up with Elsewhere" : "Continue with Elsewhere"}</button>));
 
     // Act
     await userEvent.click(screen.getByRole("link", { name: "Make an account" }));
 
     // Assert
-    expect(screen.getByRole("button", { name: "Continue with Elsewhere" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign up with Elsewhere" })).toBeInTheDocument();
   });
 
   it("lets the option show its own screen in place of the sign-in page", async () => {

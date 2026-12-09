@@ -12,6 +12,7 @@ export interface AccountMenuItemProps {
 }
 
 export interface SignInOptionProps {
+  isMakingAnAccount: boolean;
   onSignedIn: () => void;
   onRecoveryCode: (recoveryCode: string) => void;
   onCodeNeeded: (signInToken: string) => void;
