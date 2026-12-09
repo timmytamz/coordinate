@@ -14,7 +14,7 @@ Agents are the main way to use Coordinate, so every flow in the dashboard has a 
 | Remember what you talked about | `post_conversation_note`, `read_inbox` |
 | See and undo changes | `recent_changes`, `undo_change` |
 | Run your household | `household_overview`, `make_join_code`, `rename_household`, `remove_person`, `make_owner`, `leave_household`, `delete_household`, `read_event_log` |
-| Big actions wait for a person | Deleting the household, downloading or restoring a backup, making an owner, invite links and join codes, and paid replies only run after the person taps Allow once in the app. The AI is told to ask them, then calls the same tool again within 30 minutes. `list_asks_for_my_person` shows where each ask stands; no tool can answer one |
+| Big actions wait for a person | Deleting the household, downloading or restoring a backup, making an owner, removing a person, spreadsheet downloads, invite links and join codes, and paid replies only run after the person taps Allow once in the app. The AI is told to ask them, then calls the same tool again within 30 minutes. `list_asks_for_my_person` shows where each ask stands; no tool can answer one |
 | Start or join another household | `list_my_households`, `start_household`, `join_household` (each gives a new key for that household), `replace_my_key` |
 | Ping someone now, or remind them later | `ping_someone`, `list_pings`, `mark_ping_read`, `set_reminder`, `list_reminders`, `cancel_reminder`, `restore_reminder` |
 | Choose what reaches you | `notification_settings`, `change_notification_settings` |
