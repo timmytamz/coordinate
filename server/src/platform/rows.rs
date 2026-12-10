@@ -28,10 +28,18 @@ pub async fn fetch_optional<T>(
     read: fn(&Row) -> HouseholdResult<T>,
 ) -> HouseholdResult<Option<T>> {
     let mut rows = connection.query(statement, values).await?;
-    match rows.next().await? {
-        Some(row) => Ok(Some(read(&row)?)),
-        None => Ok(None),
-    }
+    let first = match rows.next().await? {
+        Some(row) => Some(read(&row)?),
+        None => None,
+    };
+    read_to_the_end(&mut rows).await?;
+    Ok(first)
+}
+
+// why: dropping a Turso reply part-read cuts the stream before a write commits, so the next statement on it fails
+async fn read_to_the_end(rows: &mut libsql::Rows) -> HouseholdResult<()> {
+    while rows.next().await?.is_some() {}
+    Ok(())
 }
 
 pub fn stored_time(moment: NaiveDateTime) -> String {
