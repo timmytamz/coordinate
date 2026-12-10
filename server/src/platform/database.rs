@@ -1,5 +1,6 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::time::{Duration, Instant};
 
 use libsql::{Builder, Connection};
 use tokio::sync::{Mutex, MutexGuard};
@@ -16,12 +17,23 @@ const WRITE_THROUGH: &str = "PRAGMA wal_checkpoint(TRUNCATE);";
 const CHECK_LINKS: &str = "PRAGMA foreign_keys = ON;";
 const IN_MEMORY: &str = ":memory:";
 const CLOUD_CONNECTIONS: usize = 6;
+// why: Turso drops a connection's stream after a short idle spell, so a warm server reusing it gets "stream not found"
+const TURSO_IDLE_LIMIT: Duration = Duration::from_secs(5);
+
+pub(crate) type Reconnect = Arc<dyn Fn() -> libsql::Result<Connection> + Send + Sync>;
+
+struct Freshness {
+    reconnect: Reconnect,
+    idle_limit: Duration,
+    last_used: Vec<std::sync::Mutex<Instant>>,
+}
 
 #[derive(Clone)]
 pub struct Database {
     connections: Arc<Vec<Mutex<Connection>>>,
     next_to_wait_for: Arc<AtomicUsize>,
     is_in_the_cloud: bool,
+    freshness: Option<Arc<Freshness>>,
 }
 
 impl Database {
@@ -38,7 +50,11 @@ impl Database {
                 let connections = (0..CLOUD_CONNECTIONS)
                     .map(|_| cloud.connect())
                     .collect::<Result<Vec<_>, _>>()?;
-                Database::prepare_all(connections, None).await
+                let cloud = Arc::new(cloud);
+                let reconnect: Reconnect = Arc::new(move || cloud.connect());
+                Ok(Database::prepare_all(connections, None)
+                    .await?
+                    .reconnecting_after(TURSO_IDLE_LIMIT, reconnect))
             }
         }
     }
@@ -72,7 +88,41 @@ impl Database {
             connections: Arc::new(connections.into_iter().map(Mutex::new).collect()),
             next_to_wait_for: Arc::default(),
             is_in_the_cloud: local_settings.is_none(),
+            freshness: None,
         })
+    }
+
+    pub(crate) fn reconnecting_after(
+        mut self,
+        idle_limit: Duration,
+        reconnect: Reconnect,
+    ) -> Database {
+        let last_used = self
+            .connections
+            .iter()
+            .map(|_| std::sync::Mutex::new(Instant::now()))
+            .collect();
+        self.freshness = Some(Arc::new(Freshness {
+            reconnect,
+            idle_limit,
+            last_used,
+        }));
+        self
+    }
+
+    fn freshen(&self, slot: usize, connection: &mut MutexGuard<'_, Connection>) {
+        let Some(freshness) = &self.freshness else {
+            return;
+        };
+        let Ok(mut last_used) = freshness.last_used[slot].lock() else {
+            return;
+        };
+        if last_used.elapsed() >= freshness.idle_limit
+            && let Ok(fresh) = (freshness.reconnect)()
+        {
+            **connection = fresh;
+        }
+        *last_used = Instant::now();
     }
 
     pub fn is_in_the_cloud(&self) -> bool {
@@ -81,20 +131,28 @@ impl Database {
 
     // why: each Turso round trip is slow, so requests take whichever connection is free instead of queueing behind one
     pub async fn lock(&self) -> MutexGuard<'_, Connection> {
-        if let Some(free) = self
+        let (slot, mut connection) = match self
             .connections
             .iter()
-            .find_map(|connection| connection.try_lock().ok())
+            .enumerate()
+            .find_map(|(slot, connection)| connection.try_lock().ok().map(|free| (slot, free)))
         {
-            return free;
-        }
-        let turn = self.next_to_wait_for.fetch_add(1, Ordering::Relaxed);
-        self.connections[turn % self.connections.len()].lock().await
+            Some(free) => free,
+            None => {
+                let slot =
+                    self.next_to_wait_for.fetch_add(1, Ordering::Relaxed) % self.connections.len();
+                (slot, self.connections[slot].lock().await)
+            }
+        };
+        self.freshen(slot, &mut connection);
+        connection
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
 
     use libsql::Builder;
@@ -115,5 +173,66 @@ mod tests {
         let second = tokio::time::timeout(Duration::from_millis(200), database.lock()).await;
 
         assert!(second.is_ok());
+    }
+
+    async fn shared_file_database() -> (tempfile::TempDir, libsql::Database) {
+        let folder = tempfile::tempdir().expect("a temporary folder");
+        let file = Builder::new_local(folder.path().join("shared.db"))
+            .build()
+            .await
+            .expect("a database file");
+        (folder, file)
+    }
+
+    fn counting_reconnect(
+        file: Arc<libsql::Database>,
+        count: Arc<AtomicUsize>,
+    ) -> super::Reconnect {
+        Arc::new(move || {
+            count.fetch_add(1, Ordering::SeqCst);
+            file.connect()
+        })
+    }
+
+    #[tokio::test]
+    async fn a_cloud_connection_left_idle_too_long_is_swapped_for_a_fresh_one() {
+        let (_folder, file) = shared_file_database().await;
+        let file = Arc::new(file);
+        let reconnects = Arc::new(AtomicUsize::new(0));
+        let database = Database::prepare_all(vec![file.connect().unwrap()], None)
+            .await
+            .unwrap()
+            .reconnecting_after(
+                Duration::ZERO,
+                counting_reconnect(file.clone(), reconnects.clone()),
+            );
+
+        drop(database.lock().await);
+        let fresh = database.lock().await;
+        let still_answers = fresh.query("SELECT 1", ()).await.is_ok();
+
+        assert_eq!(
+            (reconnects.load(Ordering::SeqCst) >= 1, still_answers),
+            (true, true)
+        );
+    }
+
+    #[tokio::test]
+    async fn a_connection_used_again_soon_is_kept() {
+        let (_folder, file) = shared_file_database().await;
+        let file = Arc::new(file);
+        let reconnects = Arc::new(AtomicUsize::new(0));
+        let database = Database::prepare_all(vec![file.connect().unwrap()], None)
+            .await
+            .unwrap()
+            .reconnecting_after(
+                Duration::from_secs(60),
+                counting_reconnect(file.clone(), reconnects.clone()),
+            );
+
+        drop(database.lock().await);
+        drop(database.lock().await);
+
+        assert_eq!(reconnects.load(Ordering::SeqCst), 0);
     }
 }
