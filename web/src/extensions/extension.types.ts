@@ -36,4 +36,5 @@ export interface Extensions {
   helpSections?: HelpSection[];
   signInOptions?: ComponentType<SignInOptionProps>[];
   signedInGate?: ComponentType<SignedInGateProps>;
+  signedOutFooter?: ComponentType;
 }

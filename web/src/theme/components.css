@@ -150,3 +150,4 @@ button.sidebar-home, button.sidebar-link { background: none; border: 0; font: in
 .sign-in-options { display: grid; gap: 12px; }
 .or-divider { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: 13px; }
 .or-divider::before, .or-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.signed-out-footer { margin-top: 16px; text-align: center; font-size: 0.85rem; }
