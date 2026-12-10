@@ -1,6 +1,5 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::{Duration, Instant};
 
 use libsql::{Builder, Connection};
 use tokio::sync::{Mutex, MutexGuard};
@@ -17,23 +16,15 @@ const WRITE_THROUGH: &str = "PRAGMA wal_checkpoint(TRUNCATE);";
 const CHECK_LINKS: &str = "PRAGMA foreign_keys = ON;";
 const IN_MEMORY: &str = ":memory:";
 const CLOUD_CONNECTIONS: usize = 6;
-// why: Turso drops a connection's stream after a short idle spell, so a warm server reusing it gets "stream not found"
-const TURSO_IDLE_LIMIT: Duration = Duration::from_secs(5);
 
 pub(crate) type Reconnect = Arc<dyn Fn() -> libsql::Result<Connection> + Send + Sync>;
-
-struct Freshness {
-    reconnect: Reconnect,
-    idle_limit: Duration,
-    last_used: Vec<std::sync::Mutex<Instant>>,
-}
 
 #[derive(Clone)]
 pub struct Database {
     connections: Arc<Vec<Mutex<Connection>>>,
     next_to_wait_for: Arc<AtomicUsize>,
     is_in_the_cloud: bool,
-    freshness: Option<Arc<Freshness>>,
+    reconnect: Option<Reconnect>,
 }
 
 impl Database {
@@ -54,7 +45,7 @@ impl Database {
                 let reconnect: Reconnect = Arc::new(move || cloud.connect());
                 Ok(Database::prepare_all(connections, None)
                     .await?
-                    .reconnecting_after(TURSO_IDLE_LIMIT, reconnect))
+                    .fresh_on_every_lock(reconnect))
             }
         }
     }
@@ -88,41 +79,22 @@ impl Database {
             connections: Arc::new(connections.into_iter().map(Mutex::new).collect()),
             next_to_wait_for: Arc::default(),
             is_in_the_cloud: local_settings.is_none(),
-            freshness: None,
+            reconnect: None,
         })
     }
 
-    pub(crate) fn reconnecting_after(
-        mut self,
-        idle_limit: Duration,
-        reconnect: Reconnect,
-    ) -> Database {
-        let last_used = self
-            .connections
-            .iter()
-            .map(|_| std::sync::Mutex::new(Instant::now()))
-            .collect();
-        self.freshness = Some(Arc::new(Freshness {
-            reconnect,
-            idle_limit,
-            last_used,
-        }));
+    // why: a Turso stream can expire between requests (a frozen Lambda's clock stops), giving "stream not found"; a new stream costs no extra round trip
+    pub(crate) fn fresh_on_every_lock(mut self, reconnect: Reconnect) -> Database {
+        self.reconnect = Some(reconnect);
         self
     }
 
-    fn freshen(&self, slot: usize, connection: &mut MutexGuard<'_, Connection>) {
-        let Some(freshness) = &self.freshness else {
-            return;
-        };
-        let Ok(mut last_used) = freshness.last_used[slot].lock() else {
-            return;
-        };
-        if last_used.elapsed() >= freshness.idle_limit
-            && let Ok(fresh) = (freshness.reconnect)()
+    fn freshen(&self, connection: &mut MutexGuard<'_, Connection>) {
+        if let Some(reconnect) = &self.reconnect
+            && let Ok(fresh) = reconnect()
         {
             **connection = fresh;
         }
-        *last_used = Instant::now();
     }
 
     pub fn is_in_the_cloud(&self) -> bool {
@@ -131,20 +103,19 @@ impl Database {
 
     // why: each Turso round trip is slow, so requests take whichever connection is free instead of queueing behind one
     pub async fn lock(&self) -> MutexGuard<'_, Connection> {
-        let (slot, mut connection) = match self
+        let mut connection = match self
             .connections
             .iter()
-            .enumerate()
-            .find_map(|(slot, connection)| connection.try_lock().ok().map(|free| (slot, free)))
+            .find_map(|connection| connection.try_lock().ok())
         {
             Some(free) => free,
             None => {
                 let slot =
                     self.next_to_wait_for.fetch_add(1, Ordering::Relaxed) % self.connections.len();
-                (slot, self.connections[slot].lock().await)
+                self.connections[slot].lock().await
             }
         };
-        self.freshen(slot, &mut connection);
+        self.freshen(&mut connection);
         connection
     }
 }
@@ -195,44 +166,47 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_cloud_connection_left_idle_too_long_is_swapped_for_a_fresh_one() {
+    async fn every_request_to_the_cloud_gets_a_fresh_connection() {
         let (_folder, file) = shared_file_database().await;
         let file = Arc::new(file);
         let reconnects = Arc::new(AtomicUsize::new(0));
         let database = Database::prepare_all(vec![file.connect().unwrap()], None)
             .await
             .unwrap()
-            .reconnecting_after(
-                Duration::ZERO,
-                counting_reconnect(file.clone(), reconnects.clone()),
-            );
+            .fresh_on_every_lock(counting_reconnect(file.clone(), reconnects.clone()));
 
         drop(database.lock().await);
-        let fresh = database.lock().await;
-        let still_answers = fresh.query("SELECT 1", ()).await.is_ok();
+        drop(database.lock().await);
 
-        assert_eq!(
-            (reconnects.load(Ordering::SeqCst) >= 1, still_answers),
-            (true, true)
-        );
+        assert_eq!(reconnects.load(Ordering::SeqCst), 2);
     }
 
     #[tokio::test]
-    async fn a_connection_used_again_soon_is_kept() {
+    async fn a_fresh_cloud_connection_still_answers() {
         let (_folder, file) = shared_file_database().await;
         let file = Arc::new(file);
-        let reconnects = Arc::new(AtomicUsize::new(0));
         let database = Database::prepare_all(vec![file.connect().unwrap()], None)
             .await
             .unwrap()
-            .reconnecting_after(
-                Duration::from_secs(60),
-                counting_reconnect(file.clone(), reconnects.clone()),
-            );
+            .fresh_on_every_lock(counting_reconnect(file.clone(), Arc::default()));
 
-        drop(database.lock().await);
-        drop(database.lock().await);
+        let fresh = database.lock().await;
 
-        assert_eq!(reconnects.load(Ordering::SeqCst), 0);
+        assert!(fresh.query("SELECT 1", ()).await.is_ok());
+    }
+
+    #[tokio::test]
+    async fn a_file_on_this_computer_keeps_its_one_connection() {
+        let database = Database::in_memory().await.unwrap();
+        database
+            .lock()
+            .await
+            .execute("CREATE TEMP TABLE kept (id INTEGER)", ())
+            .await
+            .unwrap();
+
+        let same = database.lock().await;
+
+        assert!(same.query("SELECT id FROM kept", ()).await.is_ok());
     }
 }
