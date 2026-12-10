@@ -56,6 +56,10 @@ impl CloudDatabase {
             .expect("the Vercel function starts")
     }
 
+    pub async fn connection(&self) -> Connection {
+        connect(&self.location).await
+    }
+
     pub async fn already_holds(&self, statements: &str) {
         connect(&self.location)
             .await

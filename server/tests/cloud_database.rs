@@ -78,3 +78,43 @@ async fn a_home_from_version_0_1_upgrades_on_a_database_that_checks_links_like_t
 
     assert!(upgrade.is_ok(), "{:?}", upgrade.err());
 }
+
+const TIMES_TO_BEAT_A_RACE: i64 = 20;
+
+fn ticket_number(row: &libsql::Row) -> coordinate::platform::errors::HouseholdResult<i64> {
+    Ok(row.get(0)?)
+}
+
+#[tokio::test]
+async fn a_row_taken_with_delete_returning_is_gone_and_the_next_write_on_that_connection_works() {
+    let database = CloudDatabase::empty().await;
+    let connection = database.connection().await;
+    connection
+        .execute("CREATE TABLE tickets (number INTEGER PRIMARY KEY)", ())
+        .await
+        .expect("table");
+
+    let mut taken = Vec::new();
+    for number in 1..=TIMES_TO_BEAT_A_RACE {
+        connection
+            .execute("INSERT INTO tickets (number) VALUES (?1)", [number])
+            .await
+            .expect("the write after taking a ticket");
+        taken.push(
+            coordinate::platform::rows::fetch_optional(
+                &connection,
+                "DELETE FROM tickets WHERE number = ?1 RETURNING number",
+                [number],
+                ticket_number,
+            )
+            .await
+            .expect("taking a ticket"),
+        );
+    }
+    let left =
+        coordinate::platform::rows::count_of(&connection, "SELECT COUNT(*) FROM tickets", ())
+            .await
+            .expect("count");
+
+    assert_eq!((taken.len() as i64, left), (TIMES_TO_BEAT_A_RACE, 0));
+}
