@@ -32,7 +32,7 @@ pub fn catalogue() -> Vec<Value> {
         ),
         tool(
             "download_spreadsheet",
-            "Owners only. One list as CSV text for a spreadsheet. Spreadsheets can't be restored; use download_backup for that.",
+            "Owners only. One list as CSV text for a spreadsheet. Spreadsheets can't be restored; use download_backup for that. Waits until your person taps Allow once in Coordinate, then call it again with the same details.",
             json!({ "list": { "type": "string", "enum": ["chores", "inventory", "shopping"] } }),
             &["list"],
         ),

@@ -3,6 +3,7 @@ use std::collections::HashMap;
 use chrono::{NaiveDate, NaiveDateTime};
 
 use super::model::{DownloadedFile, SpreadsheetList};
+use crate::asking_first::big_actions::downloading_a_spreadsheet;
 use crate::chores::model::Chore;
 use crate::chores::requests::DayRange;
 use crate::household::Household;
@@ -161,6 +162,8 @@ impl Household {
         list: SpreadsheetList,
     ) -> HouseholdResult<String> {
         require_owner(actor)?;
+        self.ask_first(actor, &downloading_a_spreadsheet(file_part(list)))
+            .await?;
         let names: NamesById = self
             .members()
             .await?

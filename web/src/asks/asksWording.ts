@@ -18,7 +18,7 @@ const OFFLINE = "You’re offline, so your AI is still waiting. Reconnect, then 
 export const WAITING_WORDS = "Nothing happens until you answer. Your AI can’t answer for you.";
 export const ALLOWED_WORDS = "It has 30 minutes to do it, once. Go back to your AI and tell it you’ve allowed it.";
 export const NOT_YOU_WORDS = "If you didn’t ask your AI for this, tap Don’t allow. Closing this leaves your AI waiting.";
-export const HISTORY_WORDS = "Big actions wait for your answer: deleting the household, backups, new owners, invites and paid replies. Only you see this list. Kept 30 days.";
+export const HISTORY_WORDS = "Big actions wait for your answer: deleting the household, backups and spreadsheets, new owners, removing people, invites and paid replies. Only you see this list. Kept 30 days.";
 export const NO_ASKS_WORDS = "Your AIs haven’t asked for anything big in the last 30 days.";
 
 export function stateLabel(state: AskState): string {

@@ -60,7 +60,8 @@ async fn an_agent_can_manage_a_household() {
     let (sam_id, sam_key) = home.invite_sam().await;
 
     let before = agent(&home, "household_overview", json!({})).await.json();
-    agent(&home, "remove_person", json!({"person_id": sam_id})).await;
+    home.alex_agent_uses_once_allowed("remove_person", json!({"person_id": sam_id}))
+        .await;
     let new_code = agent_once_allowed(&home, "make_join_code").await.json();
     let with_sam_key = home.with_key(&sam_key, "GET", "/api/items", None).await;
 

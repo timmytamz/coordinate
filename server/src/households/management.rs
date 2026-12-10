@@ -1,6 +1,8 @@
 use super::store::{delete_household, household_with_id, rename_household};
 use crate::accounts::rules::tidy_name;
-use crate::asking_first::big_actions::{deleting_the_household, making_an_owner};
+use crate::asking_first::big_actions::{
+    deleting_the_household, making_an_owner, removing_a_person,
+};
 use crate::household::Household;
 use crate::members::history_store::hand_over_history;
 use crate::members::model::{Access, Actor, Role};
@@ -53,8 +55,7 @@ impl Household {
         if member_id == actor.member.id {
             return invalid("To leave, use Leave instead");
         }
-        let connection = self.database.lock().await;
-        let member = member_in(&connection, &self.id, member_id)
+        let member = member_in(&*self.database.lock().await, &self.id, member_id)
             .await?
             .ok_or_else(|| HouseholdError::NotFound("That person".into()))?;
         if member.role == Role::Owner {
@@ -62,7 +63,14 @@ impl Household {
                 "Owners can't remove another owner".into(),
             ));
         }
-        mark_left(&connection, member_id, &stored_time(self.clock.now())).await
+        let removing = removing_a_person(&member.id, &member.name, &self.name().await?);
+        self.ask_first(actor, &removing).await?;
+        mark_left(
+            &*self.database.lock().await,
+            member_id,
+            &stored_time(self.clock.now()),
+        )
+        .await
     }
 
     pub async fn make_owner(&self, actor: &Actor, member_id: &str) -> HouseholdResult<()> {

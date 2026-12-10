@@ -57,6 +57,26 @@ pub fn making_an_owner(person_id: &str, person_name: &str) -> BigAction {
     }
 }
 
+pub fn removing_a_person(person_id: &str, person_name: &str, household_name: &str) -> BigAction {
+    big_action(
+        "remove_person",
+        person_id,
+        format!("remove {person_name} from {household_name}"),
+        format!(
+            "{person_name} loses access straight away and their AI's key stops working. They can come back with a new invite."
+        ),
+    )
+}
+
+pub fn downloading_a_spreadsheet(list_name: &str) -> BigAction {
+    big_action(
+        "download_spreadsheet",
+        list_name,
+        format!("download the {list_name} list as a spreadsheet"),
+        format!("It gets a copy of everything on the {list_name} list."),
+    )
+}
+
 pub fn making_an_invite_link(household_name: &str) -> BigAction {
     big_action(
         "invite_link",

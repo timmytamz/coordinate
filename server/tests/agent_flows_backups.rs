@@ -47,7 +47,7 @@ async fn an_agent_can_download_one_list_as_a_spreadsheet() {
 
     let answer = filled
         .home
-        .alex_agent_uses("download_spreadsheet", json!({"list": "shopping"}))
+        .alex_agent_uses_once_allowed("download_spreadsheet", json!({"list": "shopping"}))
         .await;
 
     assert!(!answer.is_error);
