@@ -1,6 +1,6 @@
 .search-pill { display: flex; align-items: center; gap: 8px; min-height: var(--touch); margin: 0 0 10px; padding: 0 12px; border: 1px solid transparent; border-radius: 999px; background: var(--well); font: 500 14px var(--sans); color: var(--muted); cursor: pointer; box-shadow: var(--shadow-pressed); }
 .search-shortcut { margin-left: auto; font-size: 11px; padding: 2px 6px; border-radius: var(--radius-small); background: var(--stone); color: var(--ink); }
-.search-button { position: absolute; top: 24px; right: 124px; z-index: 25; width: var(--touch); height: var(--touch); border-radius: 50%; border: 1px solid transparent; display: grid; place-items: center; color: var(--ink); background: var(--raised); cursor: pointer; box-shadow: var(--shadow-raised); }
+.search-button { position: absolute; top: 24px; right: 124px; z-index: 15; width: var(--touch); height: var(--touch); border-radius: 50%; border: 1px solid transparent; display: grid; place-items: center; color: var(--ink); background: var(--raised); cursor: pointer; box-shadow: var(--shadow-raised); }
 .search-sheet { position: fixed; z-index: 30; left: 50%; top: 12vh; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); max-height: 76vh; overflow-y: auto; box-sizing: border-box; background: var(--page); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
 .search-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .search-close { width: var(--touch); height: var(--touch); border-radius: 50%; border: 1px solid transparent; background: var(--raised); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: var(--shadow-raised); }
@@ -19,6 +19,7 @@
 .search-kind-meal, .search-kind-meal_plan { background: var(--pink); }
 .search-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .search-empty p { margin: 0; }
+.search-empty .button { white-space: normal; text-align: center; padding: 8px 14px; max-width: 100%; }
 [data-found] { background: var(--butter) !important; outline: 2px solid var(--ink); outline-offset: -2px; }
 
 @media (max-width: 720px) {

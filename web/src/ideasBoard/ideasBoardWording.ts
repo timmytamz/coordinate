@@ -17,18 +17,21 @@ export const BOARD_KIND_CHOICES: Choice[] = [
 ];
 
 export const BOARD_EXPLAINER =
-  "Ideas and problems people chose to share, checked by the Coordinate team before they show. No names or emails. Vote for what you want most; one vote each, and you can take it back.";
+  "Anonymous ideas and bugs reviewed by our team. Vote for what you’d like most—you can change your vote anytime.";
 
 export const BOARD_TICK_HINT =
-  "Only your words and the kind show, never your name or email. The team checks it first and may leave it off. Off unless you tick it.";
+  "Only your message and category appear after review—never your name or email.";
 
 export function votesLabel(votes: number): string {
   return votes === 1 ? "1 vote" : `${votes.toLocaleString("en-AU")} votes`;
 }
 
 export function voteButtonLabel(idea: BoardIdea): string {
+  const words = idea.message.trim().split(/\s+/);
+  const snippet = words.length > 8 ? `${words.slice(0, 8).join(" ")}…` : words.join(" ");
+  if (idea.status === "done") return `Voting closed for “${snippet}”, ${votesLabel(idea.votes)}`;
   const action = idea.has_my_vote ? "Remove your vote for" : "Vote for";
-  return `${action} “${idea.message}”, ${votesLabel(idea.votes)}`;
+  return `${action} “${snippet}”, ${votesLabel(idea.votes)}`;
 }
 
 export function sharedMonthLabel(sharedMonth: string): string {

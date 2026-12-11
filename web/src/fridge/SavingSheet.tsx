@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import type { SavedFor } from "../api/household.types";
 import { Button } from "../ui/Button";
 import { StatusNote } from "../ui/Note";
@@ -24,12 +24,17 @@ function SavingCard({ saving, onUsed, onFreed }: { saving: SavedFor; onUsed: () 
   );
 }
 
+function formatList(items: string[]): string {
+  if (items.length <= 2) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 function NoneFree({ props }: { props: SavingSheetProps }) {
-  const holders = (props.item.saved_for ?? []).map((saving) => saving.by);
-  const names = [...new Set(holders)].join(" and ");
+  const uniqueHolders = [...new Set((props.item.saved_for ?? []).map((saving) => saving.by))];
+  const names = formatList(uniqueHolders);
   const words = props.item.is_over_saved
-    ? `Some saved ${props.item.name} got used, so there isn’t enough for everyone. Have a quick word, free one, or add more to shopping.`
-    : `None free: ${names} ${holders.length === 1 ? "has" : "have"} it saved. Ask first, or add one to shopping.`;
+    ? `Not enough ${props.item.name} left for everyone who saved it. Check in, free a share, or add more to shopping.`
+    : `None free: ${names} ${uniqueHolders.length === 1 ? "has" : "have"} it saved. Ask first, or add more to shopping.`;
   return (
     <>
       <p className="muted">{words}</p>
@@ -60,12 +65,16 @@ export function SavingSheet(props: SavingSheetProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [shortBy, setShortBy] = useState<string | null>(null);
   const saved = item.saved_for ?? [];
-  const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
   const afterSaving = (short: string | null) => { setIsSaving(false); setShortBy(short); props.onSaved(); };
   return (
     <>
       <button type="button" className="sheet-backdrop sheet-dim" aria-hidden="true" tabIndex={-1} onClick={onClose} />
-      <section role="dialog" aria-label={item.name} className="ping-sheet saving-sheet" onKeyDown={closeOnEscape}>
+      <section role="dialog" aria-modal="true" aria-label={item.name} className="ping-sheet saving-sheet">
         <h2 className="sheet-title">{item.name}</h2>
         <span className="muted mono">{amountLabel(item)} here{savedSummary(item) && ` · ${savedSummary(item)}`}</span>
         {shortBy && <StatusNote>{shortfallNote(item.name, shortBy)}</StatusNote>}

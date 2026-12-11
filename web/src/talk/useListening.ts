@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listeningEngine } from "./listeningEngine";
 import type { HeardSpeech, ListeningSession, ListeningWindow } from "./talk.types";
 import type { Listening } from "./talkViews.types";
@@ -11,6 +11,7 @@ export function useListening(onHeard: (text: string) => void): Listening {
   const engine = listeningEngine(window as unknown as ListeningWindow);
   const session = useRef<ListeningSession | null>(null);
   const [isListening, setIsListening] = useState(false);
+  useEffect(() => () => session.current?.stop(), []);
   const start = () => {
     if (!engine) return;
     const listening = new engine();
@@ -20,8 +21,15 @@ export function useListening(onHeard: (text: string) => void): Listening {
     listening.onend = () => setIsListening(false);
     session.current = listening;
     setIsListening(true);
-    listening.start();
+    try {
+      listening.start();
+    } catch {
+      setIsListening(false);
+    }
   };
-  const stop = () => session.current?.stop();
+  const stop = () => {
+    setIsListening(false);
+    session.current?.stop();
+  };
   return { isAvailable: engine !== null, isListening, start, stop };
 }

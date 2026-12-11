@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import { Button } from "../ui/Button";
+import { CloseIcon } from "../ui/Icons";
 import { ProblemNote } from "../ui/Note";
 import { characterCount, LONGEST_PING_CHARACTERS, QUICK_PINGS } from "./pingWording";
 import type { PingTarget, PingTiming } from "./pingSheet.types";
@@ -23,14 +25,24 @@ export function PingSheet({ target, onClose }: PingSheetProps) {
   const sending = usePingSending(target, onClose);
   const { message, setMessage, timing, setTiming, when, setWhen, problem, isSending, send } = sending;
   const sendLabel = timing === "now" ? "Send ping" : "Set reminder";
+  const hasMessageError = Boolean(problem && !message.trim());
+  const hasWhenError = Boolean(problem && timing === "later" && !when);
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
   return (
     <>
       <button type="button" className="sheet-backdrop sheet-dim" aria-hidden="true" tabIndex={-1} onClick={onClose} />
-      <form role="dialog" aria-label={sheetTitle(target, timing)} className="ping-sheet" onSubmit={send} noValidate>
-        <h2 className="sheet-title">{sheetTitle(target, timing)}</h2>
+      <form role="dialog" aria-modal="true" aria-label={sheetTitle(target, timing)} className="ping-sheet" onSubmit={send} noValidate>
+        <div className="sheet-head">
+          <h2 className="sheet-title">{sheetTitle(target, timing)}</h2>
+          <Button aria-label="Close" className="round-button" onClick={onClose}><CloseIcon /></Button>
+        </div>
         <label className="field field-strong">
           What’s up?
-          <textarea className="input textarea" rows={3} maxLength={LONGEST_PING_CHARACTERS} value={message} onChange={(event) => setMessage(event.target.value)} aria-invalid={problem ? "true" : "false"} />
+          <textarea className="input textarea" rows={3} maxLength={LONGEST_PING_CHARACTERS} value={message} onChange={(event) => setMessage(event.target.value)} aria-invalid={hasMessageError ? "true" : "false"} />
         </label>
         <span className="mono muted">{target.isYou ? characterCount(message) : `${target.person.name} sees this on their lock screen. ${characterCount(message)}`}</span>
         {!target.isYou && (
@@ -46,7 +58,7 @@ export function PingSheet({ target, onClose }: PingSheetProps) {
         {timing === "later" && (
           <label className="field">
             When
-            <input className="input" type="datetime-local" value={when} onChange={(event) => setWhen(event.target.value)} />
+            <input className="input" type="datetime-local" value={when} onChange={(event) => setWhen(event.target.value)} aria-invalid={hasWhenError ? "true" : "false"} />
           </label>
         )}
         {problem && <ProblemNote>{problem}</ProblemNote>}

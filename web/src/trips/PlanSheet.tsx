@@ -49,7 +49,7 @@ export function PlanSheet({ trip, day, controls, onClose }: PlanSheetProps) {
           <input type="checkbox" name="is_booked" checked={isBooked} onChange={(event) => setIsBooked(event.target.checked)} />
           It’s booked
         </label>
-        <p className="trip-small">A cost here also goes on Costs, paid by you and split between everyone.</p>
+        <p className="trip-small">Adding a cost also logs it under Costs, split evenly.</p>
         {problem && <ProblemNote>{problem}</ProblemNote>}
         <Button type="submit" isStrong isPill disabled={isBusy}>Add to {weekday}</Button>
       </form>

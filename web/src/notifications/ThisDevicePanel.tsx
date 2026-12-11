@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { notificationsApi } from "../api/notifications";
 import { Button } from "../ui/Button";
-import { EmptyNote } from "../ui/Note";
+import { StatusNote } from "../ui/Note";
 import { Panel } from "../ui/Panel";
 import { useToast } from "../ui/Toast";
 import type { DeviceBanners, DeviceBannerState } from "./bannerSupport.types";
@@ -16,9 +16,9 @@ function Situation({ title, detail, children }: { title: string; detail: string;
 }
 
 const EXPLAINED: Partial<Record<DeviceBannerState, { title: string; detail: string }>> = {
-  "needs-home-screen": { title: "Add Coordinate to your Home Screen first", detail: "Needs iOS 16.4 or later. In Safari tap Share (the square with an arrow), then Add to Home Screen. Open Coordinate from your Home Screen and come back here." },
-  blocked: { title: "Notifications are blocked", detail: "Turn them on in settings whenever you like. iPhone: Settings › Notifications › Coordinate. Chrome or Edge: the icon left of the address › Notifications › Allow." },
-  unsupported: { title: "This browser can’t show notifications", detail: "On iPhone, add Coordinate to your Home Screen. On a computer, try Chrome, Edge, Firefox or Safari." },
+  "needs-home-screen": { title: "Add Coordinate to your Home Screen first", detail: "In Safari, tap Share › Add to Home Screen, then reopen Coordinate from there (iOS 16.4+)." },
+  blocked: { title: "Notifications are blocked", detail: "Enable in Settings › Notifications › Coordinate (iPhone) or your browser’s site settings." },
+  unsupported: { title: "This browser can’t show notifications", detail: "Use Chrome, Edge, Firefox, or Safari, or add to Home Screen on iPhone." },
 };
 
 export function ThisDevicePanel({ banners }: { banners: DeviceBanners }) {
@@ -31,7 +31,7 @@ export function ThisDevicePanel({ banners }: { banners: DeviceBanners }) {
   };
   return (
     <Panel title="This device" tone="cream">
-      {state === "checking" && <EmptyNote>Checking this device…</EmptyNote>}
+      {state === "checking" && <StatusNote>Checking this device…</StatusNote>}
       {state === "off" && <Situation title="Notifications are off here" detail="Turn on to get pings and reminders as banners"><Button isStrong onClick={turnOn}>Turn on</Button></Situation>}
       {state === "asking" && <Situation title="Asking your device…" detail="Choose Allow on the pop-up"><Button isStrong disabled>Turn on</Button></Situation>}
       {state === "failed" && <Situation title="Couldn’t turn on" detail="Check your connection and try again"><Button isStrong onClick={turnOn}>Try again</Button></Situation>}

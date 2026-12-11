@@ -8,20 +8,24 @@ import { ChoreFields, choreDraftFrom } from "./ChoreFields";
 
 export function NewChoreForm({ members, onAdded, onCancel }: { members: Member[]; onAdded: () => void; onCancel: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsBusy(true);
     try {
       await household.addChore(choreDraftFrom(new FormData(event.currentTarget)));
       onAdded();
     } catch (failure) {
       setProblem(failure instanceof ApiProblem ? failure.message : "That didn't save.");
+    } finally {
+      setIsBusy(false);
     }
   };
   return (
     <form className="form form-sheet" onSubmit={add} aria-label="New chore">
       <ChoreFields members={members} />
       {problem && <ProblemNote>{problem}</ProblemNote>}
-      <FormActions submitLabel="Add chore" onCancel={onCancel} />
+      <FormActions submitLabel="Add chore" onCancel={onCancel} isBusy={isBusy} />
     </form>
   );
 }

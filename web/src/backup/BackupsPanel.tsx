@@ -14,7 +14,7 @@ import { NothingToAdd, RestorePreview } from "./RestoreDialogs";
 import { SpreadsheetsDialog } from "./SpreadsheetsDialog";
 import { useRestore } from "./useRestore";
 
-const WHATS_IN_IT = "Chores, inventory, shopping, notes and the list of changes. Never passwords, keys, emails, pings or reminders. Keep it private: it holds everyone's things.";
+const WHATS_IN_IT = "Includes chores, inventory, shopping, notes, and history—never passwords, keys, or emails. Keep it private.";
 const EXTRA_COPIES: Record<Hosting, string> = {
   home: "This computer also saves a copy every night and keeps 14 of them.",
   cloud: "On the cloud, Coordinate also keeps 24 hours of history for you.",
@@ -28,9 +28,9 @@ interface BackupsPanelProps {
 function StatusLine({ state, status }: { state: RestoreState; status: BackupStatus }) {
   if (state.stage === "checking") return <Row><strong>Checking {state.fileName}…</strong> · Nothing changes yet</Row>;
   if (state.stage === "restored") {
-    return <Row><strong>Restored {thingsCount(totalOf(state.summary.adds))} from the {shortDate(state.summary.made_at)} backup</strong> · Find them on Chores, Inventory and Shopping. Undo any one in Recent changes.</Row>;
+    return <Row><strong>Restored {thingsCount(totalOf(state.summary.adds))} from the {shortDate(state.summary.made_at)} backup</strong> · Find them on Chores, Inventory and Shopping. Undo any one in What changed.</Row>;
   }
-  if (state.stage === "problem") return <ProblemNote><strong>{state.title}</strong> · {state.detail}</ProblemNote>;
+  if (state.stage === "problem") return <ProblemNote><strong>{state.title}</strong>{state.detail && ` · ${state.detail}`}</ProblemNote>;
   const line = lastBackupLine(status, localToday());
   return <Row><strong>{line.title}</strong> · {line.detail}</Row>;
 }

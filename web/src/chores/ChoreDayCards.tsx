@@ -32,7 +32,7 @@ function DayCard({ day, today }: { day: ChoreDay; today: string }) {
       {day.chores.map(({ chore, personName, colour }) => (
         <div key={chore.id} className="row">
           <span><ChoreName chore={chore} /> <Chip text={personName} tone={colour} /></span>
-          <span className="row-end">{chore.starts_at && clockTime(chore.starts_at)} · {chore.minutes} min</span>
+          <span className="row-end">{[chore.starts_at && clockTime(chore.starts_at), `${chore.minutes} min`].filter(Boolean).join(" · ")}</span>
         </div>
       ))}
     </section>

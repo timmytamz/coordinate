@@ -15,28 +15,31 @@ interface MealPrepPlanProps {
   onCancelled: () => void;
 }
 
-type Open = { meal: PlannedMeal; isCooking: boolean } | null;
+type Open = { mealId: string; isCooking: boolean } | null;
 
 export function MealPrepPlan({ plan, onCooked, onBought, onCancelled }: MealPrepPlanProps) {
   const [open, setOpen] = useState<Open>(null);
+  const openMeal = open ? plan.meals.find((meal) => meal.id === open.mealId) ?? null : null;
   const nextId = nextMealToCook(plan, localToday());
+  const dishWords = `${plan.meals.length} ${plan.meals.length === 1 ? "dish" : "dishes"}`;
+  const homeWords = `${plan.from_home_count} ${plan.from_home_count === 1 ? "thing" : "things"} from home`;
   return (
     <div className="meal-prep">
       <div>
         <h2 className="meal-prep-title">{plan.title}</h2>
-        <span className="muted">{plan.meals.length} dishes · {plan.from_home_count} things from home · {plan.to_buy_count} to buy</span>
+        <span className="muted">{dishWords} · {homeWords} · {plan.to_buy_count} to buy</span>
       </div>
       <BudgetPanel plan={plan} />
       <div className="dish-cards">
         {plan.meals.map((meal) => (
-          <DayCard key={meal.id} meal={meal} isNext={meal.id === nextId} onOpen={() => setOpen({ meal, isCooking: false })} onCooked={(from) => onCooked(meal, from)} />
+          <DayCard key={meal.id} meal={meal} isNext={meal.id === nextId} onOpen={() => setOpen({ mealId: meal.id, isCooking: false })} onCooked={(from) => onCooked(meal, from)} />
         ))}
       </div>
       <ToBuyForMealPrep plan={plan} onBought={onBought} />
       <AlreadyAtHome plan={plan} />
       <div className="sheet-actions"><CancelPlan plan={plan} onCancelled={onCancelled} /></div>
-      {open && !open.isCooking && <DishSheet meal={open.meal} onClose={() => setOpen(null)} onStartCooking={() => setOpen({ meal: open.meal, isCooking: true })} />}
-      {open?.isCooking && <CookMode meal={open.meal} onClose={() => setOpen(null)} />}
+      {openMeal && !open?.isCooking && <DishSheet meal={openMeal} onClose={() => setOpen(null)} onStartCooking={() => setOpen({ mealId: openMeal.id, isCooking: true })} />}
+      {openMeal && open?.isCooking && <CookMode meal={openMeal} onClose={() => setOpen(null)} />}
     </div>
   );
 }

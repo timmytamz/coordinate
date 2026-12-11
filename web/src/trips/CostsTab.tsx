@@ -20,14 +20,15 @@ function SettleRow({ trip, transfer, controls }: { trip: Trip; transfer: Transfe
     <li className="trip-settle">
       {payer && <PersonFace person={payer} />}
       <span className="trip-settle-words"><b>{from}</b> pays <b>{to}</b></span>
-      <span className="trip-money">{dollars(transfer.cents)}</span>
+      <span className="trip-money">{dollars(transfer.cents, trip.currency)}</span>
       <Button isPill aria-label={`${from} paid ${to}`} onClick={(event) => markPaid(event.currentTarget)}>Paid</Button>
     </li>
   );
 }
 
 function shareWords(trip: Trip, shareCount: number): string {
-  return shareCount === trip.people.filter((person) => !person.has_left).length ? "split between everyone" : `split ${shareCount} ways`;
+  if (shareCount === trip.people.filter((person) => !person.has_left).length) return "split between everyone";
+  return shareCount === 1 ? "1 person" : `split ${shareCount} ways`;
 }
 
 export function CostsTab({ trip, controls }: { trip: Trip; controls: TripControls }) {
@@ -36,7 +37,7 @@ export function CostsTab({ trip, controls }: { trip: Trip; controls: TripControl
     <div className="trip-stack">
       <section aria-label="Spent together" className="budget-panel">
         <span className="budget-label">Spent together</span>
-        <span className="budget-spend">{dollars(trip.spent_cents)}</span>
+        <span className="budget-spend">{dollars(trip.spent_cents, trip.currency)}</span>
       </section>
       <h2 className="trip-heading">To settle up</h2>
       {trip.settle_up.length === 0 ? (
@@ -47,19 +48,23 @@ export function CostsTab({ trip, controls }: { trip: Trip; controls: TripControl
         </ul>
       )}
       <h2 className="trip-heading">Paid so far</h2>
-      <ul aria-label="Paid so far" className="trip-list">
-        {trip.costs.map((cost) => (
-          <li key={cost.id} className="trip-row">
-            <div className="trip-row-main">
-              <b>{cost.what}</b>
-              <span className="trip-small">{nameOf(trip.people, cost.paid_by)} paid · {shareWords(trip, cost.shares.length)}</span>
-            </div>
-            <span className="trip-money">{dollars(cost.cents)}</span>
-            <Button isPill aria-label={`Remove ${cost.what}`} onClick={() => controls.removeWithUndo("costs", cost.id, cost.what)}>×</Button>
-          </li>
-        ))}
-      </ul>
-      <Button isPill onClick={() => setIsAdding(true)}>+ Add a cost</Button>
+      {trip.costs.length === 0 ? (
+        <p className="trip-small">No costs added yet.</p>
+      ) : (
+        <ul aria-label="Paid so far" className="trip-list">
+          {trip.costs.map((cost) => (
+            <li key={cost.id} className="trip-row">
+              <div className="trip-row-main">
+                <b>{cost.what}</b>
+                <span className="trip-small">{nameOf(trip.people, cost.paid_by)} paid · {shareWords(trip, cost.shares.length)}</span>
+              </div>
+              <span className="trip-money">{dollars(cost.cents, trip.currency)}</span>
+              <Button isPill aria-label={`Remove ${cost.what}`} onClick={() => controls.removeWithUndo("costs", cost.id, cost.what)}>×</Button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Button isPill className="self-start" onClick={() => setIsAdding(true)}>+ Add a cost</Button>
       {isAdding && <CostSheet trip={trip} controls={controls} onClose={() => setIsAdding(false)} />}
     </div>
   );

@@ -15,20 +15,28 @@ interface InviteSheetProps {
 
 function useInviteLink(trip: Trip, controls: TripControls) {
   const [linkPath, setLinkPath] = useState(trip.invite?.link_path ?? null);
+  const [isTurnedOff, setIsTurnedOff] = useState(false);
   useEffect(() => {
-    if (linkPath) return;
+    if (linkPath || isTurnedOff) return;
     trips.inviteOn(trip.id).then((invite) => setLinkPath(invite.link_path));
-  }, [trip.id, linkPath]);
+  }, [trip.id, linkPath, isTurnedOff]);
   const turnOff = async () => {
     await trips.inviteOff(trip.id);
+    setIsTurnedOff(true);
     setLinkPath(null);
     controls.reload();
   };
-  return { link: linkPath ? `${window.location.origin}${linkPath}` : null, turnOff };
+  const turnOn = async () => {
+    const invite = await trips.inviteOn(trip.id);
+    setIsTurnedOff(false);
+    setLinkPath(invite.link_path);
+    controls.reload();
+  };
+  return { link: linkPath ? `${window.location.origin}${linkPath}` : null, isTurnedOff, turnOff, turnOn };
 }
 
 export function InviteSheet({ trip, controls, onClose }: InviteSheetProps) {
-  const { link, turnOff } = useInviteLink(trip, controls);
+  const { link, isTurnedOff, turnOff, turnOn } = useInviteLink(trip, controls);
   const share = () => navigator.share?.({ title: trip.name, url: link ?? undefined }).catch(() => undefined);
   const removeGuest = async (guestId: string) => {
     await trips.removeGuest(trip.id, guestId);
@@ -43,7 +51,8 @@ export function InviteSheet({ trip, controls, onClose }: InviteSheetProps) {
           <CopyButton label="Copy" text={link} />
         </div>
       )}
-      {link && "share" in navigator && <Button isStrong isPill onClick={share}>Share link</Button>}
+      {link && "share" in navigator && <Button isStrong isPill className="self-start" onClick={share}>Share link</Button>}
+      {isTurnedOff && <Button isStrong isPill className="self-start" onClick={turnOn}>Turn invite link back on</Button>}
       <h3 className="trip-heading">On this trip</h3>
       <ul aria-label="On this trip" className="trip-list">
         {trip.people.filter((person) => !person.has_left).map((person) => (

@@ -10,6 +10,7 @@ export function cameFromInsideTheApp(): boolean {
 export function goTo(path: string): void {
   window.history.pushState(IN_APP_STEP, "", path);
   window.dispatchEvent(new Event(NAVIGATED));
+  if (!path.includes("#") && typeof window.scrollTo === "function") window.scrollTo(0, 0);
 }
 
 export function useCurrentPath(): string {

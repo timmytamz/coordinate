@@ -12,7 +12,7 @@ interface TeamGoalFormProps {
 }
 
 export function TeamGoalForm({ goal, onSaved, onCancel }: TeamGoalFormProps) {
-  const { submit, problem } = useSubmit(async (form) => {
+  const { submit, problem, isBusy } = useSubmit(async (form) => {
     await gamesApi.setTeamGoal(String(form.get("treat")), Number(form.get("minutes")));
     onSaved();
   });
@@ -20,7 +20,7 @@ export function TeamGoalForm({ goal, onSaved, onCancel }: TeamGoalFormProps) {
     <form aria-label="Team goal" className="team-goal-form" onSubmit={submit}>
       <Field label="Treat" name="treat" defaultValue={goal.treat} maxLength={40} required />
       <Field label="Goal in minutes a week" name="minutes" type="number" min={15} max={1200} defaultValue={goal.goal_minutes} required />
-      <FormActions submitLabel="Save goal" onCancel={onCancel} />
+      <FormActions submitLabel="Save goal" onCancel={onCancel} isBusy={isBusy} />
       {problem && <ProblemNote>{problem}</ProblemNote>}
     </form>
   );

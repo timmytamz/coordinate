@@ -1,4 +1,6 @@
-.update-banner { display: flex; gap: 10px; align-items: flex-start; background: var(--sky); font-size: 14px; }
+.update-banner { display: flex; gap: 10px; align-items: flex-start; background: var(--sky); font-size: 14px; margin-right: 56px; }
+.update-banner > svg { flex: none; margin-top: 2px; }
+@media (max-width: 720px) { .update-banner { margin-right: 0; margin-top: 52px; } }
 .update-banner-line { display: block; }
 .release-histories { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
 .release-history { display: flex; flex-direction: column; gap: 12px; }

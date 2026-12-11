@@ -22,14 +22,22 @@ export function useTeamSharingChoice() {
     setReplyEmail("");
     setEmailProblem(null);
   };
+  const onSharingChange = (next: boolean) => {
+    setIsSharing(next);
+    if (!next) setEmailProblem(null);
+  };
+  const onReplyEmailChange = (next: string) => {
+    setReplyEmail(next);
+    if (emailProblem) setEmailProblem(null);
+  };
   return {
     isSharing,
     replyEmail,
     emailProblem,
     isOnBoard,
     onBoardChange: setIsOnBoard,
-    onSharingChange: setIsSharing,
-    onReplyEmailChange: setReplyEmail,
+    onSharingChange,
+    onReplyEmailChange,
     checkReplyEmail,
     draftFields,
     reset,

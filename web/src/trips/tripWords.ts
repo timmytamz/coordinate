@@ -2,8 +2,13 @@ const CENTS_IN_A_DOLLAR = 100;
 const NOON = 12;
 const MONEY = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" });
 
-export function dollars(cents: number): string {
-  return MONEY.format(cents / CENTS_IN_A_DOLLAR);
+export function dollars(cents: number, currency = "AUD"): string {
+  if (currency === "AUD") return MONEY.format(cents / CENTS_IN_A_DOLLAR);
+  try {
+    return new Intl.NumberFormat("en-AU", { style: "currency", currency }).format(cents / CENTS_IN_A_DOLLAR);
+  } catch {
+    return MONEY.format(cents / CENTS_IN_A_DOLLAR);
+  }
 }
 
 export function centsFromTyped(typed: string): number | null {

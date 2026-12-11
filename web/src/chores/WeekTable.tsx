@@ -15,7 +15,7 @@ export function WeekTable({ grid, today }: { grid: WeekGrid; today: string }) {
         </div>
         {grid.rows.map((row) => (
           <div role="row" key={row.name} className="contents">
-            <span role="rowheader" className="week-person">{row.name}<div className="mono muted">{row.total.chores} · {row.total.minutes}m</div></span>
+            <div role="rowheader" className="week-person">{row.name}<div className="mono muted">{row.total.chores} · {row.total.minutes}m</div></div>
             {row.days.map((box) => (
               <span role="gridcell" key={box.date} className="week-box">
                 {box.chores.map((chore) => (

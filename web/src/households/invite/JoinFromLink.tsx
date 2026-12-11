@@ -2,9 +2,9 @@ import { AuthLayout } from "../../account/AuthLayout";
 import { households } from "../../api/account";
 import type { JoinedHousehold } from "../../api/account.types";
 import { Button } from "../../ui/Button";
+import { LoadingPlaceholder } from "../../ui/LoadingPlaceholder";
 import { ProblemNote } from "../../ui/Note";
 import { useSubmit } from "../../ui/useSubmit";
-import { BrokenInvite } from "./BrokenInvite";
 import { forgetInvite } from "./pendingInvite";
 import { invitedLine, useInvitePreview } from "./useInvitePreview";
 
@@ -22,8 +22,15 @@ export function JoinFromLink({ token, yourName, onJoined, onNotNow }: JoinFromLi
     forgetInvite();
     onJoined(joined);
   });
-  if (isBroken) return <BrokenInvite onSignIn={onNotNow} onSignUp={onNotNow} />;
-  if (!preview) return null;
+  if (isBroken) {
+    return (
+      <AuthLayout title="This invite link isn’t working">
+        <p className="muted">This invite link expired or was turned off. Ask for a new one.</p>
+        <Button isStrong onClick={onNotNow}>Back to Coordinate</Button>
+      </AuthLayout>
+    );
+  }
+  if (!preview) return <AuthLayout title="Opening invite"><LoadingPlaceholder label="Checking invite" rows={1} /></AuthLayout>;
   const name = preview.household_name;
   return (
     <AuthLayout title={`Join ${name}?`}>

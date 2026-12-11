@@ -21,7 +21,7 @@ export function AgentsReplying({ seats, onTheirWay, onCheckAgain }: AgentsReplyi
     if (!isWaiting) return undefined;
     const timer = window.setTimeout(onCheckAgain, isReplying ? CHECK_AGAIN_MILLISECONDS : CHECK_PLANS_AGAIN_MILLISECONDS);
     return () => window.clearTimeout(timer);
-  });
+  }, [isWaiting, isReplying, onCheckAgain]);
   if (isReplying) return <p role="status" aria-live="polite" className="agents-replying">{joined(seats.map((seat) => AGENT_NAMES[seat] ?? seat))} replying…</p>;
   if (onTheirWay.length > 0) return <p role="status" aria-live="polite" className="agents-replying">{joined(onTheirWay)} on the way, woken on your plan. This usually takes a few minutes.</p>;
   return null;

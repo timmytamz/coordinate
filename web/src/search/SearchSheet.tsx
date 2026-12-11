@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState, type KeyboardEvent } from "react";
 import type { SearchResult } from "../api/search.types";
 import { goTo } from "../navigation/useCurrentPath";
 import { useQuickAdd } from "../quickAdd/QuickAddProvider";
@@ -32,6 +32,10 @@ export function SearchSheet() {
     quickAdd.open();
   };
   const { picked, setPicked, moveOrOpen } = usePickedResult(results, open);
+  useEffect(() => {
+    if (results.length === 0) return;
+    document.getElementById(searchResultId(picked))?.scrollIntoView?.({ block: "nearest" });
+  }, [picked, results.length]);
   const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "Escape") search.close();
     keepFocusInside(event);
@@ -46,7 +50,7 @@ export function SearchSheet() {
         </div>
         <input
           id={SEARCH_BOX_ID} className="input search-input" role="combobox" type="search" autoFocus autoComplete="off" autoCapitalize="off" spellCheck={false} enterKeyHint="search"
-          aria-expanded={results.length > 0} aria-controls={RESULTS_LIST_ID} aria-autocomplete="list" aria-activedescendant={results.length > 0 ? searchResultId(picked) : undefined}
+          aria-expanded={results.length > 0} aria-controls={results.length > 0 ? RESULTS_LIST_ID : undefined} aria-autocomplete="list" aria-activedescendant={results.length > 0 ? searchResultId(picked) : undefined}
           placeholder={SEARCH_PLACEHOLDER} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={moveOrOpen}
         />
         <SearchFindings state={state} query={query} picked={picked} onPoint={setPicked} onOpen={open} onRetry={retry} onAddToShopping={addToShopping} />

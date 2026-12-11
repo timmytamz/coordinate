@@ -16,7 +16,7 @@ interface PasswordAndCodeFormProps {
 export function PasswordAndCodeForm({ title, explanation, action, cancelLabel, onConfirmed, onCancel }: PasswordAndCodeFormProps) {
   const { submit, problem, isBusy } = useSubmit((form) => onConfirmed(String(form.get("password")), String(form.get("code"))));
   return (
-    <form className="form" onSubmit={submit}>
+    <form className="form form-stack" onSubmit={submit}>
       <h2 className="sheet-title">{title}</h2>
       <p>{explanation}</p>
       <Field label="Your password" name="password" type="password" autoComplete="current-password" required />

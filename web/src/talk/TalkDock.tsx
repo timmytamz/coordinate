@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Button } from "../ui/Button";
 import { ChevronUpIcon, MicIcon } from "../ui/Icons";
 import { Conversation } from "./Conversation";
@@ -31,6 +32,12 @@ function SmallTalk({ controls }: { controls: TalkControls }) {
 
 export function TalkDock({ currentPath }: { currentPath: string }) {
   const controls = useTalk();
+  useEffect(() => {
+    if (controls.dock !== "open") return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") controls.showDock("closed"); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [controls]);
   if (controls.dock === "closed") return <TellCoordinateBar currentPath={currentPath} onOpen={() => controls.showDock("open")} />;
   if (controls.dock === "small") return <SmallTalk controls={controls} />;
   const linked = controls.status?.linked;

@@ -24,17 +24,17 @@ export function FeedbackForm({ onSent }: { onSent: () => void }) {
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           aria-invalid={problem ? "true" : "false"}
-          aria-describedby="feedback-count feedback-problem"
+          aria-describedby={problem ? "feedback-count feedback-problem" : "feedback-count"}
         />
       </label>
-      <span id="feedback-count" className="mono muted feedback-count" aria-live="polite">
+      <span id="feedback-count" className="mono muted feedback-count" aria-live={countdown ? "polite" : "off"}>
         {countdown ?? `${message.length.toLocaleString("en-AU")} / 2,000`}
       </span>
       {problem && <p id="feedback-problem" role="alert" className="note note-problem">{problem}</p>}
       <ShareWithTeam {...sharing} />
       <div className="toolbar">
         <Button type="submit" isStrong disabled={isSending} aria-busy={isSending}>{isSending ? "Sending…" : sendLabel}</Button>
-        <span className="muted">Saved in this home. Only you can see it here.</span>
+        <span className="muted">{sharing.isSharing ? "Saved here and shared with the team." : "Saved in this home. Only you can see it."}</span>
       </div>
       <p role="status" className="feedback-status">{status}</p>
     </form>

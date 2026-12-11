@@ -32,13 +32,13 @@
 .meal-prep-first-run { display: flex; flex-direction: column; gap: 10px; padding: 20px; border-radius: 20px; background: var(--butter); }
 .meal-prep-first-run p { margin: 0; }
 .meal-prep-example { background: var(--page); border-radius: 14px; padding: 12px 14px; font-style: italic; }
-.cook-mode { position: fixed; inset: 0; z-index: 30; background: var(--page); padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
+.cook-mode { position: fixed; inset: 0; z-index: 30; overflow-y: auto; background: var(--page); padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; max-width: 640px; margin: 0 auto; }
 .cook-head { display: flex; justify-content: space-between; align-items: center; }
 .cook-progress { display: flex; gap: 4px; }
 .cook-progress span { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
 .cook-progress .cook-progress-done { background: var(--ink); }
-.cook-step { margin: 0; font-family: var(--serif); font-size: 34px; line-height: 1.15; }
-.cook-timer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding: 18px; border-radius: 20px; background: var(--butter); }
+.cook-step { margin: 0; flex: 1; font-family: var(--serif); font-size: 34px; line-height: 1.15; }
+.cook-timer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 18px; border-radius: 20px; background: var(--butter); }
 .cook-timer-time { font-family: var(--mono); font-size: 44px; line-height: 1; }
 .cook-actions { display: flex; gap: 8px; }
 .cook-actions .button { flex: 1; min-height: 52px; }

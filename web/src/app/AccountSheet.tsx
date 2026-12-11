@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { BrandBadge } from "../extensions/BrandBadge";
 import { ExtraAccountMenuItems } from "../extensions/ExtraAccountMenuItems";
 import { useExtensions } from "../extensions/extensionsContext";
@@ -15,10 +16,15 @@ import type { AccountSheetProps } from "./shell.types";
 export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountSheetProps) {
   const { overview, current, onSignOut } = useHousehold();
   const { brandBadge } = useExtensions();
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
   return (
     <>
       <button type="button" className="sheet-backdrop" aria-hidden="true" tabIndex={-1} onClick={onClose} />
-      <section role="dialog" aria-label={overview.name} className="sheet account-sheet">
+      <section role="dialog" aria-modal="true" aria-label={overview.name} className="sheet account-sheet">
         <div className="sheet-head">
           <div>
             <h2 className="sheet-title">{overview.name}</h2>
@@ -30,7 +36,7 @@ export function AccountSheet({ onClose, onSwitch, onChooseAnother }: AccountShee
         <div className="label only-phone">Household</div>
         <div className="sheet-list only-phone">
           {overview.households.map((summary) => (
-            <button key={summary.id} type="button" className="sheet-choice" aria-current={summary.id === current.id} onClick={() => onSwitch(summary.id)}>
+            <button key={summary.id} type="button" className="sheet-choice" aria-current={summary.id === current.id} onClick={() => { onSwitch(summary.id); onClose(); }}>
               <HouseholdChoiceLabel household={summary} isCurrent={summary.id === current.id} />
             </button>
           ))}

@@ -76,7 +76,7 @@ test("with two-step on, signing in asks for a code and a backup code works once"
       await expect(page.getByRole("alert")).toContainText("That code didn't work");
     },
     async () => {
-      await page.getByRole("button", { name: "Use a backup code instead" }).click();
+      await page.getByRole("button", { name: "Use a backup code" }).click();
       await page.getByLabel("Backup code").fill(backupCodes[0]);
       await page.getByRole("button", { name: "Sign in" }).click();
       await expect(page.getByRole("heading", { name: "Today" })).toBeVisible();

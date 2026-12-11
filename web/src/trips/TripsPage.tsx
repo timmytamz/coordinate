@@ -17,7 +17,7 @@ function TripCard({ trip }: { trip: TripSummary }) {
     <a href={`/trips?trip=${trip.id}`} className={`trip-card tone-${trip.colour}`} onClick={(event) => (event.preventDefault(), openTrip(trip.id))}>
       <span className="trip-countdown">{countdownWords(trip.days_to_go, trip.is_over)}</span>
       <span className="trip-card-name">{trip.name}</span>
-      <span className="trip-when">{tripDates(trip.starts_on, trip.ends_on)} · {trip.plan_count} plans{spent}</span>
+      <span className="trip-when">{tripDates(trip.starts_on, trip.ends_on)} · {trip.plan_count} {trip.plan_count === 1 ? "plan" : "plans"}{spent}</span>
     </a>
   );
 }
@@ -41,8 +41,10 @@ function TripList() {
       <p className="trip-small">Plan together, with your own AIs or right here.</p>
       {list.isLoading && !list.value && <LoadingPlaceholder label="Loading your trips" panels={2} />}
       {list.value?.length === 0 && <NoTripsYet />}
-      <div className="trip-cards">{list.value?.map((trip) => <TripCard key={trip.id} trip={trip} />)}</div>
-      <Button isStrong isPill onClick={() => setIsStarting(true)}>Start a trip or event</Button>
+      {list.value && list.value.length > 0 && (
+        <div className="trip-cards">{list.value.map((trip) => <TripCard key={trip.id} trip={trip} />)}</div>
+      )}
+      <Button isStrong isPill className="self-start" onClick={() => setIsStarting(true)}>Start a trip or event</Button>
       {isStarting && <StartTripSheet onClose={() => setIsStarting(false)} onStarted={(trip) => openTrip(trip.id)} />}
     </>
   );

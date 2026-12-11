@@ -21,24 +21,28 @@ function draftFrom(form: FormData, place: Place): ItemDraft {
 
 export function AddItemForm({ place, onAdded, onCancel }: { place: Place; onAdded: () => void; onCancel: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
   const add = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setIsBusy(true);
     try {
       await household.addItem(draftFrom(new FormData(event.currentTarget), place));
       onAdded();
     } catch (failure) {
       setProblem(failure instanceof ApiProblem ? failure.message : "That didn't save.");
+    } finally {
+      setIsBusy(false);
     }
   };
   return (
     <form className="form form-sheet" onSubmit={add} aria-label="Add item">
-      <Field label="Item" name="name" placeholder="Milk" />
+      <Field label="Item" name="name" placeholder="Milk" required />
       <Field label="How much" name="quantity" type="number" min={0} step="any" placeholder="1" />
       <Field label="Unit" name="unit" placeholder="L, kg, bag" />
       <Field label="Use by" name="useBy" type="date" />
       <Field label="Warn me at" name="lowAt" type="number" min={0} step="any" placeholder="optional" />
       {problem && <ProblemNote>{problem}</ProblemNote>}
-      <FormActions submitLabel={`Add to ${PLACE_NAMES[place].toLowerCase()}`} onCancel={onCancel} />
+      <FormActions submitLabel={`Add to ${PLACE_NAMES[place].toLowerCase()}`} onCancel={onCancel} isBusy={isBusy} />
     </form>
   );
 }

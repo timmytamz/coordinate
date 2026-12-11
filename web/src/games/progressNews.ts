@@ -7,7 +7,7 @@ function earnedKeys(progress: Progress): string[] {
 
 function stickerMessages(progress: Progress, seen: SeenProgress | null): string[] {
   const earned = earnedKeys(progress);
-  if (seen === null) return earned.length > 0 ? [`Your sticker book has ${earned.length} stickers already`] : [];
+  if (seen === null) return earned.length > 0 ? [`Your sticker book has ${earned.length} ${earned.length === 1 ? "sticker" : "stickers"} already`] : [];
   return progress.stickers
     .filter((sticker) => sticker.earned_at !== null && !seen.stickers.includes(sticker.key))
     .map((sticker) => `New sticker: ${sticker.title}`);

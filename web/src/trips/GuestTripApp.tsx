@@ -34,14 +34,14 @@ function JoinTrip({ token }: { token: string }) {
       <section aria-label={preview.trip_name} className={`trip-hero tone-${preview.colour}`}>
         <span className="trip-small"><b>{preview.invited_by}</b> invited you to plan</span>
         <h1 className="trip-name">{preview.trip_name}</h1>
-        <span className="trip-when">{tripDates(preview.starts_on, preview.ends_on)} · {preview.first_names.length} people so far</span>
+        <span className="trip-when">{tripDates(preview.starts_on, preview.ends_on)} · {preview.first_names.length} {preview.first_names.length === 1 ? "person" : "people"} so far</span>
       </section>
       <form className="trip-form" onSubmit={submit}>
         <Field label="Your name" name="name" required autoFocus autoComplete="given-name" />
         {problem && <ProblemNote>{problem}</ProblemNote>}
         <Button type="submit" isStrong isPill disabled={isBusy}>Join the trip</Button>
       </form>
-      <p className="trip-small">No account needed. We keep your name and what you add to this trip, seen only by the people on it. This device remembers you, and you can leave any time.</p>
+      <p className="trip-small">No account needed. Only people on this trip see your name and edits, and you can leave anytime.</p>
     </div>
   );
 }

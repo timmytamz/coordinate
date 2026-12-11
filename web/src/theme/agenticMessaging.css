@@ -36,7 +36,7 @@
   padding: 14px;
 }
 
-.agentic-choice input { margin-top: 4px; width: 20px; height: 20px; }
+.agentic-choice input { margin-top: 4px; width: 20px; height: 20px; flex: none; }
 .agentic-choice-detail { display: block; font-size: 13px; }
 
 .message-card {
@@ -52,7 +52,7 @@
 
 .message-title { margin: 0; font-size: 17px; }
 .message-who { display: flex; gap: 8px; align-items: baseline; }
-.message-text { margin: 0; white-space: pre-wrap; }
+.message-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .message-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .message-text code {
   font-family: var(--mono);
@@ -82,3 +82,8 @@
 .invite-warning { margin: 0; background: #fff4f8; border: 1px solid transparent; border-radius: 12px; padding: 10px; box-shadow: var(--shadow-raised); }
 .invite-message { margin: 0; white-space: pre-line; background: #fcfcfe; border: 1px solid transparent; border-radius: 16px; padding: 14px; overflow-wrap: anywhere; box-shadow: var(--shadow-raised); }
 .connected-agents h2 { font-size: 15px; margin: 0 0 8px; }
+.copyable { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.copyable-text { width: 100%; margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--stone); font-family: var(--mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.plans-section, .invite-to-send { display: flex; flex-direction: column; gap: 10px; }
+.panel-subtitle { margin: 0; font-size: 14px; font-weight: 600; }
+.plan-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }

@@ -11,7 +11,7 @@ export function PlansSection({ overview, onChanged }: { overview: SeatsOverview;
   return (
     <section aria-label="Use your subscriptions" className="plans-section">
       <h3 className="panel-subtitle">Use your subscriptions instead (no API cost)</h3>
-      <p className="muted">Coordinate only rings the doorbell: your own plan does the work. It takes a few minutes, and at most {overview.subscriptions[0]?.most_wakes_an_hour ?? 25} wakes an hour per agent.</p>
+      <p className="muted">Coordinate only triggers your plan—no API cost. Takes a few minutes, up to {overview.subscriptions[0]?.most_wakes_an_hour ?? 25} wakes/hour per agent.</p>
       <ul className="seat-list">
         {AGENTS.map(({ name, agent }) => {
           const plan = overview.subscriptions.find((existing) => existing.name === name);

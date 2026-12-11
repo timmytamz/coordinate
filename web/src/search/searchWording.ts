@@ -2,7 +2,7 @@ import type { SearchResult } from "../api/search.types";
 
 export const SEARCH_PLACEHOLDER = "Lemons, bin night, Sam…";
 export const SEARCH_INTRO = "Search food, shopping, chores, meals, notes and people. Typos are fine.";
-export const SEARCH_FAILED = "Search isn't working right now. What you typed is kept.";
+export const SEARCH_FAILED = "Search isn't working right now.";
 export const KEYBOARD_HELP = "Use ↑ and ↓ to pick, Enter to open, Esc to close.";
 
 export function resultsAnnouncement(results: SearchResult[]): string {

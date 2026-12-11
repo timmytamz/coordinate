@@ -51,7 +51,7 @@ export function ChoresPage() {
       </div>
       {isAdding && <NewChoreForm members={members.value ?? []} onAdded={added} onCancel={() => setIsAdding(false)} />}
       {week.isLoading && <LoadingPlaceholder label="Loading chores" rows={4} />}
-      {week.value?.isEmpty && <EmptyNote>No chores yet. Add one, or ask your agent: “Split the weekly chores between us.”</EmptyNote>}
+      {week.value?.isEmpty && <EmptyNote>No chores this week. Add one, or ask your agent to plan the week.</EmptyNote>}
       {week.value && <WeekTable grid={week.value} today={today} />}
       {week.value && <ChoreDayCards grid={week.value} today={today} />}
       {week.value && (

@@ -22,7 +22,7 @@ export function ItemsTable({ items, members, today, onChangeAmount, onOpen }: Om
               <td><Chip text={dueLabel(item, today)} tone={freshnessTone(item)} /></td>
               <td className="muted">{nameOf(item.added_by)}</td>
               <td className="amount-buttons">
-                <Button aria-label={`One less ${item.name}`} onClick={() => onChangeAmount(item, -1)}>−</Button>{" "}
+                <Button aria-label={`One less ${item.name}`} disabled={item.quantity <= 0} onClick={() => onChangeAmount(item, -1)}>−</Button>{" "}
                 <Button aria-label={`One more ${item.name}`} onClick={() => onChangeAmount(item, 1)}>+</Button>
               </td>
             </tr>

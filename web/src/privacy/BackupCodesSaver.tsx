@@ -16,9 +16,9 @@ function downloadCodes(codes: string[]) {
 export function BackupCodesSaver({ codes, onDone }: { codes: string[]; onDone: () => void }) {
   const [isSaved, setIsSaved] = useState(false);
   return (
-    <div className="form">
+    <div className="form form-stack">
       <h2 className="sheet-title">Save your backup codes</h2>
-      <p>If you lose your phone, each code lets you sign in once. Keep them somewhere safe, like your password manager. They're shown only now.</p>
+      <p>Each code works once if you lose your phone. Save them somewhere safe now—they won’t be shown again.</p>
       <ol className="backup-codes mono" aria-label="Backup codes">
         {codes.map((code) => <li key={code}>{code}</li>)}
       </ol>
@@ -30,7 +30,7 @@ export function BackupCodesSaver({ codes, onDone }: { codes: string[]; onDone: (
         <input type="checkbox" checked={isSaved} onChange={(event) => setIsSaved(event.target.checked)} /> I’ve saved these codes
       </label>
       <Button isStrong disabled={!isSaved} onClick={onDone}>Done</Button>
-      {!isSaved && <p className="muted">Done works once you tick the box.</p>}
+      {!isSaved && <p className="muted">Tick the box above to finish.</p>}
     </div>
   );
 }

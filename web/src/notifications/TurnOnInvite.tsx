@@ -15,7 +15,7 @@ export function TurnOnInvite({ banners, getsBanners }: { banners: DeviceBanners;
   };
   return (
     <Panel title="Get pings on this device" tone="cream">
-      <p className="muted">So people at home can reach you when something’s urgent, and your chores remind you before they start. You choose what comes through.</p>
+      <p className="muted">Get pings from home and chore reminders. You choose what comes through.</p>
       <div className="toolbar">
         <Button isStrong disabled={banners.state === "asking"} onClick={banners.turnOn}>Turn on notifications</Button>
         <Button onClick={notNow}>Not now</Button>

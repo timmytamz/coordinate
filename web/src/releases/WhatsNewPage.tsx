@@ -33,14 +33,14 @@ function WhatsNewBody() {
     );
   }
   const products = whatsNew.value.products;
-  if (isDevelopmentCopy(products)) return <EmptyNote>{versionLine(products)}. Copies that update by themselves always have it.</EmptyNote>;
+  if (isDevelopmentCopy(products)) return <EmptyNote>{versionLine(products)}.</EmptyNote>;
   return (
     <>
-      <p className="muted">You’re on {versionLine(products)}. It updates by itself.</p>
+      <p className="muted">You’re on {versionLine(products)} · updates automatically.</p>
       <div className="release-histories">
         {products.map((product) => <ProductHistory key={product.product} product={product} />)}
       </div>
-      <a href={ALL_VERSIONS} target="_blank" rel="noreferrer">All versions on GitHub</a>
+      <a className="self-start" href={ALL_VERSIONS} target="_blank" rel="noreferrer">All versions on GitHub</a>
     </>
   );
 }

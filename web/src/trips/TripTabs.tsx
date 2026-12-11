@@ -7,7 +7,7 @@ export function TripTabs({ current, onChoose }: { current: TripTab; onChoose: (t
   return (
     <div role="tablist" aria-label="Trip" className="segmented trip-tabs">
       {TRIP_TABS.map((tab) => (
-        <Button key={tab} role="tab" aria-selected={tab === current} aria-pressed={tab === current} onClick={() => onChoose(tab)}>
+        <Button key={tab} role="tab" aria-selected={tab === current} onClick={() => onChoose(tab)}>
           {tab}
         </Button>
       ))}

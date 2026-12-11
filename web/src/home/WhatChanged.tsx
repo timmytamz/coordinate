@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { household } from "../api/household";
 import { ApiProblem } from "../api/problems";
 import type { ActivityEntry } from "../api/household.types";
@@ -19,12 +20,17 @@ function whoMadeIt(entry: ActivityEntry): string {
 export function WhatChanged({ activity, onChange }: { activity: ActivityEntry[]; onChange: () => void }) {
   const toast = useToast();
   const isNew = useNewArrivals(activity.map((entry) => entry.id));
+  const [undoingId, setUndoingId] = useState<string | null>(null);
   const undo = async (entry: ActivityEntry) => {
+    if (undoingId) return;
+    setUndoingId(entry.id);
     try {
       await household.undo(entry.id);
       onChange();
     } catch (problem) {
       if (problem instanceof ApiProblem) toast.show({ text: problem.message });
+    } finally {
+      setUndoingId(null);
     }
   };
   return (
@@ -33,7 +39,7 @@ export function WhatChanged({ activity, onChange }: { activity: ActivityEntry[];
       {activity.slice(0, CHANGES_SHOWN).map((entry) => (
         <Row
           key={entry.id}
-          end={<>{clockTime(entry.happened_at)}{entry.undone_at ? " · Undone" : <Button aria-label={`Undo ${entry.summary}`} onClick={() => undo(entry)}>Undo</Button>}</>}
+          end={<>{clockTime(entry.happened_at)}{entry.undone_at ? " · Undone" : <Button disabled={undoingId === entry.id} aria-label={`Undo ${entry.summary}`} onClick={() => undo(entry)}>Undo</Button>}</>}
         >
           <span className={entry.agent && isNew(entry.id) ? "row-who arrived" : "row-who"}><ActorAvatar actor={entry} /><span>{whoMadeIt(entry)}: {entry.summary}</span></span>
         </Row>

@@ -20,7 +20,7 @@ export function InviteAnAgent({ onBack }: { onBack: () => void }) {
     <>
       <div><Button onClick={onBack}>← Agentic Messaging</Button></div>
       <PageHeader kicker="Agentic household" title="Invite an AI agent" />
-      <p>An AI joins by being <strong>connected in its app’s settings</strong>, not by reading a message in a chat. Each AI works for one person and can do only what that person can.</p>
+      <p>Connect each AI in <strong>its app’s settings</strong>. It only has its owner’s permissions.</p>
       <ChoiceGroup label="Whose AI" choices={WHOSE} chosen={whose} onChoose={setWhose} />
       {whose === MINE && <OwnAiSteps householdName={current.name} />}
       {whose === SOMEONE_ELSE && isOwner && <SomeoneElsesAi householdName={current.name} invitedBy={overview.name} />}
