@@ -6,7 +6,6 @@
 .aisle-count { font: 400 14px var(--mono); color: var(--muted); }
 .aisle-hint { margin: 0 6px; font-size: 12px; }
 .aisle-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.shopping-row { gap: 12px; }
 .aisle-button { color: var(--muted); font-weight: 400; }
 .aisle-sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
 .aisle-choices { border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0; padding: 4px 0; display: flex; flex-direction: column; gap: 2px; max-height: 55vh; overflow-y: auto; }

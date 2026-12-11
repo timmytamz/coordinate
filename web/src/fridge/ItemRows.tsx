@@ -16,7 +16,7 @@ function ItemRow({ item, addedBy, today, onChangeAmount, onOpen }: { item: ItemV
         </span>
       </div>
       <div className="amount-pair">
-        <Button aria-label={`One less ${item.name}`} className="round-button" onClick={() => onChangeAmount(item, -1)}>−</Button>
+        <Button aria-label={`One less ${item.name}`} className="round-button" disabled={item.quantity <= 0} onClick={() => onChangeAmount(item, -1)}>−</Button>
         <Button aria-label={`One more ${item.name}`} className="round-button" onClick={() => onChangeAmount(item, 1)}>+</Button>
       </div>
     </li>

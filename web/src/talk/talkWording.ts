@@ -38,6 +38,6 @@ export const SUGGESTIONS = [
   "Remind me to call the plumber at 5",
 ];
 
-export const SPEECH_PRIVACY = "Your browser’s speech service hears your voice (Google in Chrome, Apple in Safari). Typing sends nothing until you press Send.";
-export const DATA_SHARING = "What you say, and the household details it needs (names, chores, items), go to the AI you pick, under your own account. Your AI company bills you for what you use.";
-export const SUBSCRIPTIONS_NOTE = "Claude Pro, SuperGrok and ChatGPT Plus subscriptions can’t be used by other apps, only these accounts and keys.";
+export const SPEECH_PRIVACY = "Uses your browser’s speech service. Typed text isn’t sent until you press Send.";
+export const DATA_SHARING = "Your messages and needed household details go to your chosen AI under your account. Your AI provider bills you directly.";
+export const SUBSCRIPTIONS_NOTE = "Consumer plans (Claude Pro, ChatGPT Plus, SuperGrok) don’t work here—use OpenRouter or an API key.";

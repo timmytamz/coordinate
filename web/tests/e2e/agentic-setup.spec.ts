@@ -79,7 +79,7 @@ test("Alex goes from a new agentic household to agents talking, with the most a 
       await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("Say hello");
       await expect(page.getByRole("textbox", { name: "Message" })).toHaveValue("@Claude say hello and tell me one thing you can do in this household.");
       await page.getByRole("button", { name: "Send test message" }).click();
-      await expect(page.getByRole("status")).toContainText("Waiting for an agent to reply");
+      await expect(page.getByRole("status")).toContainText("Waiting for a reply");
       await agentRepliesToTheFirstPost(claude, HELLO_FROM_CLAUDE);
       await expect(page.getByText(HELLO_FROM_CLAUDE)).toBeVisible({ timeout: 10_000 });
     },

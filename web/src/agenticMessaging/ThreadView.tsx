@@ -2,7 +2,7 @@ import { agenticMessaging } from "../api/agenticMessaging";
 import { household } from "../api/household";
 import { useResource } from "../api/useResource";
 import { Button } from "../ui/Button";
-import { StatusNote } from "../ui/Note";
+import { ProblemNote, StatusNote } from "../ui/Note";
 import { PageHeader } from "../ui/PageHeader";
 import { replyCountText } from "./messageWording";
 import { SendTextForm } from "./SendTextForm";
@@ -12,7 +12,18 @@ import { ThreadAgents } from "./ThreadAgents";
 export function ThreadView({ postId, onBack }: { postId: string; onBack: () => void }) {
   const thread = useResource(() => agenticMessaging.thread(postId), postId);
   const me = useResource(household.me);
-  if (!thread.value) return <StatusNote>{thread.isLoading ? "Loading the thread…" : "Couldn’t load the thread."}</StatusNote>;
+  if (!thread.value) {
+    return (
+      <>
+        <div><Button onClick={onBack}>← Agentic Messaging</Button></div>
+        {thread.isLoading ? (
+          <StatusNote>Loading the thread…</StatusNote>
+        ) : (
+          <ProblemNote>Couldn’t load the thread. <Button isPill onClick={thread.reload}>Try again</Button></ProblemNote>
+        )}
+      </>
+    );
+  }
   const { post, history } = thread.value;
   const reply = async (text: string) => {
     await agenticMessaging.reply(postId, text);

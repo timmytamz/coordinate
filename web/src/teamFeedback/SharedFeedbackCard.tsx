@@ -33,7 +33,7 @@ export function SharedFeedbackCard({ feedback, onChanged }: SharedFeedbackCardPr
       <span className="toolbar mono muted">{sentAtLabel(feedback.received_at)} · v{feedback.app_version}</span>
       {feedback.reply_email && <span>Reply email: <a href={`mailto:${feedback.reply_email}`}>{feedback.reply_email}</a></span>}
       <ChoiceGroup label="Set status" choices={STATUS_CHOICES} chosen={feedback.status} onChoose={(status) => save({ status: status as TriageStatus })} />
-      <form className="toolbar" onSubmit={(event) => { event.preventDefault(); save({ tags: tagsFromText(tagText) }); }}>
+      <form className="inline-form" onSubmit={(event) => { event.preventDefault(); save({ tags: tagsFromText(tagText) }); }}>
         <label className="field">
           Tags (separate with commas)
           <input className="input" value={tagText} onChange={(event) => setTagText(event.target.value)} />

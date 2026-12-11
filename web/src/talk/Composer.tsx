@@ -25,7 +25,7 @@ export function Composer({ isWorking, listening, onSay }: ComposerProps) {
             Send
           </Button>
         )}
-        {!hasText && listening.isAvailable && (
+        {(!hasText || listening.isListening) && listening.isAvailable && (
           <Button isPill className="talk-mic" aria-pressed={listening.isListening} aria-label={listening.isListening ? "Stop listening" : "Speak"} onClick={listening.isListening ? listening.stop : listening.start}>
             <MicIcon />
           </Button>

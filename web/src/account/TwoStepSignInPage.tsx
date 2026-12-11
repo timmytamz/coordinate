@@ -21,17 +21,17 @@ export function TwoStepSignInPage({ signInToken, onSignedIn, onStartAgain }: Two
   });
   return (
     <AuthLayout title={usesBackupCode ? "Use a backup code" : "Enter your code"}>
-      <p>{usesBackupCode ? "Type one of the backup codes you saved when you turned on two-step sign-in. Each works once." : "Open your authenticator app and type the 6-digit code for Coordinate."}</p>
+      <p>{usesBackupCode ? "Enter a saved backup code. Each works once." : "Enter the 6-digit code from your authenticator app."}</p>
       <form className="form" onSubmit={submit} key={String(usesBackupCode)}>
         {usesBackupCode ? <Field label="Backup code" name="code" autoComplete="off" required /> : <Field label="6-digit code" name="code" {...CODE_FIELD} required />}
         <Button type="submit" isStrong disabled={isBusy}>{isBusy ? "Signing in…" : "Sign in"}</Button>
         {problem && <ProblemNote>{problem}</ProblemNote>}
       </form>
       <div className="toolbar">
-        <Button onClick={() => setUsesBackupCode(!usesBackupCode)}>{usesBackupCode ? "Use the authenticator app instead" : "Use a backup code instead"}</Button>
+        <Button onClick={() => setUsesBackupCode(!usesBackupCode)}>{usesBackupCode ? "Use authenticator app" : "Use a backup code"}</Button>
         <Button onClick={onStartAgain}>Start again</Button>
       </div>
-      {usesBackupCode && <p className="muted">Lost your phone and your codes? Reset your password with your recovery code and a backup code, or ask whoever runs your Coordinate to turn two-step sign-in off for you.</p>}
+      {usesBackupCode && <p className="muted">Lost both your phone and backup codes? Ask your Coordinate admin to turn off two-step sign-in.</p>}
     </AuthLayout>
   );
 }

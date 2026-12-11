@@ -26,16 +26,16 @@ export function NewThreadForm({ onPosted }: { onPosted: () => void }) {
     onPosted();
   });
   return (
-    <form key={formVersion} className="panel panel-plain form" aria-label="New thread" onSubmit={submit}>
+    <form key={formVersion} className="panel panel-plain form form-stack" aria-label="New thread" onSubmit={submit}>
       <h2 className="panel-title">New thread</h2>
-      <Field label="Title" name="title" maxLength={120} />
-      <TextArea label="Message" name="text" />
+      <Field label="Title" name="title" maxLength={120} required />
+      <TextArea label="Message" name="text" required />
       <label className="check-row"><input type="checkbox" checked={isTask} onChange={(event) => setIsTask(event.target.checked)} /> It’s a task for an agent to pick up</label>
       {isTask && <TextArea label="In scope" name="in_scope" placeholder="Exact files, commands and accounts" />}
       {isTask && <TextArea label="Also out of scope" name="out_of_scope" rows={1} />}
       {canChoose && <RunsOnPicker chosen={runsOn} onChoose={setRunsOn} />}
-      <p className="muted">The standard rules are always added: no deleting data, money, keys, secrets, cloud or billing changes, or sending things outside.</p>
-      <div><Button type="submit" isStrong disabled={isBusy}>Send</Button></div>
+      <p className="muted">Default guardrails always apply: no deleting data, handling money or secrets, billing changes, or external sends.</p>
+      <div><Button type="submit" isStrong disabled={isBusy}>{isBusy ? "Sending…" : "Send"}</Button></div>
       {problem && <ProblemNote>{problem}</ProblemNote>}
     </form>
   );

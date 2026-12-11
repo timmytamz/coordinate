@@ -8,7 +8,7 @@ export function TextArea({ label, rows = 2, ...textArea }: TextAreaProps) {
   return (
     <label className="field">
       {label}
-      <textarea className="input" rows={rows} {...textArea} />
+      <textarea className="input textarea" rows={rows} {...textArea} />
     </label>
   );
 }

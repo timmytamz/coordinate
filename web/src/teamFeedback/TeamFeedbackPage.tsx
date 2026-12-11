@@ -19,7 +19,7 @@ export function TeamFeedbackPage() {
     <>
       <BackButton />
       <PageHeader kicker="Admin" title="Feedback from everyone" />
-      <p className="muted">From every copy where someone ticked “Also send to the Coordinate team”.</p>
+      <p className="muted">Feedback shared from any Coordinate household.</p>
       {inbox.isLoading && !inbox.value && <LoadingPlaceholder label="Loading feedback" rows={3} />}
       {!inbox.isLoading && !inbox.value && (
         <ProblemNote>
@@ -32,7 +32,7 @@ export function TeamFeedbackPage() {
           <InboxFilters key={inboxQuery(filter)} filter={filter} onChange={setFilter} />
           <InboxList inbox={inbox.value} filter={filter} onClear={() => setFilter(EMPTY_FILTER)} onChanged={inbox.reload} />
           {inbox.value.items.length > 0 && (
-            <Button isPill onClick={() => teamFeedbackApi.downloadSpreadsheet(filter)}>{spreadsheetButtonLabel(inbox.value.items.length)}</Button>
+            <Button isPill className="self-start" onClick={() => teamFeedbackApi.downloadSpreadsheet(filter).catch(() => undefined)}>{spreadsheetButtonLabel(inbox.value.items.length)}</Button>
           )}
         </div>
       )}

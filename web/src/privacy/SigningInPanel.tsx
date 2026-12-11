@@ -40,12 +40,12 @@ export function SigningInPanel() {
   };
   return (
     <Panel title="Signing in" tone="blue">
-      <p className="muted">Two-step sign-in asks for a 6-digit code from an app like Google Authenticator, 1Password or Microsoft Authenticator, so a stolen password isn't enough.</p>
-      <Row end={<Button onClick={() => setOpened("password")}>Change</Button>}>Password <span className="muted">Changing it signs out your other devices and AI apps</span></Row>
-      {opened === "password" && <ChangePassword onDone={() => finish("Password changed.")} />}
+      <p className="muted">Two-step sign-in adds a 6-digit code from an authenticator app like 1Password, Google Authenticator, or Microsoft Authenticator.</p>
+      <Row end={<Button onClick={() => setOpened(opened === "password" ? "nothing" : "password")}>Change</Button>}>Password <span className="muted">Changing it signs out your other devices and AI apps</span></Row>
+      {opened === "password" && <ChangePassword onDone={() => finish("Password changed.")} onCancel={() => finish(null)} />}
       {status.isLoading && <LoadingPlaceholder label="Checking two-step sign-in" rows={1} />}
       {status.value && opened === "nothing" && !newCodes && <TwoStepRows status={status.value} onOpen={setOpened} />}
-      {opened === "turn-on" && <TwoStepTurnOn onFinished={() => finish("Two-step sign-in is on. Your other devices were signed out.")} />}
+      {opened === "turn-on" && <TwoStepTurnOn onFinished={() => finish("Two-step sign-in is on. Your other devices were signed out.")} onCancel={() => finish(null)} />}
       {opened === "turn-off" && <PasswordAndCodeForm title="Turn off two-step sign-in?" explanation="Anyone with your password could then sign in as you. Your backup codes stop working." action="Turn off" cancelLabel="Keep it on" onCancel={() => finish(null)} onConfirmed={async (password, code) => { await twoStep.turnOff(password, code); finish("Two-step sign-in is off."); }} />}
       {opened === "new-codes" && !newCodes && <PasswordAndCodeForm title="Get new backup codes?" explanation="Your old backup codes stop working straight away." action="Get new codes" cancelLabel="Cancel" onCancel={() => finish(null)} onConfirmed={async (password, code) => setNewCodes((await twoStep.newBackupCodes(password, code)).backup_codes)} />}
       {newCodes && <BackupCodesSaver codes={newCodes} onDone={() => finish("New backup codes saved. The old ones no longer work.")} />}

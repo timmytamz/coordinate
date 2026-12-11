@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { HistoryEntry, MessagePost, WaitingOn } from "../api/agenticMessaging.types";
 import { agenticMessaging } from "../api/agenticMessaging";
 import { Button } from "../ui/Button";
@@ -11,16 +12,22 @@ import { Fold } from "./Fold";
 import { TaskChip } from "./TaskChip";
 
 export function WaitingOnPanel({ postId, waitingOn, onAnswered }: { postId: string; waitingOn: WaitingOn; onAnswered: () => void }) {
+  const [isBusy, setIsBusy] = useState(false);
   const answer = async (text: string) => {
-    await agenticMessaging.answer(postId, text || "Done");
-    onAnswered();
+    setIsBusy(true);
+    try {
+      await agenticMessaging.answer(postId, text || "Done");
+      onAnswered();
+    } finally {
+      setIsBusy(false);
+    }
   };
   return (
-    <section role="status" aria-label={`Waiting on ${waitingOn.person}`} className="waiting-panel">
+    <section aria-label={`Waiting on ${waitingOn.person}`} className="waiting-panel">
       <b>Waiting on {waitingOn.person}</b>
       <MessageText text={waitingOn.question} />
-      <p className="muted">Do it where it belongs, like 1Password or your bank, not here. Coordinate never holds secrets or payment details.</p>
-      <Button isStrong onClick={() => answer("Done")}>Done</Button>
+      <p className="muted">Complete this in your own app (like 1Password or your bank)—never enter secrets or payment details here.</p>
+      <Button isStrong className="self-start" disabled={isBusy} onClick={() => answer("Done")}>{isBusy ? "Sending…" : "Done"}</Button>
       <SendTextForm label="Answer" submitLabel="Send answer" onSend={answer} />
     </section>
   );

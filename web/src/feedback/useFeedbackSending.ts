@@ -6,7 +6,7 @@ import { savedStatusFor } from "./sharingWording";
 import { useTeamSharingChoice } from "./useTeamSharingChoice";
 
 const BLANK_PROBLEM = "Write a few words first.";
-const NOT_SAVED_PROBLEM = "That didn’t save, so your words are still here. Make sure Coordinate is still open on the home computer, then press Send feedback again.";
+const NOT_SAVED_PROBLEM = "Couldn’t save—your message is still here. Check your connection and try again.";
 
 function problemFor(failure: unknown): string {
   return failure instanceof ApiProblem && failure.kind === "refused" ? failure.message : NOT_SAVED_PROBLEM;

@@ -46,7 +46,7 @@ export function HouseholdPeople({ people, me, onPeopleChanged }: HouseholdPeople
       {people.map((person) => (
         <PersonRow key={person.id} person={person} isMe={person.id === me?.id} canManage={isOwner} onRemove={removal.ask} onMakeOwner={makeOwner} onPing={pings.open} onAvatarChanged={avatarChanged} getsBanners={pings.getsBanners(person)} />
       ))}
-      {people.length === 1 && <EmptyNote>Nobody else to ping yet. Invite the people you live with and you can ping each other.</EmptyNote>}
+      {people.length === 1 && <EmptyNote>Nobody else to ping yet. Invite the people you live with.</EmptyNote>}
       {pings.target && <PingSheet target={pings.target} onClose={pings.close} />}
       {removal.question && (
         <Dialog title={`Remove ${removal.question.name} from ${current.name}?`}>

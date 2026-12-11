@@ -1,9 +1,10 @@
-import { useState, type KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { household } from "../api/household";
 import type { Member } from "../api/household.types";
 import { useResource } from "../api/useResource";
 import { PingSheet } from "../notifications/PingSheet";
 import { Button } from "../ui/Button";
+import { CloseIcon } from "../ui/Icons";
 import { KIND_LABELS, kindToStartOn, QUICK_ADD_KINDS } from "./quickAddKinds";
 import { PingSomeoneChoice } from "./PingSomeoneChoice";
 import { useQuickAdd } from "./QuickAddProvider";
@@ -20,15 +21,20 @@ export function QuickAddSheet({ currentPath }: { currentPath: string }) {
   const [pingTarget, setPingTarget] = useState<Member | null>(null);
   const kind = quickAdd.kind ?? kindToStartOn(currentPath);
   const everyone = people.value?.people ?? [];
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key === "Escape") quickAdd.close();
-  };
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") quickAdd.close(); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [quickAdd]);
   if (pingTarget) return <PingSheet target={{ person: pingTarget, isYou: false }} onClose={quickAdd.close} />;
   return (
     <>
       <button type="button" className="sheet-backdrop sheet-dim" aria-hidden="true" tabIndex={-1} onClick={quickAdd.close} />
-      <section role="dialog" aria-label="Add something" className="ping-sheet quick-add-sheet" onKeyDown={closeOnEscape}>
-        <h2 className="sheet-title">Add something</h2>
+      <section role="dialog" aria-modal="true" aria-label="Add something" className="ping-sheet quick-add-sheet">
+        <div className="sheet-head">
+          <h2 className="sheet-title">Add something</h2>
+          <Button aria-label="Close" className="round-button" onClick={quickAdd.close}><CloseIcon /></Button>
+        </div>
         <div role="group" aria-label="What kind" className="quick-add-kinds">
           {QUICK_ADD_KINDS.map((option) => (
             <Button key={option} className={`quick-add-kind quick-add-kind-${option}`} aria-pressed={option === kind} onClick={() => quickAdd.chooseKind(option)}>
@@ -37,7 +43,7 @@ export function QuickAddSheet({ currentPath }: { currentPath: string }) {
           ))}
         </div>
         {kind === "ping" ? (
-          <PingSomeoneChoice others={everyone.filter((person) => person.id !== people.value?.myId)} onPick={setPingTarget} />
+          <PingSomeoneChoice others={everyone.filter((person) => person.id !== people.value?.myId)} isLoading={people.isLoading} onPick={setPingTarget} />
         ) : (
           <TypedQuickAdd key={kind} kind={kind} people={everyone} myId={people.value?.myId} />
         )}

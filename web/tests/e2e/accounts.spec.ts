@@ -36,7 +36,7 @@ test("signing up shows the recovery code once, then asks where you live", async 
 
 test("until you tick that you've saved the code, Continue looks greyed out and says why", async ({ page }) => {
   const continueButton = page.getByRole("button", { name: "Continue" });
-  const hint = page.getByText("Tick the box once you've saved your code.");
+  const hint = page.getByText("Tick the box above to continue.");
   await page.goto("/");
   await page.getByRole("link", { name: "Make an account" }).click();
   await page.getByLabel("Your name").fill("Alex");

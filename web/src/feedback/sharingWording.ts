@@ -23,7 +23,7 @@ const SAVED_STATUSES: Record<TeamSharing, string> = {
 export const WHAT_IS_SENT = ["What kind it is, and your words", "The Coordinate version and the date", "Your email, only if you add one below"];
 
 export const WHAT_IS_NOT_SENT =
-  "Not sent: your name, account email, household, other feedback, or anything else in Coordinate. It goes to Tim, who makes Coordinate, on its site (hosted by Vercel and Turso, possibly outside Australia). He may use AI tools to sort it; your email is never given to them. Kept up to 2 years. Delete it here and the team’s copy goes too. Leave out other people’s names and details.";
+  "Never sent: your name, account email, or household data. Shared notes go to Tim (hosted on Vercel/Turso, possibly outside Australia), may be sorted with AI (never your email), and are kept up to 2 years. Deleting here deletes the team’s copy too. Please omit others’ private details.";
 
 export function sharingLabel(state: TeamSharing): string {
   return SHARING_LABELS[state];

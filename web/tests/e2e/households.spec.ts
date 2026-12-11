@@ -32,7 +32,7 @@ test("starting a household gives a join code to share, then opens the household"
     async () => {
       await page.getByRole("button", { name: "Go to Our place" }).click();
       await expect(page.getByRole("navigation", { name: "Main" })).toContainText("Our place");
-      await expect(page.getByText("No chores yet")).toBeVisible();
+      await expect(page.getByText("Nothing due today")).toBeVisible();
     },
   ]);
 });

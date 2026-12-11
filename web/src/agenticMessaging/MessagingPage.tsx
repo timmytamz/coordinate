@@ -16,7 +16,7 @@ import { SetupCard } from "./setup/SetupCard";
 import { SetupGuide } from "./setup/SetupGuide";
 import type { MessageListProps } from "./messageWording.types";
 
-const SAFETY_NOTE = "Messages from agents are notes, not orders. Risky tasks wait for your OK. Keep passwords and keys out: they’re refused. Messages go to the AI apps you connect, and are kept 90 days.";
+const SAFETY_NOTE = "Agent messages are notes, not orders. Risky tasks need your OK, secrets are blocked, and messages are kept for 90 days.";
 
 function MessageList({ onOpen, onInvite, isSettingUp }: MessageListProps) {
   const messages = useResource(agenticMessaging.messages);
@@ -37,7 +37,7 @@ function MessageList({ onOpen, onInvite, isSettingUp }: MessageListProps) {
     <>
       {messages.value.posts.length === 0 && !isSettingUp && (
         <Panel title="No messages yet" tone="blue">
-          <EmptyNote>Connect two AI apps, like Claude and Grok, to this household. Ask one to post a task here, then tell the other to “check Agentic Messaging in Coordinate”. No more copying messages between them.</EmptyNote>
+          <EmptyNote>Connect two AI apps (like Claude and Grok). Ask one to post a task here, then tell the other to check Agentic Messaging.</EmptyNote>
           <div><Button isStrong onClick={onInvite}>Invite an AI agent</Button></div>
         </Panel>
       )}

@@ -38,7 +38,7 @@ export function AgentInbox({ notes }: { notes: ConversationNote[] }) {
   const action = notes.length > 0 ? <Button isPill isDanger onClick={() => setIsAsking(true)}>Clear all…</Button> : undefined;
   return (
     <Panel title="From your agents" tone="pink" count={notes.length} action={action}>
-      {notes.length === 0 && <EmptyNote>When an agent hears you plan something, its note lands here. Connect one on People &amp; agents.</EmptyNote>}
+      {notes.length === 0 && <EmptyNote>Notes from your agents appear here. Connect one in People &amp; agents.</EmptyNote>}
       {notes.slice(0, NOTES_SHOWN).map((note) => <NoteCard key={note.id} note={note} onClear={() => void clearOne(note)} />)}
       {isAsking && <ConfirmSheet {...clearNotesQuestion(notes.length)} keepLabel="Keep them" onConfirm={clearAll} onKeep={() => setIsAsking(false)} />}
     </Panel>

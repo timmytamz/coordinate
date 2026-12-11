@@ -7,7 +7,7 @@ import { ProblemNote } from "../ui/Note";
 import type { IdeaCardProps, VoteCount } from "./ideasBoard.types";
 import { sharedMonthLabel, voteButtonLabel, votedOnce } from "./ideasBoardWording";
 
-const VOTE_NOT_SAVED = "Your vote didn’t save, so the count is back as it was. Try again.";
+const VOTE_NOT_SAVED = "Couldn’t save your vote. Try again.";
 
 export function IdeaCard({ idea }: IdeaCardProps) {
   const [count, setCount] = useState<VoteCount>({ votes: idea.votes, has_my_vote: idea.has_my_vote });

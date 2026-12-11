@@ -6,7 +6,7 @@
 .seat-head { display: flex; gap: 10px; align-items: center; }
 .seat-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--sky); display: inline-flex; align-items: center; justify-content: center; font-weight: 600; flex: none; }
 .seat-claude .seat-avatar { background: var(--salmon); }
-.seat-who { flex: 1; display: flex; flex-direction: column; }
+.seat-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .seat-who .muted { font-size: 13px; }
 .seat-state { font-size: 13px; font-weight: 600; background: var(--page); border-radius: 999px; padding: 4px 10px; }
 .seat-actions, .seat-edit { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -19,12 +19,13 @@
 .spend-bar::-webkit-meter-optimum-value, .spend-bar::-webkit-meter-suboptimum-value { background: #5b9be0; border-radius: 999px; }
 .spend-bar::-moz-meter-bar { background: #5b9be0; border-radius: 999px; }
 .spend-bar-full::-webkit-meter-even-less-good-value, .spend-bar-full::-webkit-meter-suboptimum-value { background: var(--problem); }
+.spend-bar-full::-moz-meter-bar { background: var(--problem); }
 .spend-notes { margin: 0; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; }
 .spend-total { background: var(--butter); border-radius: var(--radius); padding: 12px 14px; margin: 0; }
 .model-picker, .pay-choices { border: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .model-choice { display: flex; gap: 10px; align-items: center; border: 1px solid transparent; border-radius: var(--radius); padding: 10px 12px; min-height: 44px; background: var(--raised); box-shadow: var(--shadow-raised); }
 .model-choice-chosen { border: 2px solid var(--ink); }
-.model-choice-words { flex: 1; display: flex; flex-direction: column; font-size: 14px; }
+.model-choice-words { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
 .model-choice-words .muted, .model-choice-each { font-size: 12px; display: block; }
 .radio-row { display: flex; gap: 10px; align-items: center; min-height: 44px; }
 .limit-row { display: flex; align-items: center; gap: 8px; font-weight: 400; flex-wrap: wrap; }

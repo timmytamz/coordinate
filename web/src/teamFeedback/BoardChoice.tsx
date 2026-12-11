@@ -11,8 +11,9 @@ export function BoardChoice({ feedback, onSave }: BoardChoiceProps) {
   return (
     <div className="board-choice">
       <Chip text={label} tone="butter" />
-      {isWaiting && feedback.may_contain_contact_details && <p role="note" className="note note-problem board-warning">{CONTACT_DETAILS_WARNING}</p>}
-      {isWaiting && <p className="muted board-warning">{BOARD_CHECK_NOTE}</p>}
+      {isWaiting && feedback.may_contain_contact_details
+        ? <p role="note" className="note note-problem board-warning">{CONTACT_DETAILS_WARNING}</p>
+        : isWaiting && <p className="muted board-warning">{BOARD_CHECK_NOTE}</p>}
       <span className="toolbar">
         {isWaiting
           ? <Button isPill isStrong onClick={() => onSave({ on_board: true })}>Show on the board</Button>

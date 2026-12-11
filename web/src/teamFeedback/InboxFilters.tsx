@@ -13,7 +13,7 @@ export function InboxFilters({ filter, onChange }: InboxFiltersProps) {
   };
   return (
     <div className="inbox-filters">
-      <form role="search" className="toolbar" onSubmit={searchNow}>
+      <form role="search" className="inline-form" onSubmit={searchNow}>
         <label className="field">
           Search
           <input className="input" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
@@ -23,7 +23,7 @@ export function InboxFilters({ filter, onChange }: InboxFiltersProps) {
       <ChoiceGroup label="Kind" choices={KIND_FILTER_CHOICES} chosen={filter.kind ?? ""} onChoose={(kind) => onChange({ ...filter, kind: (kind || null) as FeedbackKind | null })} />
       <ChoiceGroup label="Status" choices={STATUS_FILTER_CHOICES} chosen={filter.status} onChoose={(status) => onChange({ ...filter, status: status as StatusFilter })} />
       <ChoiceGroup label="Ideas board" choices={BOARD_FILTER_CHOICES} chosen={filter.board ?? ""} onChoose={(board) => onChange({ ...filter, board: (board || null) as BoardFilter | null })} />
-      {filter.tag && <Button isPill onClick={() => onChange({ ...filter, tag: "" })}>Tag: {filter.tag} ✕</Button>}
+      {filter.tag && <Button isPill className="self-start" onClick={() => onChange({ ...filter, tag: "" })}>Tag: {filter.tag} ✕</Button>}
     </div>
   );
 }

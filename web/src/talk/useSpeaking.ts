@@ -13,8 +13,12 @@ export function useSpeaking(canSpeak: boolean) {
   const playNatural = async (text: string) => {
     const sound = await talkApi.speech(text);
     playing.current?.pause();
-    playing.current = new Audio(URL.createObjectURL(sound));
-    await playing.current.play();
+    const url = URL.createObjectURL(sound);
+    const audio = new Audio(url);
+    audio.onended = () => URL.revokeObjectURL(url);
+    audio.onerror = () => URL.revokeObjectURL(url);
+    playing.current = audio;
+    await audio.play();
   };
   return async (text: string) => {
     const voice = voiceToUse(canSpeak);

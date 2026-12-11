@@ -26,12 +26,12 @@ export function CostSheet({ trip, controls, onClose }: CostSheetProps) {
   const [amount, setAmount] = useState("");
   const cents = centsFromTyped(amount);
   const { submit, problem, isBusy } = useSubmit(async (form) => {
-    if (!cents) throw new ApiProblem("refused", NO_AMOUNT);
+    if (!cents || cents <= 0) throw new ApiProblem("refused", NO_AMOUNT);
     await controls.change(() => trips.addCost(trip.id, { what: String(form.get("what") ?? ""), amount: cents / 100, paid_by: paidBy, shared_by: sharers }));
     onClose();
   });
   const toggle = (personId: string) => setSharers((current) => (current.includes(personId) ? current.filter((id) => id !== personId) : [...current, personId]));
-  const eachShare = cents && sharers.length > 0 ? dollars(Math.floor(cents / sharers.length)) : "";
+  const eachShare = cents && cents > 0 && sharers.length > 0 ? dollars(Math.floor(cents / sharers.length), trip.currency) : "";
   return (
     <Sheet title="Add a cost" onClose={onClose}>
       <form className="trip-form" onSubmit={submit}>

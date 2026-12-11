@@ -12,7 +12,7 @@ export function BudgetPanel({ plan }: { plan: MealPlan }) {
       </div>
       <span className="budget-spend">{words.spend}</span>
       {words.standing && <span className={`budget-standing${words.isOver ? " budget-over" : ""}`}>{words.standing}</span>}
-      {words.isOver && <p className="budget-hint">Ask your AI to swap a dish or use more from home, like “keep it under {money(plan.budget ?? 0)}”.</p>}
+      {words.isOver && <p className="budget-hint">Ask your AI to swap a dish or stay under {money(plan.budget ?? 0)}.</p>}
     </section>
   );
 }
@@ -28,7 +28,7 @@ export function ToBuyForMealPrep({ plan, onBought }: { plan: MealPlan; onBought:
           <li key={entry.id} className="shopping-row">
             <div className="shopping-row-text">
               <strong>{entry.name}</strong>
-              <span className="muted">{[entry.amount, `for ${entry.for_days.join(", ")}`, entry.sent_to && `sent to ${entry.sent_to}`].filter(Boolean).join(" · ")}</span>
+              <span className="muted">{[entry.amount, entry.for_days.length > 0 && `for ${entry.for_days.join(", ")}`, entry.sent_to && `sent to ${entry.sent_to}`].filter(Boolean).join(" · ")}</span>
             </div>
             <span className="dish-amount">{entry.estimated_cost === null ? "price needed" : `about ${money(entry.estimated_cost)}`}</span>
             <Button isPill aria-label={`Bought ${entry.name}`} onClick={() => onBought(entry.id)}>Bought</Button>
@@ -43,7 +43,7 @@ export function AlreadyAtHome({ plan }: { plan: MealPlan }) {
   if (plan.from_home.length === 0) return null;
   return (
     <>
-      <h3 className="dish-group">Already at home, saved for meals · {plan.from_home.length}</h3>
+      <h3 className="dish-group">Already at home · {plan.from_home.length}</h3>
       <ul aria-label="Already at home" className="shopping-rows">
         {plan.from_home.map((item) => (
           <li key={item.item_id} className="shopping-row">
@@ -51,7 +51,7 @@ export function AlreadyAtHome({ plan }: { plan: MealPlan }) {
               <strong>{item.name}</strong>
               <span className="muted">{[item.amount, item.place].filter(Boolean).join(" · ")}</span>
             </div>
-            <span className="dish-amount">for {item.for_days.join(", ")}</span>
+            {item.for_days.length > 0 && <span className="dish-amount">for {item.for_days.join(", ")}</span>}
           </li>
         ))}
       </ul>

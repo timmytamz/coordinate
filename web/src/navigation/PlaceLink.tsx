@@ -12,6 +12,7 @@ interface PlaceLinkProps {
 
 export function PlaceLink({ path, isCurrent = false, className, onFollow, label, children }: PlaceLinkProps) {
   const follow = (event: MouseEvent) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     goTo(path);
     onFollow?.();

@@ -3,7 +3,7 @@ import { CopyButton } from "../ui/CopyButton";
 import { connectApps } from "../agenticMessaging/connectSteps";
 import { mcpAddress } from "./agentSetup";
 
-const MUSE_STEPS = { app: "Muse", steps: "Ask Muse to add a custom connector › paste › sign in. If it asks for a key, make one on People & agents and type it in Muse's secure key box, never the chat. US only for now." };
+const MUSE_STEPS = { app: "Muse", steps: "Ask Muse to add a custom connector › paste › sign in. If it asks for a key, make one below and enter it in Muse’s secure key box (not the chat). US only for now." };
 
 const APP_STEPS = connectApps().flatMap((app) => {
   const row = { app: app.app === "Other" ? "Something else" : app.app, steps: `${app.where} › ${app.then}` };

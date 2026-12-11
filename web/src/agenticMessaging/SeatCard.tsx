@@ -19,7 +19,15 @@ export function SeatCard({ seat, choices, onChanged }: SeatCardProps) {
   const [model, setModel] = useState(seat.model);
   const [limit, setLimit] = useState(seat.daily_limit_us_dollars.toFixed(2));
   const [problem, setProblem] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const startEditing = () => {
+    setModel(seat.model);
+    setLimit(seat.daily_limit_us_dollars.toFixed(2));
+    setProblem(null);
+    setIsEditing(true);
+  };
   const change = async (wanted: SeatChange) => {
+    setIsBusy(true);
     try {
       setProblem(null);
       await agentSeats.change(seat.name, wanted);
@@ -27,11 +35,21 @@ export function SeatCard({ seat, choices, onChanged }: SeatCardProps) {
       onChanged();
     } catch (failure) {
       setProblem(problemText(failure));
+    } finally {
+      setIsBusy(false);
     }
   };
   const remove = async () => {
-    await agentSeats.remove(seat.name);
-    onChanged();
+    setIsBusy(true);
+    try {
+      setProblem(null);
+      await agentSeats.remove(seat.name);
+      onChanged();
+    } catch (failure) {
+      setProblem(problemText(failure));
+    } finally {
+      setIsBusy(false);
+    }
   };
   return (
     <li aria-label={seat.agent} className={`seat-card seat-${seat.name}`}>
@@ -43,16 +61,19 @@ export function SeatCard({ seat, choices, onChanged }: SeatCardProps) {
       <SpendMeter seat={seat} />
       {isEditing && (
         <div className="seat-edit">
-          <ModelPicker choices={choices} chosen={model} isOpenRouter={seat.pays_with === "openrouter"} onChoose={setModel} />
+          <ModelPicker choices={choices} chosen={model} isOpenRouter={seat.pays_with === "openrouter"} groupName={`model-${seat.name}`} onChoose={setModel} />
           <LimitField agent={seat.agent} limit={limit} onChange={setLimit} choice={choiceFor(choices, model)} />
-          <Button isStrong onClick={() => change({ model, daily_limit_us_dollars: Number(limit) })}>Save</Button>
+          <div className="toolbar">
+            <Button isStrong disabled={isBusy} onClick={() => change({ model, daily_limit_us_dollars: Number(limit) })}>{isBusy ? "Saving…" : "Save"}</Button>
+            <Button disabled={isBusy} onClick={() => setIsEditing(false)}>Cancel</Button>
+          </div>
         </div>
       )}
-      {problem && <p role="alert" className="problem">{problem}</p>}
+      {problem && <p role="alert" className="note note-problem">{problem}</p>}
       <div className="seat-actions">
-        {!isEditing && <Button onClick={() => setIsEditing(true)}>Change model or limit</Button>}
-        <Button onClick={() => change({ is_paused: !seat.is_paused })}>{seat.is_paused ? "Turn back on" : "Pause"}</Button>
-        <Button isDanger onClick={remove}>Remove</Button>
+        {!isEditing && <Button disabled={isBusy} onClick={startEditing}>Change model or limit</Button>}
+        <Button disabled={isBusy} onClick={() => change({ is_paused: !seat.is_paused })}>{seat.is_paused ? "Turn back on" : "Pause"}</Button>
+        <Button isDanger disabled={isBusy} onClick={remove}>Remove</Button>
       </div>
     </li>
   );

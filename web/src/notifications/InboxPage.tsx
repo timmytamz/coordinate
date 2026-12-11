@@ -26,14 +26,14 @@ function InboxBody() {
   if (load.inbox.items.length === 0) {
     return (
       <Panel title="Nothing here yet" tone="plain">
-        <EmptyNote>When someone pings you, a reminder goes off or a chore is coming up, it shows here too. Set reminders from People › Remind me.</EmptyNote>
+        <EmptyNote>Pings, reminders, and upcoming chores show up here. Set reminders from People › Remind me.</EmptyNote>
       </Panel>
     );
   }
   return (
     <>
       <InboxList items={load.inbox.items} myId={me.value?.id ?? ""} people={people.value ?? []} onPingBack={pings.open} />
-      <p className="muted">Pings, reminders and chore reminders for you, kept 30 days. New stays marked until you leave this page.</p>
+      <p className="muted">Kept for 30 days. New badges clear when you leave.</p>
       {pings.target && <PingSheet target={pings.target} onClose={pings.close} />}
     </>
   );

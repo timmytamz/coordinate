@@ -17,7 +17,7 @@ export function AgentsPanel() {
   return (
     <Panel title="AI agents" tone="cream" count={household.length}>
       {listed.isLoading && <LoadingPlaceholder label="Looking for agents" rows={2} />}
-      {listed.value && household.length === 0 && <EmptyNote>No AI agents yet. Connect one in Connect your AI agent below.</EmptyNote>}
+      {listed.value && household.length === 0 && <EmptyNote>No AI agents yet. Set one up below.</EmptyNote>}
       {household.length > 0 && (
         <ul className="rows" aria-label="AI agents">
           {household.map((agent) => <AgentRow key={`${agent.member_id}-${agent.connection_id ?? agent.given_name}`} agent={agent} onChanged={changed} />)}

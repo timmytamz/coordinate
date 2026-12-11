@@ -22,12 +22,12 @@ export function YourAccount() {
   return (
     <Panel id={YOUR_ACCOUNT_SECTION} title="Your account" tone="plain">
       <Row end={<Button onClick={onSignOut}>Sign out</Button>}>{overview.name} · {overview.email}</Row>
-      <Row end={<Button onClick={() => setOpened("password")}>Change password</Button>}>Password</Row>
-      {opened === "password" && <ChangePassword onDone={() => { setOpened("nothing"); setSaved(true); }} />}
+      <Row end={<Button onClick={() => { setSaved(false); setOpened(opened === "password" ? "nothing" : "password"); }}>Change password</Button>}>Password</Row>
+      {opened === "password" && <ChangePassword onDone={() => { setOpened("nothing"); setSaved(true); }} onCancel={() => setOpened("nothing")} />}
       {saved && <StatusNote>Password changed.</StatusNote>}
       <Row end={<Button onClick={signOutEverywhere}>Sign out everywhere</Button>}>Signed in on {overview.signed_in_devices} {overview.signed_in_devices === 1 ? "device" : "devices"}</Row>
-      <Row end={<Button onClick={() => setOpened("delete")}>Delete…</Button>}>Delete my account</Row>
-      {opened === "delete" && <DeleteAccount onDeleted={onSignOut} />}
+      <Row end={<Button onClick={() => setOpened(opened === "delete" ? "nothing" : "delete")}>Delete…</Button>}>Delete my account</Row>
+      {opened === "delete" && <DeleteAccount onDeleted={onSignOut} onCancel={() => setOpened("nothing")} />}
     </Panel>
   );
 }

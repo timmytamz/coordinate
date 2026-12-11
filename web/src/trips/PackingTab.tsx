@@ -8,10 +8,11 @@ import { packedWords } from "./tripWords";
 import type { TripControls } from "./useTrip";
 
 function PackingRow({ trip, item, controls }: { trip: Trip; item: PackingItem; controls: TripControls }) {
-  const [isPacked, setIsPacked] = useState(item.is_packed);
+  const [pending, setPending] = useState<boolean | null>(null);
+  const isPacked = pending ?? item.is_packed;
   const pack = (packed: boolean) => {
-    setIsPacked(packed);
-    controls.change(() => trips.pack(trip.id, item.id, packed)).catch(() => setIsPacked(item.is_packed));
+    setPending(packed);
+    controls.change(() => trips.pack(trip.id, item.id, packed)).finally(() => setPending(null));
   };
   return (
     <li className="trip-row">
@@ -30,11 +31,15 @@ export function PackingTab({ trip, controls }: { trip: Trip; controls: TripContr
     <div className="trip-stack">
       <div className="trip-heading-row">
         <h2 className="trip-heading">What to bring</h2>
-        <span className="chip tone-butter">{packedWords(trip.packed_count, trip.packing.length)}</span>
+        {trip.packing.length > 0 && <span className="chip tone-butter">{packedWords(trip.packed_count, trip.packing.length)}</span>}
       </div>
-      <ul aria-label="What to bring" className="trip-list">
-        {trip.packing.map((item) => <PackingRow key={`${item.id}-${item.is_packed}`} trip={trip} item={item} controls={controls} />)}
-      </ul>
+      {trip.packing.length === 0 ? (
+        <p className="trip-small">Nothing on the packing list yet.</p>
+      ) : (
+        <ul aria-label="What to bring" className="trip-list">
+          {trip.packing.map((item) => <PackingRow key={item.id} trip={trip} item={item} controls={controls} />)}
+        </ul>
+      )}
       <AddOneLine label="Something to bring" button="Add to packing" onAdd={(name) => controls.change(() => trips.addPacking(trip.id, name, null))} />
     </div>
   );

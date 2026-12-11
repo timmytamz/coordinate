@@ -9,7 +9,7 @@ import { shoppingDraftFor } from "../shopping/shoppingAmount";
 import { addedToShopping, choreDraftFor, hasWords, itemDraftFor, QUICK_ADD_WORDS } from "./quickAddKinds";
 import { useQuickAdd } from "./QuickAddProvider";
 
-const COULD_NOT_SAVE = "That didn’t save, your words are still here. Check your connection and tap Add again.";
+const COULD_NOT_SAVE = "Couldn’t save. Check your connection and try again.";
 
 interface QuickAddChoices {
   assigneeId: string | null;

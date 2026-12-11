@@ -39,10 +39,10 @@ function SendHello({ onSent, onSkip, canReplyByThemselves }: { onSent: (postId: 
   });
   return (
     <>
-      <form className="panel panel-plain form" aria-label="Test message" onSubmit={submit}>
-        <Field label="Title" name="title" defaultValue={TEST_TITLE} maxLength={120} />
-        <TextArea label="Message" name="text" defaultValue={TEST_MESSAGE} rows={3} />
-        <div><Button type="submit" isStrong disabled={isBusy}>Send test message</Button></div>
+      <form className="panel panel-plain form form-stack" aria-label="Test message" onSubmit={submit}>
+        <Field label="Title" name="title" defaultValue={TEST_TITLE} maxLength={120} required />
+        <TextArea label="Message" name="text" defaultValue={TEST_MESSAGE} rows={3} required />
+        <div><Button type="submit" isStrong disabled={isBusy}>{isBusy ? "Sending…" : "Send test message"}</Button></div>
         {problem && <ProblemNote>{problem}</ProblemNote>}
       </form>
       {!canReplyByThemselves && <AskYourAi />}
@@ -62,9 +62,10 @@ export function TestMessageStep({ progress, onNext, onSkip, onGoTo }: SetupStepP
   if (!reply) {
     return (
       <>
-        <WaitingNote><b>Waiting for an agent to reply…</b> On an API key it’s usually under a minute. On a plan it takes a few minutes.</WaitingNote>
+        <WaitingNote><b>Waiting for a reply…</b> Usually under a minute on an API key, or a few minutes on a plan.</WaitingNote>
         {!canReplyByThemselves && <AskYourAi />}
         {hasWaitedTooLong && <NoReplyYet onChangeReplies={() => onGoTo("how_agents_reply")} />}
+        <div><button type="button" className="text-button" onClick={onSkip}>Skip this step</button></div>
       </>
     );
   }

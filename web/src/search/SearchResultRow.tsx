@@ -15,7 +15,7 @@ export function searchResultId(position: number): string {
 
 export function SearchResultRow({ result, position, isPicked, onPoint, onOpen }: SearchResultRowProps) {
   return (
-    <li role="option" id={searchResultId(position)} aria-selected={isPicked} className="search-result" onClick={onOpen} onMouseMove={onPoint}>
+    <li role="option" id={searchResultId(position)} aria-selected={isPicked} className="search-result" onClick={onOpen} onMouseEnter={onPoint}>
       <span className={`search-kind search-kind-${result.kind}`}>{KIND_LABELS[result.kind]}</span>
       <span className="search-result-text">
         <strong>{result.title}</strong>

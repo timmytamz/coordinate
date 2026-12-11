@@ -10,7 +10,7 @@ export function UpdatingBanner() {
       <RefreshIcon />
       <span>
         <strong>Updating to the latest version</strong>
-        <span className="update-banner-line">{versionLine(updatingTo.products)} is ready. This page reloads in a moment. Anything saved is kept.</span>
+        <span className="update-banner-line">{versionLine(updatingTo.products)} is ready — reloading shortly. Saved changes are kept.</span>
       </span>
     </div>
   );

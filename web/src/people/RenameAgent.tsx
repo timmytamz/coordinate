@@ -17,10 +17,10 @@ export function RenameAgent({ agent, onDone, onCancel }: RenameAgentProps) {
     onDone();
   });
   return (
-    <form className="toolbar" onSubmit={submit}>
-      <Field label={`New name for ${agent.name}`} name="name" defaultValue={agent.name} maxLength={60} autoFocus />
+    <form className="inline-form" onSubmit={submit}>
+      <Field label={`New name for ${agent.name}`} name="name" defaultValue={agent.name} maxLength={60} required autoFocus />
       <Button type="submit" isStrong disabled={isBusy}>Save</Button>
-      <Button onClick={onCancel}>Cancel</Button>
+      <Button onClick={onCancel} disabled={isBusy}>Cancel</Button>
       {problem && <ProblemNote>{problem}</ProblemNote>}
     </form>
   );

@@ -27,7 +27,7 @@ function LoadingRows() {
 
 export function SearchFindings({ state, query, picked, onPoint, onOpen, onRetry, onAddToShopping }: SearchFindingsProps) {
   if (state.phase === "waiting") return <p className="muted">{SEARCH_INTRO}</p>;
-  if (state.phase === "loading") return <LoadingRows />;
+  if (state.phase === "loading" || (state.phase === "found" && state.forQuery !== query)) return <LoadingRows />;
   if (state.phase === "failed") {
     return (
       <div role="alert" className="search-empty">
