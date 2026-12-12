@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 import { households } from "../../api/account";
-import type { InviteLink } from "../../api/account.types";
+import type { InviteLinkState } from "./useInviteLink.types";
 
 export function useInviteLink() {
-  const [link, setLink] = useState<InviteLink | null>(null);
-  const load = useCallback(() => {
-    households.inviteLink().then(setLink, () => setLink(null));
+  const [state, setState] = useState<InviteLinkState>({ status: "making" });
+  const fetchLink = useCallback(() => {
+    households.inviteLink().then((link) => setState({ status: "ready", link }), () => setState({ status: "failed" }));
   }, []);
-  useEffect(load, [load]);
-  const stop = async () => {
-    setLink(null);
-    await households.stopInviteLink();
-    load();
+  useEffect(fetchLink, [fetchLink]);
+  const retry = () => {
+    setState({ status: "making" });
+    fetchLink();
   };
-  return { link, stop };
+  const stop = async () => {
+    setState({ status: "making" });
+    await households.stopInviteLink();
+    fetchLink();
+  };
+  return { state, retry, stop };
 }

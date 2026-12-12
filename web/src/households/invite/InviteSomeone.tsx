@@ -1,54 +1,34 @@
-import { useState } from "react";
-import { shortDate } from "../../people/connectedAppText";
+import { INVITE_LINK_FAILED } from "./inviteProblems";
+import type { ReactNode } from "react";
 import { Button } from "../../ui/Button";
-import { CopyButton } from "../../ui/CopyButton";
-import { Dialog } from "../../ui/Dialog";
-import { invitePageLink, isReachableByOthers, linkInviteMessage } from "./inviteMessage";
+import { ProblemNote } from "../../ui/Note";
+import { InviteLinkReady } from "./InviteLinkReady";
 import { useInviteLink } from "./useInviteLink";
 
-const COPIED_FOR = 2500;
+const DEFAULT_HEADING = "Invite someone";
 
-async function sendInvite(message: string): Promise<"shared" | "copied"> {
-  if (typeof navigator.share === "function") {
-    await navigator.share({ text: message }).catch(() => undefined);
-    return "shared";
-  }
-  await navigator.clipboard.writeText(message);
-  return "copied";
+interface InviteSomeoneProps {
+  householdName: string;
+  heading?: string | null;
+  shareLabel?: string;
+  extraActions?: ReactNode;
+  canStop?: boolean;
 }
 
-export function InviteSomeone({ householdName }: { householdName: string }) {
-  const { link, stop } = useInviteLink();
-  const [isAskingToStop, setIsAskingToStop] = useState(false);
-  const [isCopied, setIsCopied] = useState(false);
-  const origin = window.location.origin;
-  if (!link) return null;
-  const message = linkInviteMessage({ householdName, token: link.token, origin });
-  const invite = async () => {
-    if ((await sendInvite(message)) !== "copied") return;
-    setIsCopied(true);
-    window.setTimeout(() => setIsCopied(false), COPIED_FOR);
-  };
+export function InviteSomeone({ householdName, heading = DEFAULT_HEADING, shareLabel = DEFAULT_HEADING, extraActions, canStop = true }: InviteSomeoneProps) {
+  const { state, retry, stop } = useInviteLink();
   return (
-    <section aria-label="Invite someone" className="invite-someone">
-      <h3>Invite someone</h3>
+    <section aria-label={heading ?? DEFAULT_HEADING} className="invite-someone">
+      {heading && <h3>{heading}</h3>}
       <p className="muted">Send one link. They tap it, make an account and they're in.</p>
-      {!isReachableByOthers(origin) && <p className="note">Coordinate only runs on this computer right now, so others can't open the link. Start it with <span className="mono">coordinate --tunnel</span> or host it online first.</p>}
-      <Button isStrong className="button-wide" onClick={invite}>{isCopied ? "Invite copied" : "Invite someone"}</Button>
-      <p className="muted">Link works until {shortDate(link.expires_at)}.</p>
-      <div className="toolbar">
-        <CopyButton label="Copy link" text={invitePageLink(origin, link.token)} />
-        <Button onClick={() => setIsAskingToStop(true)}>Stop this link</Button>
-      </div>
-      {isAskingToStop && (
-        <Dialog title="Stop this invite link?">
-          <p>Nobody new can join with it. People already in {householdName} stay in. The next invite you send uses a new link.</p>
-          <div className="toolbar">
-            <Button isStrong onClick={() => { setIsAskingToStop(false); stop(); }}>Stop link</Button>
-            <Button onClick={() => setIsAskingToStop(false)}>Cancel</Button>
-          </div>
-        </Dialog>
+      {state.status === "making" && <Button isStrong className="button-wide" disabled aria-busy="true">Making your invite…</Button>}
+      {state.status === "failed" && (
+        <>
+          <ProblemNote>{INVITE_LINK_FAILED}</ProblemNote>
+          <div className="toolbar"><Button onClick={retry}>Try again</Button>{extraActions}</div>
+        </>
       )}
+      {state.status === "ready" && <InviteLinkReady householdName={householdName} link={state.link} shareLabel={shareLabel} onStop={canStop ? stop : undefined} extraActions={extraActions} />}
     </section>
   );
 }

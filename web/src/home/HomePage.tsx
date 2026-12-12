@@ -15,6 +15,7 @@ import { AgentInbox } from "./AgentInbox";
 import { greeting } from "./greeting";
 import { ServerRegionAdvice } from "./ServerRegionAdvice";
 import { HomeTiles } from "./HomeTiles";
+import { InviteOnToday } from "./InviteOnToday";
 import { TodaysChores } from "./TodaysChores";
 import { UseSoon } from "./UseSoon";
 import { useHomeData } from "./useHomeData";
@@ -38,6 +39,7 @@ export function HomePage() {
       {isLoading && <LoadingPlaceholder label="Loading your home" tiles={4} panels={4} />}
       {loaded && (
         <>
+          <InviteOnToday people={loaded.members} />
           <HomeTiles home={loaded} />
           <div className="panels">
             <AgentInbox notes={loaded.notes} />
