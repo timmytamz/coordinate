@@ -11,7 +11,7 @@ async function ownTwoHomesOneAgentic(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Start household" }).click();
   await page.getByRole("button", { name: "Go to Nancarrow Street" }).click();
   await page.getByRole("button", { name: "Switch household" }).click();
-  await page.getByRole("button", { name: "+ Start or join another" }).click();
+  await page.getByRole("menuitem", { name: "+ Start or join another" }).click();
   await page.getByRole("button", { name: "Start" }).click();
   await page.getByLabel("Household name").fill("Tim's Agents");
   await page.getByLabel(/Agentic household/).check();

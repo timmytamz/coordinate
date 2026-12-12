@@ -151,7 +151,7 @@ button.sidebar-home, button.sidebar-link { background: none; border: 0; font: in
 .take-off-button { color: var(--muted); }
 .switcher-label { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .switcher-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.switcher-kind { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: var(--agentic-frame); }
+.switcher-kind { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 600; color: var(--agentic-blue); }
 
 .kind-choice:has(input:checked), .avatar-choice:has(input:checked), .talk-provider:has(input:checked), .sheet-choice[aria-current="true"],
 .search-result[aria-selected="true"], .quick-add-kind[aria-pressed="true"] {

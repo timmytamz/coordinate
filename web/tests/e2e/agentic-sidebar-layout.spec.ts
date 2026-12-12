@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, signUp, test } from "./household-fixture";
+import { expect, signUp, startAgenticHouseholdNamed, test } from "./household-fixture";
 import { SCREENS, openOnScreen } from "./layout-steps";
 
 const SCREENS_WITH_A_SIDEBAR = SCREENS.filter((screen) => screen.width > 720);
@@ -7,11 +7,7 @@ const ONE_LINE_OF_HOUSEHOLD_NAME = 56;
 
 async function startTimsAgents(page: Page): Promise<void> {
   await signUp(page);
-  await page.getByRole("button", { name: "Start" }).click();
-  await page.getByLabel("Household name").fill("Tim's Agents");
-  await page.getByLabel(/Agentic household/).check();
-  await page.getByRole("button", { name: "Start household" }).click();
-  await page.getByRole("button", { name: "Go to Tim's Agents" }).click();
+  await startAgenticHouseholdNamed(page, "Tim's Agents");
 }
 
 for (const screen of SCREENS_WITH_A_SIDEBAR) {
