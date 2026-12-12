@@ -64,6 +64,14 @@ export async function startHouseholdNamed(page: Page, householdName: string): Pr
   return joinCode;
 }
 
+export async function startAgenticHouseholdNamed(page: Page, householdName: string): Promise<void> {
+  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByLabel("Household name").fill(householdName);
+  await page.getByLabel(/Agentic household/).check();
+  await page.getByRole("button", { name: "Start household" }).click();
+  await page.getByRole("button", { name: `Go to ${householdName}` }).click();
+}
+
 export async function joinWithCode(page: Page, joinCode: string, householdName: string): Promise<void> {
   await page.getByRole("button", { name: "Join" }).click();
   await page.getByLabel("Join code").fill(joinCode);

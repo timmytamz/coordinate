@@ -1,20 +1,26 @@
-:root {
-  --agentic-frame: #5b9be0;
-}
+:root { --agentic-blue: #5b9be0; }
 
-.shell-agentic { box-shadow: inset 0 0 0 5px var(--agentic-frame); }
+.shell-agentic {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--sky) 55%, var(--page)) 0, color-mix(in srgb, var(--sky) 18%, var(--page)) 110px, var(--page) 260px) no-repeat;
+}
 
 .agentic-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   align-self: flex-start;
-  background: var(--sky);
+  background: var(--raised);
+  box-shadow: var(--shadow-raised);
   border-radius: 999px;
-  padding: 4px 12px;
-  font-size: 12px;
+  padding: 5px 14px 5px 6px;
+  font-size: 13px;
   font-weight: 600;
 }
+
+.agentic-badge-icon { width: 26px; height: 26px; border-radius: 50%; background: var(--sky); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.agentic-badge-icon svg { width: 16px; height: 16px; }
+.agentic-badge-status { display: inline-flex; align-items: center; gap: 6px; font-weight: 400; color: var(--muted); }
+.agentic-badge-status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--agentic-blue); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 60%, transparent); }
 
 .agentic-tag {
   display: inline-block;
@@ -87,3 +93,9 @@
 .plans-section, .invite-to-send { display: flex; flex-direction: column; gap: 10px; }
 .panel-subtitle { margin: 0; font-size: 14px; font-weight: 600; }
 .plan-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+@media (max-width: 720px) {
+  .agentic-badge { max-width: calc(100% - 160px); box-sizing: border-box; }
+  .agentic-badge > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .agentic-badge-status { display: none; }
+}
