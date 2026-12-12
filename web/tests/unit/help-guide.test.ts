@@ -22,6 +22,18 @@ describe("the help everyone sees", () => {
     expect(topic?.title).toBe("Photograph your food");
   });
 
+  it("tells owners they can invite straight from Today", () => {
+    const topic = topicCalled(helpSections(), "invite");
+
+    expect(topic?.steps[0]).toContain("On Today, tap Invite someone");
+  });
+
+  it("tells people who aren't owners to ask an owner for an invite", () => {
+    const topic = topicCalled(helpSections(), "invite");
+
+    expect(topic?.steps.join(" ")).toContain("Only owners can send invites");
+  });
+
   it("puts any extra help, like Plus's, after the free help", () => {
     expect(helpSections([PLUS_EXTRAS]).at(-1)?.title).toBe("Plus extras");
   });

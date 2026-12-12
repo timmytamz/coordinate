@@ -1,25 +1,12 @@
 import { emailFor, expect, PASSWORD, personInNewBrowser, setUpHome, startHouseholdNamed, test } from "./household-fixture";
 import { catchReturnToGrok, grokRegisters, signInLink } from "./ai-app-fixture";
 import { walkFlow } from "./flows/walkFlow";
+import { INVITE_LINK, lastShared, useStandInShareSheet } from "./share-sheet";
 import type { Page } from "@playwright/test";
 import { SHARED_HOME_HOST } from "../../playwright.config";
 
-const INVITE_LINK = /https?:\/\/\S+\/i\/[0-9a-f]{32}/;
-
 // why: a plain-http address other than localhost has no real share sheet, and loopback addresses get no link
 test.use({ baseURL: async ({ household }, use) => use(household.address.replace("localhost", SHARED_HOME_HOST)) });
-
-async function useStandInShareSheet(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const shareSheet = { lastShared: "" };
-    Object.defineProperty(window, "shareSheet", { value: shareSheet });
-    Object.defineProperty(navigator, "share", { value: async ({ text }: { text: string }) => { shareSheet.lastShared = text; } });
-  });
-}
-
-async function lastShared(page: Page): Promise<string> {
-  return page.evaluate(() => (window as unknown as { shareSheet: { lastShared: string } }).shareSheet.lastShared);
-}
 
 function invitePanel(page: Page) {
   return page.getByRole("region", { name: "Invite someone" });

@@ -164,3 +164,9 @@ button.sidebar-home, button.sidebar-link { background: none; border: 0; font: in
 .board-choice { display: flex; flex-direction: column; gap: 8px; }
 .returns-to { overflow-wrap: anywhere; }
 .self-start { align-self: flex-start; }
+.people-on-today { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.people-faces { display: flex; padding-left: 6px; }
+.people-faces .avatar-art { margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 2px var(--page); }
+.invite-pill { min-height: 44px; border-style: dashed; background: transparent; }
+.invite-card { margin-bottom: 16px; }
+.invite-card .invite-someone { margin: 0; }
